@@ -1,0 +1,77 @@
+/**
+ * Core domain types.
+ *
+ * These mirror the planned Supabase/PostgreSQL schema (see docs/ARCHITECTURE.md)
+ * so the sample data used in Phase 1 can be swapped for real queries without
+ * touching the UI components.
+ */
+
+/** The four ways a listing can be offered. Stored as a Postgres enum. */
+export type ListingType = "sell" | "exchange" | "free" | "wanted";
+
+export type CategorySlug =
+  | "electronics"
+  | "phones"
+  | "computers"
+  | "furniture"
+  | "home-garden"
+  | "clothing"
+  | "shoes"
+  | "sports"
+  | "gaming"
+  | "baby-kids"
+  | "pets"
+  | "tools"
+  | "books"
+  | "music"
+  | "services"
+  | "free"
+  | "other";
+
+export type Condition = "new" | "like-new" | "used";
+
+/** Unit for service prices, e.g. "30 ₾ / hour". */
+export type PriceUnit = "item" | "hour" | "visit";
+
+export interface Region {
+  slug: string;
+  name: string;
+}
+
+export interface City {
+  slug: string;
+  name: string;
+  regionSlug: string;
+}
+
+export interface District {
+  slug: string;
+  name: string;
+  citySlug: string;
+}
+
+export interface ListingLocation {
+  citySlug: string;
+  districtSlug?: string;
+}
+
+export interface Listing {
+  id: string;
+  title: string;
+  type: ListingType;
+  category: CategorySlug;
+  /** Price in GEL (whole lari). `null` = free, or price on request. */
+  price: number | null;
+  priceUnit?: PriceUnit;
+  negotiable?: boolean;
+  /** For exchange listings: what the owner would like in return. */
+  exchangeFor?: string;
+  condition?: Condition;
+  location: ListingLocation;
+  /** ISO 8601 timestamp. */
+  createdAt: string;
+  views: number;
+  /** Public image URLs (Supabase Storage later). Empty → illustrated placeholder. */
+  images: string[];
+  imageCount: number;
+}

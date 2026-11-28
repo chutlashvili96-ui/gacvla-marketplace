@@ -1,0 +1,85 @@
+import Link from "next/link";
+import { Logo } from "./Logo";
+import { Container } from "@/components/ui/Container";
+import { cities } from "@/lib/data/locations";
+import { routes } from "@/lib/routes";
+import type { Dictionary } from "@/lib/i18n";
+
+export function SiteFooter({ t }: { t: Dictionary }) {
+  const columns = [
+    {
+      title: t.footer.company,
+      links: [
+        { label: t.footer.about, href: routes.page("about") },
+        { label: t.footer.contact, href: routes.page("contact") },
+      ],
+    },
+    {
+      title: t.footer.support,
+      links: [
+        { label: t.footer.help, href: routes.page("help") },
+        { label: t.footer.safety, href: routes.page("safety") },
+      ],
+    },
+    {
+      title: t.footer.legal,
+      links: [
+        { label: t.footer.terms, href: routes.page("terms") },
+        { label: t.footer.privacy, href: routes.page("privacy") },
+      ],
+    },
+  ];
+
+  return (
+    <footer className="mt-6 border-t border-line bg-mist pb-24 lg:pb-0">
+      <Container className="grid gap-10 py-12 lg:grid-cols-[1.3fr_2fr] lg:gap-16 lg:py-16">
+        <div className="max-w-sm">
+          <Logo t={t} />
+          <p className="mt-4 text-[14px] leading-relaxed text-slate">{t.footer.blurb}</p>
+          <p className="mt-3 text-[13px] leading-relaxed text-muted">{t.footer.excluded}</p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+          {columns.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <h2 className="text-[13.5px] font-bold text-ink">{col.title}</h2>
+              <ul className="mt-3 space-y-2.5">
+                {col.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="text-[14px] text-slate transition-colors hover:text-ink">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+          <nav aria-label={t.footer.cities}>
+            <h2 className="text-[13.5px] font-bold text-ink">{t.footer.cities}</h2>
+            <ul className="mt-3 space-y-2.5">
+              {cities.slice(0, 6).map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={`${routes.search}?city=${c.slug}`}
+                    className="text-[14px] text-slate transition-colors hover:text-ink"
+                  >
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </Container>
+
+      <div className="border-t border-line">
+        <Container className="flex flex-col gap-2 py-5 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {2026} {t.brand.name}. {t.footer.rights}
+          </p>
+          <p className="text-ink-soft">{t.brand.tagline.join(" • ")}</p>
+        </Container>
+      </div>
+    </footer>
+  );
+}

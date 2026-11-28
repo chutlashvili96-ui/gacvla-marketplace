@@ -1,69 +1,147 @@
-import Image from "next/image";
+import { Container } from "@/components/ui/Container";
+import { Hero } from "@/components/home/Hero";
+import { CategoryGrid } from "@/components/home/CategoryGrid";
+import { SectionHeader } from "@/components/home/SectionHeader";
+import { NearbyListings } from "@/components/home/NearbyListings";
+import { PostAdBanner } from "@/components/home/PostAdBanner";
+import { ListingCard } from "@/components/listings/ListingCard";
+import { ListingGrid } from "@/components/listings/ListingGrid";
+import { ListingRail } from "@/components/listings/ListingRail";
+import {
+  getFreeListings,
+  getListingById,
+  getListingsInCity,
+  getPopularListings,
+  getRecentListings,
+} from "@/lib/data/listings";
+import { districtsOf } from "@/lib/data/locations";
+import { SAMPLE_NOW } from "@/lib/data/sample-listings";
+import { defaultLocale, getDictionary } from "@/lib/i18n";
+import { routes } from "@/lib/routes";
+import type { Listing } from "@/lib/types";
 
-export default function Home() {
+/** Launch city. Phase 2: derive from the visitor's saved preference. */
+const HOME_CITY = "tbilisi";
+
+export default async function HomePage() {
+  const t = getDictionary(defaultLocale);
+  const now = SAMPLE_NOW;
+
+  const [recent, popular, free, nearby, swapGive] = await Promise.all([
+    getRecentListings(10),
+    getPopularListings(10),
+    getFreeListings(8),
+    getListingsInCity(HOME_CITY, 30),
+    getListingById("l-1003"),
+  ]);
+
+  // The "wanted in return" side of the hero swap visual.
+  const swapGet: Listing = {
+    id: "hero-swap-get",
+    title: "iPad Pro 11\", 2021",
+    type: "exchange",
+    category: "phones",
+    price: null,
+    location: { citySlug: "tbilisi", districtSlug: "vake" },
+    createdAt: now.toISOString(),
+    views: 0,
+    images: [],
+    imageCount: 0,
+  };
+
+  // Don't repeat what "recent" already shows.
+  const recentIds = new Set(recent.map((l) => l.id));
+  const nearbyPool = nearby.filter((l) => !recentIds.has(l.id)).slice(0, 15);
+  const usedDistricts = new Set(nearbyPool.map((l) => l.location.districtSlug));
+  const districts = districtsOf(HOME_CITY).filter((d) => usedDistricts.has(d.slug));
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <Hero t={t} swap={[swapGive ?? recent[0], swapGet]} />
+
+      <CategoryGrid t={t} />
+
+      <section aria-labelledby="recent-title" className="py-10 sm:py-12">
+        <Container>
+          <SectionHeader
+            id="recent-title"
+            title={t.sections.recent}
+            lead={t.sections.recentLead}
+            href={`${routes.search}?sort=newest`}
+            linkLabel={t.sections.showAll}
+          />
+          <ListingGrid>
+            {recent.map((l) => (
+              <ListingCard key={l.id} listing={l} t={t} now={now} />
+            ))}
+          </ListingGrid>
+        </Container>
+      </section>
+
+      <section aria-labelledby="popular-title" className="border-y border-line bg-mist py-10 sm:py-14">
+        <Container>
+          <SectionHeader
+            id="popular-title"
+            title={t.sections.popular}
+            lead={t.sections.popularLead}
+            href={`${routes.search}?sort=popular`}
+            linkLabel={t.sections.showAll}
+          />
+          <ListingRail labelledBy="popular-title" prevLabel={t.sections.scrollPrev} nextLabel={t.sections.scrollNext}>
+            {popular.map((l) => (
+              <ListingCard
+                key={l.id}
+                listing={l}
+                t={t}
+                now={now}
+                className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[calc((100%-3*1.25rem)/4)] xl:w-[calc((100%-4*1.25rem)/5)]"
+              />
+            ))}
+          </ListingRail>
+        </Container>
+      </section>
+
+      <section aria-labelledby="nearby-title" className="py-10 sm:py-14">
+        <Container>
+          <SectionHeader id="nearby-title" title={t.sections.nearby} lead={t.sections.nearbyLead} />
+          <NearbyListings
+            filterLabel={t.sections.nearby}
+            allLabel={t.sections.allDistricts}
+            emptyLabel={t.sections.nearbyEmpty}
+            districts={districts.map((d) => ({ slug: d.slug, name: d.name }))}
+            items={nearbyPool.map((l) => ({
+              id: l.id,
+              districtSlug: l.location.districtSlug,
+              node: <ListingCard listing={l} t={t} now={now} />,
+            }))}
+          />
+        </Container>
+      </section>
+
+      <section aria-labelledby="free-title" className="bg-free-tint/60 py-10 sm:py-14">
+        <Container>
+          <SectionHeader
+            id="free-title"
+            title={t.sections.free}
+            lead={t.sections.freeLead}
+            href={routes.category("free")}
+            linkLabel={t.sections.showAll}
+          />
+          <ListingRail labelledBy="free-title" prevLabel={t.sections.scrollPrev} nextLabel={t.sections.scrollNext}>
+            {free.map((l) => (
+              <ListingCard
+                key={l.id}
+                listing={l}
+                t={t}
+                now={now}
+                className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[calc((100%-3*1.25rem)/4)] xl:w-[calc((100%-4*1.25rem)/5)]"
+              />
+            ))}
+          </ListingRail>
+        </Container>
+      </section>
+
+      <PostAdBanner t={t} />
+    </>
   );
 }

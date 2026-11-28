@@ -1,0 +1,93 @@
+"use client";
+
+import clsx from "clsx";
+import Link from "next/link";
+import { LayoutGrid, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { categories } from "@/lib/data/categories";
+import { categoryIcons } from "@/components/listings/category-icons";
+import { routes } from "@/lib/routes";
+import type { CategorySlug } from "@/lib/types";
+
+interface CategoryMenuProps {
+  labels: Record<CategorySlug, string>;
+  triggerLabel: string;
+  closeLabel: string;
+}
+
+/** "All categories" button + panel. Closes on Escape, outside click, or navigation. */
+export function CategoryMenu({ labels, triggerLabel, closeLabel }: CategoryMenuProps) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onClick = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="static">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((v) => !v)}
+        className={clsx(
+          "flex h-9 shrink-0 items-center gap-2 rounded-full pl-3 pr-3.5 text-[13.5px] font-semibold transition-colors",
+          open ? "bg-ink text-white" : "bg-mist text-ink hover:bg-cloud",
+        )}
+      >
+        {open ? (
+          <X className="size-4" aria-hidden="true" />
+        ) : (
+          <LayoutGrid className="size-4" aria-hidden="true" />
+        )}
+        {triggerLabel}
+      </button>
+
+      <div
+        id={panelId}
+        hidden={!open}
+        className="absolute inset-x-0 top-full z-40 border-b border-line bg-paper shadow-lift"
+      >
+        <div className="mx-auto max-w-[1320px] px-4 py-6 sm:px-6 lg:px-8">
+          <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
+            {categories.map((c) => {
+              const Icon = categoryIcons[c.slug];
+              return (
+                <li key={c.slug}>
+                  <Link
+                    href={routes.category(c.slug)}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-3 rounded-[10px] p-2.5 text-[14px] font-medium text-ink-soft transition-colors hover:bg-mist hover:text-ink"
+                  >
+                    <span
+                      className="grid size-9 shrink-0 place-items-center rounded-[9px]"
+                      style={{ background: c.tone, color: c.ink }}
+                    >
+                      <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                    {labels[c.slug]}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <button type="button" onClick={() => setOpen(false)} className="sr-only focus:not-sr-only">
+            {closeLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

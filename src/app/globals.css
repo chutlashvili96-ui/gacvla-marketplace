@@ -1,26 +1,132 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * გაცვლა-გამოცვლა — design tokens
+ *
+ * Palette: white paper, cool slate ink, and one brand accent — "saperavi",
+ * the deep wine red of Kakhetian grapes. Each listing type owns one colour
+ * that is used consistently (badges, filters, price text).
+ */
+@theme {
+  --font-sans: "Manrope Variable", "Noto Sans Georgian Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Noto Sans Georgian Variable", "Manrope Variable", ui-sans-serif, sans-serif;
+
+  --color-paper: #ffffff;
+  --color-mist: #f4f5f7;
+  --color-cloud: #eceef2;
+  --color-line: #e3e6eb;
+  --color-line-strong: #cfd4dc;
+  --color-ink: #1c2230;
+  --color-ink-soft: #3a4252;
+  --color-slate: #5d6677;
+  --color-muted: #8a92a1;
+
+  --color-saperavi: #8e1f3f;
+  --color-saperavi-deep: #6f1631;
+  --color-saperavi-tint: #f7e9ee;
+
+  /* Listing types */
+  --color-sell: #8e1f3f;
+  --color-sell-tint: #f7e9ee;
+  --color-exchange: #2b56c7;
+  --color-exchange-tint: #e8eefb;
+  --color-free: #157a55;
+  --color-free-tint: #e3f3ec;
+  --color-wanted: #a5610b;
+  --color-wanted-tint: #fbf0de;
+
+  --radius-card: 14px;
+  --radius-media: 10px;
+  --radius-control: 10px;
+
+  --shadow-soft: 0 1px 2px rgb(28 34 48 / 0.05), 0 2px 8px -2px rgb(28 34 48 / 0.06);
+  --shadow-lift: 0 1px 2px rgb(28 34 48 / 0.06), 0 12px 32px -12px rgb(28 34 48 / 0.22);
+  --shadow-search: 0 1px 2px rgb(28 34 48 / 0.06), 0 10px 30px -14px rgb(28 34 48 / 0.28);
+
+  --breakpoint-xs: 26rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-exchange);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--color-saperavi-tint);
+    color: var(--color-saperavi-deep);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Condensed heavy Georgian display type — the identity's signature. */
+  .type-display {
+    font-family: var(--font-display);
+    font-stretch: 78%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.02;
+  }
+
+  .type-heading {
+    font-family: var(--font-display);
+    font-stretch: 86%;
+    font-weight: 750;
+    letter-spacing: -0.005em;
+    line-height: 1.15;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * The compact header search is redundant while the large hero search is on
+ * screen. The hero search toggles data-visible; :has() keeps this CSS-only
+ * so there is no flash on first paint.
+ */
+@media (min-width: 80rem) {
+  .header-search {
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  body:has([data-hero-search][data-visible="true"]) .header-search {
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
