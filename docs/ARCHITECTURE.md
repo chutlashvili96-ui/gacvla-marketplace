@@ -3,26 +3,32 @@
 ## Folder structure
 
 ```
-src/
-  app/                      Routes (App Router)
-    page.tsx                Homepage (server component)
-    layout.tsx              Fonts, header, footer, mobile tab bar
-    c/[slug]/               Category pages (Phase 2: listing results)
-    listing/[id]/           Listing detail (Phase 2)
-    search/, auth/*, listings/new, favorites, account, about, …   placeholders
-  components/
-    layout/                 SiteHeader, CategoryMenu, SiteFooter, MobileTabBar, Logo, ComingSoon
-    home/                   Hero, SwapIllustration, CategoryGrid, NearbyListings, PostAdBanner, SectionHeader
-    listings/               ListingCard, ListingMedia, ListingTypeBadge, FavoriteButton, ListingGrid, ListingRail
-    search/                 SearchForm (plain GET form), HeroSearchSentinel
-    ui/                     Button / ButtonLink, Container
-  lib/
-    types.ts                Domain types (mirror the SQL schema)
-    data/                   listings.ts (data-access API), sample data, categories, locations
-    i18n/                   Locale config and dictionaries (ka now; en/ru later)
-    format.ts               GEL prices and publication dates
-    routes.ts               Central URL builders
-supabase/migrations/        Draft PostgreSQL schema with RLS policies (not applied yet)
+gacvla-gamocvla/
+├── app/                    Routes (App Router)
+│   ├── page.tsx            Homepage (server component)
+│   ├── layout.tsx          Fonts, header, footer, mobile tab bar
+│   ├── c/[slug]/           Category pages (Phase 2: listing results)
+│   ├── listing/[id]/       Listing detail (Phase 2)
+│   └── search/, auth/*, listings/new, favorites, account, about, …   placeholders
+├── components/
+│   ├── layout/             SiteHeader, CategoryMenu, SiteFooter, MobileTabBar, Logo, ComingSoon
+│   ├── home/               Hero, SwapIllustration, CategoryGrid, NearbyListings, PostAdBanner, SectionHeader
+│   ├── listings/           ListingCard, ListingMedia, ListingTypeBadge, FavoriteButton, ListingGrid, ListingRail
+│   ├── search/             SearchForm (plain GET form), HeroSearchSentinel
+│   └── ui/                 Button / ButtonLink, Container
+├── lib/
+│   ├── types.ts            Domain types (mirror the SQL schema)
+│   ├── data/               listings.ts (data-access API), sample data, categories, locations
+│   ├── i18n/               Locale config and dictionaries (ka now; en/ru later)
+│   ├── format.ts           GEL prices and publication dates
+│   └── routes.ts           Central URL builders
+├── public/                 Static files (favicon, images)
+├── styles/
+│   └── globals.css         Tailwind import and design tokens (@theme)
+├── supabase/migrations/    Draft PostgreSQL schema with RLS policies (not applied yet)
+├── docs/                   This document
+├── package.json
+└── README.md
 ```
 
 ## Principles
@@ -34,7 +40,7 @@ supabase/migrations/        Draft PostgreSQL schema with RLS policies (not appli
 - **No hard-coded UI text.** Components receive the `Dictionary`. Adding English or Russian means adding a
   dictionary file and a locale segment or middleware.
 - **Geography as data.** Regions, cities and Tbilisi districts are tables, so expanding beyond Tbilisi needs no code change.
-- **Design tokens** live in `src/app/globals.css` (`@theme`): saperavi wine as the brand colour, one colour per listing type,
+- **Design tokens** live in `styles/globals.css` (`@theme`): saperavi wine as the brand colour, one colour per listing type,
   and Noto Sans Georgian (condensed for display) paired with Manrope for Latin text and prices.
 
 ## Roadmap

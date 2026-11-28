@@ -22,8 +22,8 @@ npm run lint
 - Responsive homepage: header with category menu, hero search, category grid, recent listings,
   popular listings (scrolling row), nearby listings with a district filter, free items, a post-an-ad banner and the footer.
 - Reusable listing card with the type badge (იყიდება / იცვლება / უფასოა / ვეძებ), price in GEL, location, date and a favorite button.
-- Georgian UI with every string in `src/lib/i18n/dictionaries/ka.ts`, ready for `en` and `ru`.
-- 28 realistic sample listings in `src/lib/data/sample-listings.ts`.
+- Georgian UI with every string in `lib/i18n/dictionaries/ka.ts`, ready for `en` and `ru`.
+- 28 realistic sample listings in `lib/data/sample-listings.ts`.
 
 **Not implemented yet, on purpose:** authentication, posting, search results, listing detail pages and persisted favorites.
 Those routes show an honest "ეს გვერდი ჯერ მზადდება" page. The favorite button toggles on screen only.

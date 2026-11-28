@@ -2,7 +2,7 @@ import type { Listing } from "@/lib/types";
 
 /**
  * Phase 1 sample data — realistic listings for the visual prototype only.
- * Replaced by Supabase queries in Phase 2 (see `src/lib/data/listings.ts`).
+ * Replaced by Supabase queries in Phase 2 (see `lib/data/listings.ts`).
  *
  * Timestamps are relative to a fixed reference time so server and client
  * render identical text (no hydration mismatch) while the data is static.
