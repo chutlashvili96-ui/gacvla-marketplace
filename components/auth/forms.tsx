@@ -82,6 +82,16 @@ export function RegisterForm({ labels }: { labels: Labels }) {
         defaultValue={state.values?.email}
         error={state.fieldErrors?.email}
       />
+      <Field
+        label={labels.phone}
+        name="phone"
+        type="tel"
+        autoComplete="tel"
+        inputMode="tel"
+        maxLength={32}
+        defaultValue={state.values?.phone}
+        error={state.fieldErrors?.phone}
+      />
       <div>
         <label htmlFor="f-city" className="mb-1.5 block text-[13.5px] font-semibold text-ink-soft">
           {labels.city}

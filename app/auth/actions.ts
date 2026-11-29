@@ -14,9 +14,9 @@ const e = t.auth.errors;
 export interface AuthFormState {
   status: "idle" | "error" | "success";
   message?: string;
-  fieldErrors?: Partial<Record<"fullName" | "email" | "password" | "passwordConfirm", string>>;
+  fieldErrors?: Partial<Record<"fullName" | "email" | "phone" | "password" | "passwordConfirm", string>>;
   /** Echo back non-secret values so the form keeps them after an error. */
-  values?: { email?: string; fullName?: string; city?: string };
+  values?: { email?: string; fullName?: string; phone?: string; city?: string };
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -103,14 +103,16 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
 export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const fullName = str(formData, "fullName");
   const email = str(formData, "email").toLowerCase();
+  const phone = str(formData, "phone");
   const password = String(formData.get("password") ?? "");
   const passwordConfirm = String(formData.get("passwordConfirm") ?? "");
   const citySlug = str(formData, "city");
-  const values = { email, fullName, city: citySlug };
+  const values = { email, fullName, phone, city: citySlug };
 
   const fieldErrors: AuthFormState["fieldErrors"] = {};
   if (fullName.length < 2 || fullName.length > 60) fieldErrors.fullName = e.nameLength;
   if (!EMAIL_RE.test(email)) fieldErrors.email = e.emailInvalid;
+  if (phone && (!/^[+0-9()\-\s]{6,32}$/.test(phone))) fieldErrors.phone = e.phoneInvalid;
   if (password.length < 8) fieldErrors.password = e.passwordShort;
   if (password !== passwordConfirm) fieldErrors.passwordConfirm = e.passwordMismatch;
   if (Object.keys(fieldErrors).length) return { status: "error", fieldErrors, values };
@@ -127,7 +129,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     password,
     options: {
       emailRedirectTo: `${origin}/auth/confirm?next=/account`,
-      data: { full_name: fullName, city },
+      data: { full_name: fullName, city, phone: phone || null },
     },
   });
   if (error) return { status: "error", message: authErrorMessage(error), values };

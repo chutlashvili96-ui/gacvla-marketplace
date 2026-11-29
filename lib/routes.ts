@@ -17,5 +17,6 @@ export const routes = {
   loginThen: (next: string) => `/auth/login?next=${encodeURIComponent(next)}`,
   account: "/account",
   admin: "/admin",
+  adminUser: (id: string) => `/admin/users/${encodeURIComponent(id)}`,
   page: (slug: "about" | "contact" | "terms" | "privacy" | "help" | "safety") => `/${slug}`,
 };

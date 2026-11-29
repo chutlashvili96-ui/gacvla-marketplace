@@ -18,6 +18,7 @@ export const metadata: Metadata = { title: t.adminPage.title };
 interface AdminProfile {
   id: string;
   email: string | null;
+  phone: string | null;
   full_name: string;
   city: string | null;
   role: "user" | "admin";
@@ -83,10 +84,11 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
             <p className="p-6 text-sm text-slate">{t.adminPage.empty}</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
+              <table className="w-full min-w-[900px] text-left text-sm">
                 <thead className="bg-mist text-xs uppercase tracking-wide text-slate">
                   <tr>
                     <th scope="col" className="px-5 py-3">{t.adminPage.user}</th>
+                    <th scope="col" className="px-5 py-3">{t.adminPage.phone}</th>
                     <th scope="col" className="px-5 py-3">{t.adminPage.city}</th>
                     <th scope="col" className="px-5 py-3">{t.adminPage.role}</th>
                     <th scope="col" className="px-5 py-3">{t.adminPage.status}</th>
@@ -98,9 +100,10 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                   {profiles.map((profile) => (
                     <tr key={profile.id} className="bg-paper align-middle">
                       <td className="px-5 py-4">
-                        <p className="font-semibold text-ink">{profile.full_name}</p>
+                        <Link href={routes.adminUser(profile.id)} className="font-semibold text-ink hover:text-saperavi hover:underline">{profile.full_name}</Link>
                         <p className="mt-0.5 text-xs text-slate">{profile.email ?? "—"}</p>
                       </td>
+                      <td className="px-5 py-4 text-ink-soft">{profile.phone ?? "—"}</td>
                       <td className="px-5 py-4 text-ink-soft">{profile.city ?? "—"}</td>
                       <td className="px-5 py-4">
                         <span className={profile.role === "admin" ? "rounded-full bg-saperavi-tint px-2.5 py-1 text-xs font-bold text-saperavi" : "text-ink-soft"}>
