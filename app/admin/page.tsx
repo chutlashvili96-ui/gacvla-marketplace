@@ -93,7 +93,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                     <th scope="col" className="px-5 py-3">{t.adminPage.role}</th>
                     <th scope="col" className="px-5 py-3">{t.adminPage.status}</th>
                     <th scope="col" className="px-5 py-3">{t.adminPage.joined}</th>
-                    <th scope="col" className="px-5 py-3">{t.adminPage.action}</th>
+                    <th scope="col" className="px-5 py-3">მომხმარებლის კაბინეტი</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -113,9 +113,13 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                       <td className="px-5 py-4 text-ink-soft">{profile.is_suspended ? t.adminPage.suspended : t.adminPage.active}</td>
                       <td className="px-5 py-4 text-ink-soft">{profile.created_at ? dateFmt.format(new Date(profile.created_at)) : "—"}</td>
                       <td className="px-5 py-4">
-                        {profile.role === "admin" ? (
-                          <span className="text-xs text-muted">{t.adminPage.adminProtected}</span>
-                        ) : (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link href={routes.adminUser(profile.id)} className={buttonClasses({ variant: "secondary", size: "sm" })}>
+                            <UserRound className="size-4" aria-hidden="true" /> კაბინეტის ნახვა
+                          </Link>
+                          {profile.role === "admin" ? (
+                            <span className="text-xs text-muted">{t.adminPage.adminProtected}</span>
+                          ) : (
                           <form action={setUserSuspension}>
                             <input type="hidden" name="userId" value={profile.id} />
                             <input type="hidden" name="suspended" value={String(!profile.is_suspended)} />
@@ -127,7 +131,8 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                               {profile.is_suspended ? t.adminPage.restore : t.adminPage.suspend}
                             </button>
                           </form>
-                        )}
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

@@ -257,6 +257,12 @@ AS $function$
 BEGIN
   IF NOT public.is_admin() THEN RAISE EXCEPTION 'Admin access required' USING ERRCODE = '42501'; END IF;
   RETURN jsonb_build_object(
+    'listings', COALESCE((SELECT jsonb_agg(row_to_json(t)) FROM (
+      SELECT l.id, l.title, l.type, l.status, l.price_gel, l.city_slug, l.district_slug, l.created_at
+      FROM public.listings l
+      WHERE l.owner_id = p_user_id
+      ORDER BY l.created_at DESC LIMIT 50
+    ) t), '[]'::jsonb),
     'messages', COALESCE((SELECT jsonb_agg(row_to_json(t)) FROM (
       SELECT c.id, c.listing_id, l.title AS listing_title,
              (SELECT m.body FROM public.messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,

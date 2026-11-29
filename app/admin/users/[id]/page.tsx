@@ -151,7 +151,7 @@ async function AdminUserContent({
           </div>
         </div>
       )}
-      {profile && <AccountActivityPanels activity={!activityError && activityData ? activityData as AccountActivity : null} unavailable={Boolean(activityError)} canConfirm={false} />}
+      {profile && <AccountActivityPanels activity={!activityError && activityData ? activityData as AccountActivity : null} unavailable={Boolean(activityError)} canConfirm={false} showListings adminView />}
     </div>
   );
 }

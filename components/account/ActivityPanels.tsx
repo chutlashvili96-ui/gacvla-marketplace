@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRight, Inbox, ShoppingBag, Wallet } from "lucide-react";
+import { ArrowUpRight, Inbox, ShoppingBag, Wallet, Package } from "lucide-react";
 import { formatGel } from "@/lib/format";
 import { completeOrder } from "@/app/account/actions";
 
 export interface AccountActivity {
+  listings?: Array<{ id: string; title: string; type: string; status: string; price_gel: number | null; city_slug: string; district_slug: string | null; created_at: string }>;
   messages: Array<{ id: string; listing_title: string; last_message: string | null; unread_count?: number }>;
   sales: Array<{ id: string; listing_title: string; amount_gel: number; refunded_gel?: number; status: string; created_at: string }>;
   purchases: Array<{ id: string; listing_title: string; amount_gel: number; refunded_gel?: number; status: string; created_at: string }>;
@@ -21,6 +22,9 @@ const statusLabels: Record<string, string> = {
   refunded: "დაბრუნებულია",
   payment_failed: "გადახდა ვერ შესრულდა",
 };
+
+const listingTypeLabels: Record<string, string> = { sell: "იყიდება", exchange: "იცვლება", free: "უფასოა", wanted: "ვეძებ" };
+const listingStatusLabels: Record<string, string> = { draft: "შავი ვარიანტი", active: "აქტიურია", reserved: "დაჯავშნილია", sold: "გაყიდულია", expired: "ვადა გაუვიდა", removed: "წაშლილია" };
 
 function Panel({ title, icon, total, empty, children }: {
   title: string;
@@ -40,15 +44,23 @@ function Panel({ title, icon, total, empty, children }: {
   );
 }
 
-export function AccountActivityPanels({ activity, unavailable, canConfirm = true }: { activity: AccountActivity | null; unavailable?: boolean; canConfirm?: boolean }) {
+export function AccountActivityPanels({ activity, unavailable, canConfirm = true, showListings = false, adminView = false }: { activity: AccountActivity | null; unavailable?: boolean; canConfirm?: boolean; showListings?: boolean; adminView?: boolean }) {
   const empty = unavailable ? "სერვერი ჯერ არ არის დაკავშირებული." : "ჯერ ჩანაწერები არ არის.";
   return (
     <div className="mt-6 grid gap-5 xl:grid-cols-3">
+      {showListings && <Panel title="განცხადებები" icon={<Package className="size-5" aria-hidden="true" />} empty={empty}>
+        {activity?.listings?.length ? <ul className="mt-4 divide-y divide-line">
+          {activity.listings.map((listing) => <li key={listing.id} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+            <div><Link href={`/listing/${listing.id}`} className="font-semibold text-ink hover:underline">{listing.title}</Link><p className="mt-1 text-xs text-slate">{listingTypeLabels[listing.type] ?? listing.type} · {listingStatusLabels[listing.status] ?? listing.status}</p></div>
+            {listing.price_gel !== null && <span className="shrink-0 text-sm font-bold text-ink">{formatGel(listing.price_gel)}</span>}
+          </li>)}
+        </ul> : null}
+      </Panel>}
       <Panel title="შეტყობინებები" icon={<Inbox className="size-5" aria-hidden="true" />} empty={empty}>
         {activity?.messages?.length ? <ul className="mt-4 divide-y divide-line">
           {activity.messages.map((message) => (
             <li key={message.id} className="py-3 first:pt-0 last:pb-0">
-              <Link href={`/messages/${message.id}`} className="font-semibold text-ink hover:underline">{message.listing_title}</Link>
+              {adminView ? <p className="font-semibold text-ink">{message.listing_title}</p> : <Link href={`/messages/${message.id}`} className="font-semibold text-ink hover:underline">{message.listing_title}</Link>}
               <p className="mt-1 line-clamp-2 text-sm text-slate">{message.last_message || "შეტყობინება ჯერ არ არის."}</p>
               {!!message.unread_count && <span className="mt-2 inline-flex rounded-full bg-saperavi-tint px-2 py-0.5 text-xs font-bold text-saperavi">წაუკითხავი: {message.unread_count}</span>}
             </li>
