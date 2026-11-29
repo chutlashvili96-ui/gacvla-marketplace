@@ -1,0 +1,136 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/session";
+import { createBogSplitOrder, getBogAccessToken } from "@/lib/payments/bog";
+import { routes } from "@/lib/routes";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+
+export async function savePayoutAccount(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) redirect(routes.loginThen(routes.account));
+  const iban = String(formData.get("iban") ?? "").replace(/\s/g, "").toUpperCase();
+  if (!/^GE[0-9]{2}[A-Z]{2}[0-9A-Z]{16}$/.test(iban)) redirect(`${routes.account}?payout=invalid`);
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect(`${routes.account}?payout=error`);
+  const { error } = await supabase.from("seller_payout_accounts").upsert({
+    user_id: user.id,
+    iban,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) {
+    console.error("Seller payout account save failed:", error.code);
+    redirect(`${routes.account}?payout=error`);
+  }
+  revalidatePath(routes.account);
+  redirect(`${routes.account}?payout=saved`);
+}
+
+export async function checkoutListing(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) redirect(routes.loginThen(routes.account));
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !process.env.BOG_CLIENT_ID || !process.env.BOG_CLIENT_SECRET) {
+    redirect(`${routes.account}?payment=setup`);
+  }
+  const listingId = String(formData.get("listingId") ?? "");
+  if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(listingId)) redirect(`${routes.account}?payment=invalid`);
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect(`${routes.account}?payment=unavailable`);
+  const idempotencyKey = randomUUID();
+  const { data: orderId, error: createError } = await supabase.rpc("create_market_order", {
+    p_listing_id: listingId,
+    p_idempotency_key: idempotencyKey,
+  });
+  if (createError || !orderId) {
+    console.error("Order creation failed:", createError?.code);
+    redirect(`${routes.account}?payment=unavailable`);
+  }
+
+  const admin = createSupabaseAdminClient();
+  if (!admin) redirect(`${routes.account}?payment=setup`);
+  const orderResult = await admin.from("market_orders").select("id,amount_gel,seller_id,listing_id,idempotency_key,provider_order_id").eq("id", orderId).single();
+  if (orderResult.error || !orderResult.data) {
+    console.error("Order checkout lookup failed:", orderResult.error?.code);
+    await admin.from("market_orders").update({ status: "payment_failed" }).eq("id", orderId).eq("status", "pending_payment");
+    await admin.from("listings").update({ status: "active" }).eq("id", listingId).eq("status", "reserved");
+    redirect(`${routes.account}?payment=setup`);
+  }
+  const [listingResult, payoutResult] = await Promise.all([
+    admin.from("listings").select("title").eq("id", listingId).single(),
+    admin.from("seller_payout_accounts").select("iban").eq("user_id", orderResult.data.seller_id).maybeSingle(),
+  ]);
+  if (listingResult.error || payoutResult.error || !listingResult.data || !payoutResult.data) {
+    console.error("Order checkout data lookup failed:", listingResult.error?.code ?? payoutResult.error?.code);
+    await admin.from("market_orders").update({ status: "payment_failed" }).eq("id", orderId).eq("status", "pending_payment");
+    await admin.from("listings").update({ status: "active" }).eq("id", listingId).eq("status", "reserved");
+    redirect(`${routes.account}?payment=setup`);
+  }
+  if (orderResult.data.provider_order_id) {
+    let existingCheckoutUrl: string;
+    try {
+      const existing = await getBogAccessToken();
+      const { redirectUrl } = await createBogSplitOrder({
+        accessToken: existing,
+        orderId: String(orderId),
+        idempotencyKey: orderResult.data.idempotency_key,
+        amountGel: Number(orderResult.data.amount_gel),
+        listingId,
+        title: listingResult.data.title,
+        sellerIban: payoutResult.data.iban,
+        origin: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://gacvla-marketplace.vercel.app",
+      });
+      existingCheckoutUrl = redirectUrl;
+    } catch (error) {
+      console.error("BOG checkout retry failed:", error instanceof Error ? error.message : "unknown error");
+      redirect(`${routes.account}?payment=unavailable`);
+    }
+    redirect(existingCheckoutUrl);
+  }
+
+  let checkoutUrl: string;
+  try {
+    const accessToken = await getBogAccessToken();
+    const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://gacvla-marketplace.vercel.app";
+    const checkout = await createBogSplitOrder({
+      accessToken,
+      orderId: String(orderId),
+      idempotencyKey: orderResult.data.idempotency_key,
+      amountGel: Number(orderResult.data.amount_gel),
+      listingId,
+      title: listingResult.data.title,
+      sellerIban: payoutResult.data.iban,
+      origin,
+    });
+    const { error: saveProviderIdError } = await admin.from("market_orders")
+      .update({ provider_order_id: checkout.providerOrderId })
+      .eq("id", orderId)
+      .eq("status", "pending_payment");
+    if (saveProviderIdError) throw new Error(`Could not save provider order (${saveProviderIdError.code})`);
+    checkoutUrl = checkout.redirectUrl;
+  } catch (error) {
+    console.error("BOG checkout initialization failed:", error instanceof Error ? error.message : "unknown error");
+    await admin.from("market_orders").update({ status: "payment_failed" }).eq("id", orderId).eq("status", "pending_payment");
+    await admin.from("listings").update({ status: "active" }).eq("id", listingId).eq("status", "reserved");
+    redirect(`${routes.account}?payment=unavailable`);
+  }
+  redirect(checkoutUrl);
+}
+
+export async function completeOrder(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) redirect(routes.loginThen(routes.account));
+  const orderId = String(formData.get("orderId") ?? "");
+  if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(orderId)) redirect(`${routes.account}?order=invalid`);
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect(`${routes.account}?order=error`);
+  const { error } = await supabase.rpc("complete_market_order", { p_order_id: orderId });
+  if (error) {
+    console.error("Order completion failed:", error.code);
+    redirect(`${routes.account}?order=error`);
+  }
+  revalidatePath(routes.account);
+  redirect(`${routes.account}?order=completed`);
+}

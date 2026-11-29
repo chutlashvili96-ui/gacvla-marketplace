@@ -6,6 +6,7 @@ export interface CurrentUser {
   id: string;
   email: string;
   fullName: string;
+  phone: string | null;
   city: string | null;
   district: string | null;
   createdAt: string | null;
@@ -17,6 +18,7 @@ interface ProfileRow {
   id: string;
   full_name: string | null;
   email: string | null;
+  phone: string | null;
   city: string | null;
   district: string | null;
   created_at: string | null;
@@ -40,7 +42,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, full_name, email, city, district, created_at, role, is_suspended")
+    .select("id, full_name, email, phone, city, district, created_at, role, is_suspended")
     .eq("id", userId)
     .maybeSingle<ProfileRow>();
 
@@ -52,6 +54,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     id: userId,
     email,
     fullName: profile?.full_name || email.split("@")[0] || "",
+    phone: profile?.phone ?? null,
     city: profile?.city ?? null,
     district: profile?.district ?? null,
     createdAt: profile?.created_at ?? null,

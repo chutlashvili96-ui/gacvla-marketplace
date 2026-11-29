@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ComingSoon } from "@/components/layout/ComingSoon";
+import { ArrowLeft, MapPin } from "lucide-react";
+import { checkoutListing } from "@/app/account/actions";
+import { startConversation } from "@/app/messages/actions";
+import { getCurrentUser } from "@/lib/auth/session";
+import { Container } from "@/components/ui/Container";
+import { buttonClasses } from "@/components/ui/Button";
+import { defaultLocale, getDictionary } from "@/lib/i18n";
+import { formatGel } from "@/lib/format";
+import { formatLocation } from "@/lib/data/locations";
+import { routes } from "@/lib/routes";
 import { getListingById } from "@/lib/data/listings";
 import { sampleListings } from "@/lib/data/sample-listings";
+
+const t = getDictionary(defaultLocale);
 
 export function generateStaticParams() {
   return sampleListings.map((l) => ({ id: l.id }));
@@ -14,9 +27,42 @@ export async function generateMetadata({ params }: PageProps<"/listing/[id]">): 
   return { title: listing?.title };
 }
 
-export default async function ListingPage({ params }: PageProps<"/listing/[id]">) {
-  const { id } = await params;
+export default function ListingPage({ params }: PageProps<"/listing/[id]">) {
+  return <Suspense fallback={<div className="min-h-[60vh]" />}><ListingContent params={params} /></Suspense>;
+}
+
+async function ListingContent({ params }: { params: PageProps<"/listing/[id]">["params"] }) {
+  const [{ id }, user] = await Promise.all([params, getCurrentUser()]);
   const listing = await getListingById(id);
   if (!listing) notFound();
-  return <ComingSoon title={listing.title} />;
+  const isLiveListing = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(listing.id) && !!listing.ownerId;
+  const isOwner = !!user && listing.ownerId === user.id;
+  return (
+    <Container className="py-10 sm:py-14">
+      <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-slate hover:text-ink"><ArrowLeft className="size-4" aria-hidden="true" />მთავარ გვერდზე დაბრუნება</Link>
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+        <article className="rounded-2xl p-6 ring-1 ring-line sm:p-8">
+          <p className="text-sm font-semibold text-saperavi">{t.listingTypes[listing.type]} · {t.categories[listing.category]}</p>
+          <h1 className="type-display mt-3 text-3xl text-ink sm:text-4xl">{listing.title}</h1>
+          <p className="mt-4 flex items-center gap-2 text-sm text-slate"><MapPin className="size-4" aria-hidden="true" />{formatLocation(listing.location.citySlug, listing.location.districtSlug)}</p>
+          <div className="mt-7 border-t border-line pt-6">
+            <h2 className="type-heading text-lg text-ink">აღწერა</h2>
+            <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-ink-soft">{listing.description || "აღწერა არ არის მითითებული."}</p>
+            {listing.exchangeFor && <p className="mt-4 text-sm text-ink"><span className="font-semibold">სანაცვლოდ:</span> {listing.exchangeFor}</p>}
+          </div>
+        </article>
+        <aside className="h-fit rounded-2xl bg-mist p-6 sm:p-7">
+          <p className="text-sm text-slate">{listing.type === "free" ? t.listing.free : listing.price == null ? t.listing.priceOnRequest : formatGel(listing.price)}</p>
+          {listing.negotiable && <p className="mt-1 text-xs text-slate">{t.listing.negotiable}</p>}
+          {!isLiveListing ? <p className="mt-5 rounded-xl bg-paper p-4 text-sm leading-relaxed text-slate ring-1 ring-line">ეს სანიმუშო განცხადებაა. რეალური ყიდვა და მიმოწერა გამოჩნდება ბაზაში შენახულ განცხადებებზე.</p> : !user ? <Link href={routes.loginThen(`/listing/${listing.id}`)} className={`${buttonClasses({ variant: "primary" })} mt-5 w-full`}>შესვლა მოქმედებისთვის</Link> : isOwner ? <p className="mt-5 text-sm text-slate">ეს შენი განცხადებაა.</p> : (
+            <div className="mt-5 space-y-3">
+              {listing.type === "sell" && listing.price && listing.price > 0 && <form action={checkoutListing}><input type="hidden" name="listingId" value={listing.id} /><button className={`${buttonClasses({ variant: "primary" })} w-full`} type="submit">ყიდვა · ბარათით გადახდა</button></form>}
+              <form action={startConversation} className="space-y-2"><input type="hidden" name="listingId" value={listing.id} /><label htmlFor="first-message" className="block text-sm font-semibold text-ink">მიწერე გამყიდველს</label><textarea id="first-message" name="body" rows={3} maxLength={4000} required placeholder="გამარჯობა, მაინტერესებს…" className="w-full rounded-xl bg-paper p-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink"/><button type="submit" className={`${buttonClasses({ variant: "secondary" })} w-full`}>შეტყობინების გაგზავნა</button></form>
+            </div>
+          )}
+          <p className="mt-4 text-xs leading-relaxed text-muted">გადახდა უსაფრთხოდ მუშავდება საქართველოს ბანკის გადახდის გვერდზე.</p>
+        </aside>
+      </div>
+    </Container>
+  );
 }

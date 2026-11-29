@@ -11,6 +11,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
 import { routes } from "@/lib/routes";
+import { AccountActivityPanels, type AccountActivity } from "@/components/account/ActivityPanels";
 
 const t = getDictionary(defaultLocale);
 export const metadata: Metadata = { title: t.adminPage.details };
@@ -60,7 +61,10 @@ async function AdminUserContent({
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect(routes.account);
-  const { data, error } = await supabase.rpc("admin_get_user_details", { p_user_id: id });
+  const [{ data, error }, { data: activityData, error: activityError }] = await Promise.all([
+    supabase.rpc("admin_get_user_details", { p_user_id: id }),
+    supabase.rpc("admin_get_user_activity", { p_user_id: id }),
+  ]);
   if (error) console.error("Admin user detail lookup failed:", error.code);
   const profile = (Array.isArray(data) ? data[0] : null) as ManagedProfile | null;
   if (!profile && !error) notFound();
@@ -144,13 +148,10 @@ async function AdminUserContent({
               </form>
             </section>
 
-            <section className="rounded-2xl p-5 ring-1 ring-line sm:p-6" aria-labelledby="activity-title">
-              <h2 id="activity-title" className="type-heading text-xl text-ink">{t.adminPage.orderHistory}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate">{t.adminPage.ordersUnavailable}</p>
-            </section>
           </div>
         </div>
       )}
+      {profile && <AccountActivityPanels activity={!activityError && activityData ? activityData as AccountActivity : null} unavailable={Boolean(activityError)} canConfirm={false} />}
     </div>
   );
 }

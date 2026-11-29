@@ -74,4 +74,6 @@ export interface Listing {
   /** Public image URLs (Supabase Storage later). Empty → illustrated placeholder. */
   images: string[];
   imageCount: number;
+  ownerId?: string;
+  description?: string;
 }
