@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 import { updateListing } from "@/app/listings/actions";
+import { ListingImageManager } from "@/components/listings/ListingImageManager";
 import { FormMessage } from "@/components/auth/fields";
 import { Container } from "@/components/ui/Container";
 import { buttonClasses } from "@/components/ui/Button";
@@ -45,8 +46,10 @@ async function EditListingContent({ params, searchParams }: {
     <Container className="py-10 sm:py-14">
       <Link href={`/listing/${listing.id}`} className="inline-flex items-center gap-2 text-sm font-semibold text-slate hover:text-ink"><ArrowLeft className="size-4" aria-hidden="true" />განცხადებაზე დაბრუნება</Link>
       <h1 className="type-display mt-6 text-3xl text-ink sm:text-4xl">განცხადების რედაქტირება</h1>
+      {query.created === "1" && <div className="mt-5 max-w-3xl"><FormMessage tone="success">განცხადება შეიქმნა. ახლა შეგიძლია ფოტოებიც დაამატო.</FormMessage></div>}
       {isAdmin && !isOwner && <p className="mt-2 text-sm text-slate">ადმინისტრატორის რედაქტირების რეჟიმი</p>}
       {error && <div className="mt-5 max-w-3xl"><FormMessage tone="error">{error === "invalid" ? "შეამოწმე სავალდებულო ველები და ფასი." : "ცვლილებები ვერ შეინახა. სცადე თავიდან."}</FormMessage></div>}
+      <div className="mt-7 max-w-3xl"><ListingImageManager listingId={listing.id} /></div>
       <form action={updateListing} className="mt-7 grid max-w-3xl gap-5 rounded-2xl p-5 ring-1 ring-line sm:grid-cols-2 sm:p-7">
         <input type="hidden" name="listingId" value={listing.id} />
         <label><span className={labelClass}>განცხადების ტიპი</span><select className={inputClass} name="type" defaultValue={listing.type} required><option value="sell">იყიდება</option><option value="exchange">იცვლება</option><option value="free">უფასოა</option><option value="wanted">ვეძებ</option></select></label>

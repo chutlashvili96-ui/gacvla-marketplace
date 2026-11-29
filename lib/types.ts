@@ -71,7 +71,7 @@ export interface Listing {
   /** ISO 8601 timestamp. */
   createdAt: string;
   views: number;
-  /** Public image URLs (Supabase Storage later). Empty → illustrated placeholder. */
+  /** Public image URLs from Supabase Storage. Empty → illustrated placeholder. */
   images: string[];
   imageCount: number;
   ownerId?: string;

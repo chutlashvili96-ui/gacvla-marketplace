@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, Pencil } from "lucide-react";
 import { checkoutListing } from "@/app/account/actions";
@@ -14,6 +15,7 @@ import { formatLocation } from "@/lib/data/locations";
 import { routes } from "@/lib/routes";
 import { getListingById } from "@/lib/data/listings";
 import { sampleListings } from "@/lib/data/sample-listings";
+import { ListingMedia } from "@/components/listings/ListingMedia";
 
 const t = getDictionary(defaultLocale);
 
@@ -42,6 +44,11 @@ async function ListingContent({ params }: { params: PageProps<"/listing/[id]">["
       <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-slate hover:text-ink"><ArrowLeft className="size-4" aria-hidden="true" />მთავარ გვერდზე დაბრუნება</Link>
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
         <article className="rounded-2xl p-6 ring-1 ring-line sm:p-8">
+          {listing.images.length ? <div className="mb-6 grid gap-3 sm:grid-cols-2">
+            {listing.images.map((src, index) => <div key={src} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-mist">
+              <Image src={src} alt={`${listing.title} — ფოტო ${index + 1}`} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" priority={index === 0} />
+            </div>)}
+          </div> : <ListingMedia listing={listing} alt={listing.title} className="mb-6 rounded-xl" sizes="(min-width: 1024px) 60vw, 100vw" />}
           <p className="text-sm font-semibold text-saperavi">{t.listingTypes[listing.type]} · {t.categories[listing.category]}</p>
           <h1 className="type-display mt-3 text-3xl text-ink sm:text-4xl">{listing.title}</h1>
           <p className="mt-4 flex items-center gap-2 text-sm text-slate"><MapPin className="size-4" aria-hidden="true" />{formatLocation(listing.location.citySlug, listing.location.districtSlug)}</p>

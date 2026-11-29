@@ -62,5 +62,5 @@ export async function createListing(formData: FormData) {
   }
   revalidatePath("/");
   revalidatePath("/account");
-  redirect(`/listing/${data.id}`);
+  redirect(`/listing/${data.id}/edit?created=1`);
 }

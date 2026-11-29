@@ -1,0 +1,152 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+
+const MAX_PHOTOS = 6;
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const ACCEPTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+interface ListingPhoto {
+  id: string;
+  path: string;
+  url: string;
+}
+
+export function ListingImageManager({ listingId }: { listingId: string }) {
+  const [photos, setPhotos] = useState<ListingPhoto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function loadPhotos() {
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) {
+        if (active) {
+          setMessage("ფოტოების სერვისი ჯერ დაკავშირებული არ არის.");
+          setLoading(false);
+        }
+        return;
+      }
+      const { data, error } = await supabase.from("listing_images")
+        .select("id,storage_path")
+        .eq("listing_id", listingId)
+        .order("position", { ascending: true });
+      if (!active) return;
+      if (error) setMessage("ფოტოების სიის ჩატვირთვა ვერ მოხერხდა.");
+      else setPhotos((data ?? []).map((photo) => ({
+        id: photo.id,
+        path: photo.storage_path,
+        url: supabase.storage.from("listing-images").getPublicUrl(photo.storage_path).data.publicUrl,
+      })));
+      setLoading(false);
+    }
+    void loadPhotos();
+    return () => { active = false; };
+  }, [listingId]);
+
+  async function uploadPhotos(files: FileList | null) {
+    if (!files?.length) return;
+    setMessage("");
+    const selected = Array.from(files);
+    if (photos.length + selected.length > MAX_PHOTOS) {
+      setMessage(`ერთ განცხადებაზე მაქსიმუმ ${MAX_PHOTOS} ფოტოს დამატება შეიძლება.`);
+      return;
+    }
+    const invalid = selected.find((file) => !ACCEPTED_TYPES.has(file.type) || file.size > MAX_FILE_SIZE);
+    if (invalid) {
+      setMessage("აირჩიე JPG, PNG ან WebP ფოტო; თითოეული მაქსიმუმ 5 MB.");
+      return;
+    }
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) {
+      setMessage("Supabase ჯერ დაკავშირებული არ არის.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      for (const file of selected) {
+        const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+        const path = `${listingId}/${crypto.randomUUID()}.${extension}`;
+        const { error: uploadError } = await supabase.storage.from("listing-images").upload(path, file, {
+          cacheControl: "31536000",
+          contentType: file.type,
+          upsert: false,
+        });
+        if (uploadError) throw uploadError;
+
+        const { data, error: rowError } = await supabase.from("listing_images").insert({
+          listing_id: listingId,
+          storage_path: path,
+          position: photos.length,
+        }).select("id").single();
+        if (rowError || !data) {
+          await supabase.storage.from("listing-images").remove([path]);
+          throw rowError ?? new Error("Photo record could not be saved");
+        }
+        setPhotos((current) => [...current, {
+          id: data.id,
+          path,
+          url: supabase.storage.from("listing-images").getPublicUrl(path).data.publicUrl,
+        }]);
+      }
+      setMessage("ფოტოები დაემატა განცხადებას.");
+    } catch (error) {
+      console.error("Listing photo upload failed:", error instanceof Error ? error.message : "unknown error");
+      setMessage("ფოტოს ატვირთვა ვერ მოხერხდა. გადაამოწმე Storage-ის მიგრაცია და სცადე თავიდან.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removePhoto(photo: ListingPhoto) {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const { error: rowError } = await supabase.from("listing_images").delete().eq("id", photo.id);
+      if (rowError) throw rowError;
+      const { error: storageError } = await supabase.storage.from("listing-images").remove([photo.path]);
+      if (storageError) console.error("Listing photo object cleanup failed:", storageError.message);
+      setPhotos((current) => current.filter((item) => item.id !== photo.id));
+      setMessage("ფოტო წაიშალა.");
+    } catch (error) {
+      console.error("Listing photo delete failed:", error instanceof Error ? error.message : "unknown error");
+      setMessage("ფოტოს წაშლა ვერ მოხერხდა.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="rounded-2xl p-5 ring-1 ring-line sm:p-7" aria-labelledby="listing-photos-title">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 id="listing-photos-title" className="type-heading text-xl text-ink">განცხადების ფოტოები</h2>
+          <p className="mt-1 text-sm text-slate">JPG, PNG ან WebP · მაქსიმუმ 5 MB თითო ფოტო · სულ 6 ფოტო</p>
+        </div>
+        <label className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] bg-saperavi px-4 text-sm font-semibold text-white hover:bg-saperavi-deep ${busy || loading || photos.length >= MAX_PHOTOS ? "pointer-events-none opacity-50" : ""}`}>
+          {busy ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <ImagePlus className="size-4" aria-hidden="true" />}
+          ფოტოს დამატება
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={busy || loading || photos.length >= MAX_PHOTOS} onChange={(event) => { void uploadPhotos(event.currentTarget.files); event.currentTarget.value = ""; }} />
+        </label>
+      </div>
+
+      {message && <p className="mt-4 rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft" role="status">{message}</p>}
+      {loading ? <p className="mt-5 text-sm text-slate">ფოტოები იტვირთება…</p> : photos.length ? (
+        <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {photos.map((photo) => <li key={photo.id} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-mist ring-1 ring-line">
+            <Image src={photo.url} alt="განცხადების ფოტო" fill sizes="(min-width: 640px) 30vw, 50vw" className="object-cover" />
+            <button type="button" disabled={busy} onClick={() => void removePhoto(photo)} aria-label="ფოტოს წაშლა" className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-white/95 text-sell shadow hover:bg-white disabled:opacity-50"><Trash2 className="size-4" aria-hidden="true" /></button>
+          </li>)}
+        </ul>
+      ) : <p className="mt-5 rounded-xl bg-mist p-5 text-sm text-slate">ფოტო ჯერ არ არის დამატებული.</p>}
+    </section>
+  );
+}
