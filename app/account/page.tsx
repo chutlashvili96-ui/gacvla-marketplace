@@ -59,7 +59,14 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
             {initial}
           </span>
           <div className="min-w-0">
-            <p className="type-heading truncate text-[1.35rem] text-ink">{user.fullName}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="type-heading truncate text-[1.35rem] text-ink">{user.fullName}</p>
+              {user.role === "admin" && (
+                <span className="rounded-full bg-saperavi-tint px-2.5 py-1 text-[11px] font-bold text-saperavi">
+                  {t.accountPage.adminRole}
+                </span>
+              )}
+            </div>
             <p className="truncate text-[14px] text-slate">{user.email}</p>
           </div>
         </div>

@@ -10,10 +10,12 @@ import { initialOf } from "@/lib/initial";
 interface UserMenuProps {
   name: string;
   email: string;
+  isAdmin: boolean;
+  adminLabel: string;
   labels: { account: string; favorites: string; logout: string };
 }
 
-export function UserMenu({ name, email, labels }: UserMenuProps) {
+export function UserMenu({ name, email, isAdmin, adminLabel, labels }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -60,7 +62,14 @@ export function UserMenu({ name, email, labels }: UserMenuProps) {
         className="absolute right-0 top-full z-40 mt-2 w-64 rounded-[14px] bg-paper p-1.5 shadow-lift ring-1 ring-line"
       >
         <div className="border-b border-line px-3 pb-2.5 pt-2">
-          <p className="truncate text-[14px] font-semibold text-ink">{name}</p>
+          <div className="flex items-center gap-2">
+            <p className="min-w-0 truncate text-[14px] font-semibold text-ink">{name}</p>
+            {isAdmin && (
+              <span className="shrink-0 rounded-full bg-saperavi-tint px-2 py-0.5 text-[10px] font-bold text-saperavi">
+                {adminLabel}
+              </span>
+            )}
+          </div>
           <p className="truncate text-[12.5px] text-muted">{email}</p>
         </div>
         <div className="pt-1.5">

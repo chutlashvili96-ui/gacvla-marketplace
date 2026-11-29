@@ -14,6 +14,8 @@ export async function AccountArea({ t }: { t: Dictionary }) {
     <UserMenu
       name={user.fullName}
       email={user.email}
+      isAdmin={user.role === "admin"}
+      adminLabel={t.accountPage.adminRole}
       labels={{ account: t.auth.account, favorites: t.header.favorites, logout: t.auth.logout }}
     />
   );

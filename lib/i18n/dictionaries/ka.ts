@@ -179,6 +179,7 @@ export const ka = {
   accountPage: {
     title: "ჩემი ანგარიში",
     profile: "პროფილი",
+    adminRole: "ადმინისტრატორი",
     memberSince: "რეგისტრაციის თარიღი",
     myListings: "ჩემი განცხადებები",
     myListingsEmpty: "განცხადებების მართვა მომდევნო ეტაპზე დაემატება.",
