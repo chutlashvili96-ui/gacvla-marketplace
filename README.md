@@ -27,9 +27,16 @@ Supabase-ის გარეშეც იმუშავებს: საიტ�
 2. **ცვლადები.** `NEXT_PUBLIC_SUPABASE_URL` და `NEXT_PUBLIC_SUPABASE_ANON_KEY` ჩაწერე `.env.local`-ში და Vercel-ზე
    (Project Settings → Environment Variables). სახელები იგივეა, რაც ადრე იყო.
 3. **ბმულები.** Authentication → URL Configuration:
-   - Site URL: `https://gacvla-gamocvla-public.vercel.app`
-   - Redirect URLs: `https://gacvla-gamocvla-public.vercel.app/auth/confirm` და `http://localhost:3000/auth/confirm`
-4. **ელ-ფოსტის შაბლონები (რეკომენდებულია).** Authentication → Email Templates:
+   - Site URL: `https://gacvla-marketplace.vercel.app`
+   - Redirect URLs: `https://gacvla-marketplace.vercel.app/**` და `http://localhost:3000/**`
+   - ძველი საიტის დომენი დატოვე allow list-ში, თუ კვლავ იყენებ.
+4. **ადმინის ინსტრუმენტები.** SQL Editor-ში გაუშვი `supabase/admin_tools.sql`. შემდეგ დანიშნე საწყისი ადმინი:
+   ```sql
+   UPDATE public.profiles SET role = 'admin'
+   WHERE lower(email) = lower('chutlashvili96@gmail.com')
+   RETURNING email, role;
+   ```
+5. **ელ-ფოსტის შაბლონები (რეკომენდებულია).** Authentication → Email Templates:
    - Confirm signup: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/account`
    - Reset password: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/auth/update-password`
 
@@ -43,11 +50,12 @@ Service-role გასაღები არასდროს ჩაწერ�
 - რეგისტრაცია, ელ-ფოსტის დადასტურება, შესვლა, გასვლა, პაროლის აღდგენა და შეცვლა. ყველაფერი რეალურად მუშაობს Supabase-ით.
 - სესია cookie-ში ინახება, ამიტომ სერვერმაც იცის, ვინ არის შესული. `proxy.ts` სესიას ავტომატურად აახლებს.
 - `/account` აჩვენებს პროფილს ბაზიდან. "განცხადების დამატება" და "რჩეულები" შესვლას მოითხოვს.
-- შეჩერებული ანგარიში (`is_suspended`) შესვლისას ავტომატურად გამოდის.
+- ადმინს `/admin`-ზე შეუძლია მომხმარებლების ნახვა და ჩვეულებრივი ანგარიშების შეჩერება/აღდგენა (`admin_tools.sql`-ის გაშვების შემდეგ).
+- შეჩერებული ანგარიში (`is_suspended`) აპში სტუმრად ჩაითვლება და ვერ შევა დაცულ გვერდებზე.
 
 ## რა არ არის ჯერ (განზრახ)
 
-განცხადებების დამატება და მართვა, ძებნის შედეგები, განცხადების გვერდი, რჩეულების შენახვა, მიმოწერა და ადმინ-პანელი.
-ეს გვერდები გულწრფელად წერს "ეს გვერდი ჯერ მზადდება" და არ ვითომ მუშაობს.
+განცხადებების დამატება და მართვა, ცოცხალი ძებნა, განცხადების გვერდის შენახული მონაცემები, რჩეულების შენახვა, მიმოწერა, განცხადებების მოდერაცია და საჩივრების მართვა.
+ეს ფუნქციები შემდეგ ეტაპებზე დაემატება.
 
 სტრუქტურა და შემდეგი ეტაპები: `docs/ARCHITECTURE.md`. ძველ ვერსიასთან შედარება: `docs/CHANGES.md`.

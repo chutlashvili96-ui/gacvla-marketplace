@@ -88,6 +88,14 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           )}
         </dl>
         <div className="mt-6 flex flex-col gap-2 border-t border-line pt-5">
+          {user.role === "admin" && (
+            <Link
+              href={routes.admin}
+              className="flex items-center gap-3 rounded-lg px-2 py-2 text-[14px] font-semibold text-saperavi hover:bg-saperavi-tint"
+            >
+              {t.adminPage.title}
+            </Link>
+          )}
           <Link
             href={routes.updatePassword}
             className="flex items-center gap-3 rounded-lg px-2 py-2 text-[14px] font-medium text-ink-soft hover:bg-mist hover:text-ink"

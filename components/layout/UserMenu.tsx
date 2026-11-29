@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, Heart, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, Heart, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "@/app/auth/actions";
 import { routes } from "@/lib/routes";
@@ -12,7 +12,7 @@ interface UserMenuProps {
   email: string;
   isAdmin: boolean;
   adminLabel: string;
-  labels: { account: string; favorites: string; logout: string };
+  labels: { account: string; favorites: string; logout: string; admin: string };
 }
 
 export function UserMenu({ name, email, isAdmin, adminLabel, labels }: UserMenuProps) {
@@ -77,6 +77,12 @@ export function UserMenu({ name, email, isAdmin, adminLabel, labels }: UserMenuP
             <UserRound className="size-[18px]" aria-hidden="true" />
             {labels.account}
           </Link>
+          {isAdmin && (
+            <Link role="menuitem" href={routes.admin} onClick={() => setOpen(false)} className={item}>
+              <ShieldCheck className="size-[18px]" aria-hidden="true" />
+              {labels.admin}
+            </Link>
+          )}
           <Link role="menuitem" href={routes.favorites} onClick={() => setOpen(false)} className={item}>
             <Heart className="size-[18px]" aria-hidden="true" />
             {labels.favorites}

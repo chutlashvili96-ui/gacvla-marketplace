@@ -44,6 +44,8 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     .eq("id", userId)
     .maybeSingle<ProfileRow>();
 
+  if (profile?.is_suspended) return null;
+
   const email = (claimsData.claims.email as string | undefined) ?? profile?.email ?? "";
 
   return {

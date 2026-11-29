@@ -16,5 +16,6 @@ export const routes = {
   /** Login page that returns the user to `next` afterwards. */
   loginThen: (next: string) => `/auth/login?next=${encodeURIComponent(next)}`,
   account: "/account",
+  admin: "/admin",
   page: (slug: "about" | "contact" | "terms" | "privacy" | "help" | "safety") => `/${slug}`,
 };
