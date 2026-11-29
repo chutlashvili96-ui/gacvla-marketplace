@@ -23,7 +23,15 @@ import type { Listing } from "@/lib/types";
 /** Launch city. Phase 2: derive from the visitor's saved preference. */
 const HOME_CITY = "tbilisi";
 
-export default async function HomePage() {
+export default function HomePage() {
+  return (
+    <Suspense fallback={<main aria-busy="true" className="min-h-[70vh] bg-mist" />}>
+      <HomeContent />
+    </Suspense>
+  );
+}
+
+async function HomeContent() {
   const t = getDictionary(defaultLocale);
   const now = SAMPLE_NOW;
 
@@ -145,3 +153,4 @@ export default async function HomePage() {
     </>
   );
 }
+import { Suspense } from "react";
