@@ -6,6 +6,7 @@ export const routes = {
   search: "/search",
   category: (slug: CategorySlug) => `/c/${slug}`,
   listing: (id: string) => `/listing/${id}`,
+  editListing: (id: string) => `/listing/${id}/edit`,
   newListing: "/listings/new",
   favorites: "/favorites",
   login: "/auth/login",

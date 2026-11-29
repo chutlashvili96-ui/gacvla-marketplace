@@ -23,7 +23,7 @@ Supabase-ის გარეშეც იმუშავებს: საიტ�
 
 1. **ბაზა.** Supabase → SQL Editor-ში ერთხელ, ამ მიმდევრობით გაუშვი `0001_profiles_and_auth.sql`,
    `0002_marketplace_core.sql` და `0003_account_activity_and_orders.sql`.
-2. **ადმინის ინსტრუმენტები.** ამის შემდეგ გაუშვი `supabase/admin_tools.sql`.
+2. **ადმინის ინსტრუმენტები.** ამის შემდეგ გაუშვი `supabase/admin_tools.sql`, შემდეგ კი `0004_admin_listing_access.sql`.
 3. **ცვლადები.** `NEXT_PUBLIC_SUPABASE_URL` და `NEXT_PUBLIC_SUPABASE_ANON_KEY` ჩაწერე `.env.local`-ში და Vercel-ზე
    (Project Settings → Environment Variables). გადახდის სერვერისთვის Vercel-ზე არაპუბლიკურად დაამატე `SUPABASE_SERVICE_ROLE_KEY`, `BOG_CLIENT_ID` და `BOG_CLIENT_SECRET`.
    ეს გასაღებები არასდროს ჩაწერო `NEXT_PUBLIC_` ცვლადებში ან არ გააზიარო ჩატში.

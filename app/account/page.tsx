@@ -144,7 +144,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           {t.accountPage.myListings}
         </h2>
         {listingData?.length ? <ul className="mt-4 divide-y divide-line">
-          {listingData.map((listing) => <li key={listing.id} className="py-3 first:pt-0 last:pb-0"><Link href={`/listing/${listing.id}`} className="font-semibold text-ink hover:underline">{listing.title}</Link><p className="mt-1 text-xs text-slate">{listing.status === "active" ? "აქტიური" : listing.status} · {listing.price_gel ? `${listing.price_gel} ₾` : "ფასი მითითებული არ არის"}</p></li>)}
+          {listingData.map((listing) => <li key={listing.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"><div className="min-w-0"><Link href={`/listing/${listing.id}`} className="font-semibold text-ink hover:underline">{listing.title}</Link><p className="mt-1 text-xs text-slate">{listing.status === "active" ? "აქტიური" : listing.status} · {listing.price_gel ? `${listing.price_gel} ₾` : "ფასი მითითებული არ არის"}</p></div><Link href={routes.editListing(listing.id)} className="shrink-0 text-sm font-semibold text-saperavi underline">რედაქტირება</Link></li>)}
         </ul> : <p className="mt-2 max-w-[48ch] text-[14.5px] text-slate">ჯერ განცხადებები არ გაქვს.</p>}
         <ButtonLink href={routes.newListing} className="mt-6 pl-3.5">
           <Plus className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />

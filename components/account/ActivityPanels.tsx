@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRight, Inbox, ShoppingBag, Wallet, Package } from "lucide-react";
+import { ArrowUpRight, Inbox, ShoppingBag, Wallet, Package, Pencil } from "lucide-react";
 import { formatGel } from "@/lib/format";
 import { completeOrder } from "@/app/account/actions";
 
@@ -51,7 +51,7 @@ export function AccountActivityPanels({ activity, unavailable, canConfirm = true
       {showListings && <Panel title="განცხადებები" icon={<Package className="size-5" aria-hidden="true" />} empty={empty}>
         {activity?.listings?.length ? <ul className="mt-4 divide-y divide-line">
           {activity.listings.map((listing) => <li key={listing.id} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
-            <div><Link href={`/listing/${listing.id}`} className="font-semibold text-ink hover:underline">{listing.title}</Link><p className="mt-1 text-xs text-slate">{listingTypeLabels[listing.type] ?? listing.type} · {listingStatusLabels[listing.status] ?? listing.status}</p></div>
+            <div><Link href={`/listing/${listing.id}`} className="font-semibold text-ink hover:underline">{listing.title}</Link><p className="mt-1 text-xs text-slate">{listingTypeLabels[listing.type] ?? listing.type} · {listingStatusLabels[listing.status] ?? listing.status}</p>{adminView && <Link href={`/listing/${listing.id}/edit`} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-saperavi underline"><Pencil className="size-3" aria-hidden="true" />რედაქტირება</Link>}</div>
             {listing.price_gel !== null && <span className="shrink-0 text-sm font-bold text-ink">{formatGel(listing.price_gel)}</span>}
           </li>)}
         </ul> : null}

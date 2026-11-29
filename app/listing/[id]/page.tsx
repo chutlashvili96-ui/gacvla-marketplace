@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin } from "lucide-react";
+import { ArrowLeft, MapPin, Pencil } from "lucide-react";
 import { checkoutListing } from "@/app/account/actions";
 import { startConversation } from "@/app/messages/actions";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -54,7 +54,7 @@ async function ListingContent({ params }: { params: PageProps<"/listing/[id]">["
         <aside className="h-fit rounded-2xl bg-mist p-6 sm:p-7">
           <p className="text-sm text-slate">{listing.type === "free" ? t.listing.free : listing.price == null ? t.listing.priceOnRequest : formatGel(listing.price)}</p>
           {listing.negotiable && <p className="mt-1 text-xs text-slate">{t.listing.negotiable}</p>}
-          {!isLiveListing ? <p className="mt-5 rounded-xl bg-paper p-4 text-sm leading-relaxed text-slate ring-1 ring-line">ეს სანიმუშო განცხადებაა. რეალური ყიდვა და მიმოწერა გამოჩნდება ბაზაში შენახულ განცხადებებზე.</p> : !user ? <Link href={routes.loginThen(`/listing/${listing.id}`)} className={`${buttonClasses({ variant: "primary" })} mt-5 w-full`}>შესვლა მოქმედებისთვის</Link> : isOwner ? <p className="mt-5 text-sm text-slate">ეს შენი განცხადებაა.</p> : (
+          {!isLiveListing ? <p className="mt-5 rounded-xl bg-paper p-4 text-sm leading-relaxed text-slate ring-1 ring-line">ეს სანიმუშო განცხადებაა. რეალური ყიდვა და მიმოწერა გამოჩნდება ბაზაში შენახულ განცხადებებზე.</p> : !user ? <Link href={routes.loginThen(`/listing/${listing.id}`)} className={`${buttonClasses({ variant: "primary" })} mt-5 w-full`}>შესვლა მოქმედებისთვის</Link> : isOwner || user.role === "admin" ? <div className="mt-5 space-y-3"><p className="text-sm text-slate">{isOwner ? "ეს შენი განცხადებაა." : "ადმინისტრატორის ხედი."}</p><Link href={routes.editListing(listing.id)} className={`${buttonClasses({ variant: "primary" })} w-full`}><Pencil className="size-4" aria-hidden="true" /> განცხადების რედაქტირება</Link></div> : (
             <div className="mt-5 space-y-3">
               {listing.type === "sell" && listing.price && listing.price > 0 && <form action={checkoutListing}><input type="hidden" name="listingId" value={listing.id} /><button className={`${buttonClasses({ variant: "primary" })} w-full`} type="submit">ყიდვა · ბარათით გადახდა</button></form>}
               <form action={startConversation} className="space-y-2"><input type="hidden" name="listingId" value={listing.id} /><label htmlFor="first-message" className="block text-sm font-semibold text-ink">მიწერე გამყიდველს</label><textarea id="first-message" name="body" rows={3} maxLength={4000} required placeholder="გამარჯობა, მაინტერესებს…" className="w-full rounded-xl bg-paper p-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink"/><button type="submit" className={`${buttonClasses({ variant: "secondary" })} w-full`}>შეტყობინების გაგზავნა</button></form>
