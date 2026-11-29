@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Heart, Plus, UserRound } from "lucide-react";
+import { Suspense } from "react";
+import { Heart, Plus } from "lucide-react";
+import { AccountArea, GuestLinks } from "./AccountArea";
 import { Logo } from "./Logo";
 import { CategoryMenu } from "./CategoryMenu";
 import { Container } from "@/components/ui/Container";
@@ -31,29 +33,9 @@ export function SiteHeader({ t }: { t: Dictionary }) {
             <Heart className="size-5" strokeWidth={1.9} />
           </Link>
 
-          <div className="hidden items-center text-[14px] font-semibold sm:flex">
-            <Link
-              href={routes.login}
-              className="rounded-lg px-3 py-2 text-ink-soft transition-colors hover:bg-mist hover:text-ink"
-            >
-              {t.header.login}
-            </Link>
-            <span className="h-4 w-px bg-line-strong" aria-hidden="true" />
-            <Link
-              href={routes.register}
-              className="rounded-lg px-3 py-2 text-ink-soft transition-colors hover:bg-mist hover:text-ink"
-            >
-              {t.header.register}
-            </Link>
-          </div>
-
-          <Link
-            href={routes.login}
-            aria-label={t.header.login}
-            className="grid size-10 place-items-center rounded-full text-ink-soft hover:bg-mist sm:hidden"
-          >
-            <UserRound className="size-5" strokeWidth={1.9} />
-          </Link>
+          <Suspense fallback={<GuestLinks t={t} />}>
+            <AccountArea t={t} />
+          </Suspense>
 
           <span className="hidden sm:block">
             <ButtonLink href={routes.newListing} className="pl-3.5">

@@ -2,31 +2,52 @@
 
 **იყიდე • გაყიდე • გაცვალე • გააჩუქე**
 
-A classifieds marketplace for Georgia: sell, buy, exchange, give away, post wanted items and offer services.
-Vehicles and real estate are excluded by design.
+განცხადებების პლატფორმა საქართველოსთვის: ნივთების ყიდვა, გაყიდვა, გაცვლა, გაჩუქება, "ვეძებ" განცხადებები და მომსახურება.
+ავტომობილები და უძრავი ქონება აქ არ განთავსდება.
 
-Stack: Next.js 16 (App Router), TypeScript, Tailwind CSS v4. Supabase/PostgreSQL arrives in Phase 2.
+ტექნოლოგიები: Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Supabase (Auth + PostgreSQL).
 
-## Run locally
+## გაშვება
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # production build + type check
-npm run start      # serve the production build
-npm run lint
+cp .env.example .env.local   # ჩაწერე Supabase-ის მონაცემები
+npm run dev                  # http://localhost:3000
 ```
 
-## Status: Phase 1 (frontend and visual identity)
+`npm run build` ამოწმებს ტიპებს და ქმნის production ვერსიას, `npm run lint` კი კოდის სტილს ამოწმებს.
 
-- Responsive homepage: header with category menu, hero search, category grid, recent listings,
-  popular listings (scrolling row), nearby listings with a district filter, free items, a post-an-ad banner and the footer.
-- Reusable listing card with the type badge (იყიდება / იცვლება / უფასოა / ვეძებ), price in GEL, location, date and a favorite button.
-- Georgian UI with every string in `lib/i18n/dictionaries/ka.ts`, ready for `en` and `ru`.
-- 28 realistic sample listings in `lib/data/sample-listings.ts`.
+Supabase-ის გარეშეც იმუშავებს: საიტი გაიხსნება, ხოლო რეგისტრაციისა და შესვლის ფორმები გეტყვის, რომ ავტორიზაცია ჯერ არ არის დაკავშირებული.
 
-**Not implemented yet, on purpose:** authentication, posting, search results, listing detail pages and persisted favorites.
-Those routes show an honest "ეს გვერდი ჯერ მზადდება" page. The favorite button toggles on screen only.
-Listings have no real photos yet, so cards show a category illustration until uploads exist.
+## Supabase-ის მომზადება
 
-See `docs/ARCHITECTURE.md` for the structure and the roadmap.
+1. **ბაზა.** Supabase → SQL Editor-ში გაუშვი `supabase/migrations/0001_profiles_and_auth.sql`.
+   თუ ძველი `schema.sql` უკვე გაშვებულია, ეს ფაილი უსაფრთხოდ განაახლებს მას და არსებულ მომხმარებლებს არ შეეხება.
+   `0002_marketplace_draft.sql` ჯერ **არ** გაუშვა: ეს განცხადებების ცხრილების პროექტია შემდეგი ეტაპისთვის.
+2. **ცვლადები.** `NEXT_PUBLIC_SUPABASE_URL` და `NEXT_PUBLIC_SUPABASE_ANON_KEY` ჩაწერე `.env.local`-ში და Vercel-ზე
+   (Project Settings → Environment Variables). სახელები იგივეა, რაც ადრე იყო.
+3. **ბმულები.** Authentication → URL Configuration:
+   - Site URL: `https://gacvla-gamocvla-public.vercel.app`
+   - Redirect URLs: `https://gacvla-gamocvla-public.vercel.app/auth/confirm` და `http://localhost:3000/auth/confirm`
+4. **ელ-ფოსტის შაბლონები (რეკომენდებულია).** Authentication → Email Templates:
+   - Confirm signup: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/account`
+   - Reset password: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/auth/update-password`
+
+   ასე ბმული სხვა ბრაუზერში ან ტელეფონზე გახსნისასაც იმუშავებს. სტანდარტული შაბლონებიც მუშაობს, მაგრამ მხოლოდ იმ ბრაუზერში, სადაც მოთხოვნა გაიგზავნა.
+
+Service-role გასაღები არასდროს ჩაწერო `NEXT_PUBLIC_` ცვლადში ან ბრაუზერის კოდში.
+
+## რა მუშაობს
+
+- მთავარი გვერდი: კატეგორიები, ახალი, პოპულარული, ახლომდებარე და უფასო განცხადებები. ეს ჯერ სანიმუშო მონაცემებია.
+- რეგისტრაცია, ელ-ფოსტის დადასტურება, შესვლა, გასვლა, პაროლის აღდგენა და შეცვლა. ყველაფერი რეალურად მუშაობს Supabase-ით.
+- სესია cookie-ში ინახება, ამიტომ სერვერმაც იცის, ვინ არის შესული. `proxy.ts` სესიას ავტომატურად აახლებს.
+- `/account` აჩვენებს პროფილს ბაზიდან. "განცხადების დამატება" და "რჩეულები" შესვლას მოითხოვს.
+- შეჩერებული ანგარიში (`is_suspended`) შესვლისას ავტომატურად გამოდის.
+
+## რა არ არის ჯერ (განზრახ)
+
+განცხადებების დამატება და მართვა, ძებნის შედეგები, განცხადების გვერდი, რჩეულების შენახვა, მიმოწერა და ადმინ-პანელი.
+ეს გვერდები გულწრფელად წერს "ეს გვერდი ჯერ მზადდება" და არ ვითომ მუშაობს.
+
+სტრუქტურა და შემდეგი ეტაპები: `docs/ARCHITECTURE.md`. ძველ ვერსიასთან შედარება: `docs/CHANGES.md`.

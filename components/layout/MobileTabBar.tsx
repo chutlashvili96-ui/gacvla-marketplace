@@ -32,7 +32,7 @@ export function MobileTabBar({ t }: { t: Dictionary }) {
           <Heart className="size-[22px]" strokeWidth={1.9} aria-hidden="true" />
           {t.mobileNav.favorites}
         </Link>
-        <Link href={routes.login} className={item}>
+        <Link href={routes.account} className={item}>
           <UserRound className="size-[22px]" strokeWidth={1.9} aria-hidden="true" />
           {t.mobileNav.account}
         </Link>

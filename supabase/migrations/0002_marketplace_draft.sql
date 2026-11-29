@@ -1,5 +1,5 @@
--- გაცვლა-გამოცვლა — initial schema (DRAFT for Phase 2, not yet applied)
--- Mirrors src/lib/types.ts. Vehicles and real estate are excluded by design:
+-- გაცვლა-გამოცვლა — marketplace tables (DRAFT for the next phase — do NOT run yet)
+-- Requires 0001_profiles_and_auth.sql. Mirrors lib/types.ts. Vehicles and real estate are excluded by design:
 -- there are no such categories, and category rows are admin-managed.
 
 create extension if not exists pg_trgm;
@@ -43,22 +43,10 @@ create table categories (
   name_ru text
 );
 
--- Users -------------------------------------------------------------------
-create table profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  display_name text not null,
-  avatar_url text,
-  phone text,
-  city_slug text references cities(slug),
-  district_slug text references districts(slug),
-  locale text not null default 'ka' check (locale in ('ka', 'en', 'ru')),
-  created_at timestamptz not null default now()
-);
-
 -- Listings ----------------------------------------------------------------
 create table listings (
   id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references profiles(id) on delete cascade,
+  owner_id uuid not null references public.profiles(id) on delete cascade,
   type listing_type not null,
   status listing_status not null default 'active',
   category_slug text not null references categories(slug),
@@ -93,20 +81,16 @@ create table listing_images (
 );
 
 create table favorites (
-  user_id uuid not null references profiles(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
   listing_id uuid not null references listings(id) on delete cascade,
   created_at timestamptz not null default now(),
   primary key (user_id, listing_id)
 );
 
 -- Row Level Security --------------------------------------------------------
-alter table profiles enable row level security;
 alter table listings enable row level security;
 alter table listing_images enable row level security;
 alter table favorites enable row level security;
-
-create policy "profiles are public" on profiles for select using (true);
-create policy "own profile is editable" on profiles for update using (auth.uid() = id);
 
 create policy "active listings are public" on listings for select
   using (status = 'active' or owner_id = auth.uid());

@@ -1,0 +1,85 @@
+"use client";
+
+import Link from "next/link";
+import { ChevronDown, Heart, LogOut, UserRound } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { signOut } from "@/app/auth/actions";
+import { routes } from "@/lib/routes";
+import { initialOf } from "@/lib/initial";
+
+interface UserMenuProps {
+  name: string;
+  email: string;
+  labels: { account: string; favorites: string; logout: string };
+}
+
+export function UserMenu({ name, email, labels }: UserMenuProps) {
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const initial = initialOf(name || email);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onClick = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, [open]);
+
+  const item =
+    "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[14px] font-medium text-ink-soft transition-colors hover:bg-mist hover:text-ink";
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-haspopup="menu"
+        onClick={() => setOpen((v) => !v)}
+        className="flex h-10 items-center gap-2 rounded-full pl-1 pr-1 transition-colors hover:bg-mist sm:pr-2.5"
+      >
+        <span className="grid size-8 place-items-center rounded-full bg-saperavi-tint text-[14px] font-bold text-saperavi">
+          {initial}
+        </span>
+        <span className="hidden max-w-[9rem] truncate text-[14px] font-semibold text-ink sm:block">{name}</span>
+        <ChevronDown className="hidden size-4 text-muted sm:block" aria-hidden="true" />
+      </button>
+
+      <div
+        id={menuId}
+        role="menu"
+        hidden={!open}
+        className="absolute right-0 top-full z-40 mt-2 w-64 rounded-[14px] bg-paper p-1.5 shadow-lift ring-1 ring-line"
+      >
+        <div className="border-b border-line px-3 pb-2.5 pt-2">
+          <p className="truncate text-[14px] font-semibold text-ink">{name}</p>
+          <p className="truncate text-[12.5px] text-muted">{email}</p>
+        </div>
+        <div className="pt-1.5">
+          <Link role="menuitem" href={routes.account} onClick={() => setOpen(false)} className={item}>
+            <UserRound className="size-[18px]" aria-hidden="true" />
+            {labels.account}
+          </Link>
+          <Link role="menuitem" href={routes.favorites} onClick={() => setOpen(false)} className={item}>
+            <Heart className="size-[18px]" aria-hidden="true" />
+            {labels.favorites}
+          </Link>
+          <form action={signOut}>
+            <button role="menuitem" type="submit" className={`${item} text-sell hover:text-sell`}>
+              <LogOut className="size-[18px]" aria-hidden="true" />
+              {labels.logout}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

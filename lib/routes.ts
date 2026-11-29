@@ -10,6 +10,11 @@ export const routes = {
   favorites: "/favorites",
   login: "/auth/login",
   register: "/auth/register",
+  forgotPassword: "/auth/forgot-password",
+  updatePassword: "/auth/update-password",
+  checkEmail: "/auth/check-email",
+  /** Login page that returns the user to `next` afterwards. */
+  loginThen: (next: string) => `/auth/login?next=${encodeURIComponent(next)}`,
   account: "/account",
   page: (slug: "about" | "contact" | "terms" | "privacy" | "help" | "safety") => `/${slug}`,
 };
