@@ -1,6 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { categories } from "@/lib/data/categories";
+import { PLATFORM_SETTINGS_TAG } from "@/lib/platform-settings";
+import { logError } from "@/lib/log";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -98,4 +101,47 @@ export async function sendManagedPasswordReset(formData: FormData) {
 
   revalidatePath(routes.adminUser(userId));
   redirect(`${routes.adminUser(userId)}?reset=sent`);
+}
+
+const settingsListingTypes = ["sell", "exchange", "free", "wanted"] as const;
+
+/** Saves the platform switches (payments, listing types, hidden categories). */
+export async function updatePlatformSettings(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) redirect(routes.loginThen(routes.admin));
+  if (user.role !== "admin") redirect(routes.account);
+
+  const types = settingsListingTypes.filter((type) => formData.getAll("types").includes(type));
+  const hidden = categories.map((c) => c.slug).filter((slug) => formData.getAll("hidden").includes(slug));
+  const payments = formData.get("payments") === "on";
+  if (!types.length || (payments && !types.includes("sell"))) redirect(`${routes.admin}?settings=invalid`);
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect(`${routes.admin}?settings=error`);
+  const { error } = await supabase.rpc("admin_update_platform_settings", {
+    p_payments_enabled: payments,
+    p_enabled_listing_types: types,
+    p_hidden_category_slugs: hidden,
+  });
+  if (error) {
+    logError("Platform settings update failed", error);
+    redirect(`${routes.admin}?settings=${error.code === "PGRST202" ? "setup" : "error"}`);
+  }
+  revalidateTag(PLATFORM_SETTINGS_TAG, { expire: 0 });
+  revalidatePath("/", "layout");
+  redirect(`${routes.admin}?settings=saved`);
+}
+
+/** Marks an order that needed manual review as handled. */
+export async function resolveOrderReview(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") redirect(routes.account);
+  const orderId = String(formData.get("orderId") ?? "");
+  if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(orderId)) redirect(`${routes.admin}?error=invalid`);
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect(`${routes.admin}?error=setup`);
+  const { error } = await supabase.rpc("admin_resolve_order_review", { p_order_id: orderId });
+  if (error) logError("Resolve order review failed", error);
+  revalidatePath(routes.admin);
+  redirect(routes.admin);
 }

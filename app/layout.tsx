@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/noto-sans-georgian/wdth.css";
 import "@/styles/globals.css";
@@ -6,18 +7,26 @@ import "@/styles/globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
-import { defaultLocale, getDictionary } from "@/lib/i18n";
+import { NavigationTracker } from "@/components/layout/NavigationTracker";
+import { defaultLocale } from "@/lib/i18n";
+import { getSiteDictionary } from "@/lib/i18n/site";
+import { getPlatformSettings } from "@/lib/platform-settings";
 
-const t = getDictionary(defaultLocale);
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gacvla-marketplace.vercel.app";
 
-export const metadata: Metadata = {
-  title: {
-    default: `${t.brand.name} — ${t.brand.tagline.join(", ")}`,
-    template: `%s — ${t.brand.name}`,
-  },
-  description: t.footer.blurb,
-  applicationName: t.brand.name,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = getSiteDictionary(await getPlatformSettings());
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: `${t.brand.name} — ${t.brand.tagline.join(", ")}`,
+      template: `%s — ${t.brand.name}`,
+    },
+    description: t.footer.blurb,
+    applicationName: t.brand.name,
+    openGraph: { siteName: t.brand.name, locale: "ka_GE", type: "website" },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",
@@ -25,7 +34,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const t = getSiteDictionary(await getPlatformSettings());
   return (
     <html lang={defaultLocale}>
       <body className="flex min-h-dvh flex-col">
@@ -33,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <SiteFooter t={t} />
         <MobileTabBar t={t} />
+        <Suspense fallback={null}><NavigationTracker /></Suspense>
       </body>
     </html>
   );

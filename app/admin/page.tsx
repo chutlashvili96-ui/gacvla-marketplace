@@ -3,7 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, ShieldCheck, UserRound, UserRoundCheck, UserRoundX } from "lucide-react";
-import { setUserSuspension } from "@/app/admin/actions";
+import { resolveOrderReview, setUserSuspension } from "@/app/admin/actions";
+import { PlatformSettingsForm } from "@/components/admin/PlatformSettingsForm";
+import { getPlatformSettings } from "@/lib/platform-settings";
+import { logError } from "@/lib/log";
 import { FormMessage } from "@/components/auth/fields";
 import { Container } from "@/components/ui/Container";
 import { buttonClasses } from "@/components/ui/Button";
@@ -49,7 +52,11 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
   if (!supabase) redirect(routes.account);
 
   const { data, error } = await supabase.rpc("admin_list_profiles");
-  if (error) console.error("Admin profile list failed:", error.code);
+  if (error) logError("Admin profile list failed", error);
+  const settings = await getPlatformSettings();
+  const { data: reviewData } = await supabase.rpc("admin_list_orders_needing_review");
+  const reviewOrders = (Array.isArray(reviewData) ? reviewData : []) as Array<{ id: string; listing_id: string; listing_title: string; status: string; amount_gel: number; refunded_gel: number; created_at: string }>;
+  const settingsNotice = typeof params.settings === "string" ? params.settings : "";
   const profiles = (Array.isArray(data) ? data : []) as AdminProfile[];
   const queryError = typeof params.error === "string" ? params.error : "";
 
@@ -68,6 +75,23 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
         </div>
       </div>
 
+      {settingsNotice === "saved" && <div className="mt-6"><FormMessage tone="success">პარამეტრები შენახულია.</FormMessage></div>}
+      {settingsNotice && settingsNotice !== "saved" && <div className="mt-6"><FormMessage tone="error">{settingsNotice === "setup" ? "ჯერ გაუშვი supabase/migrations/0007_launch_mode.sql Supabase-ში." : settingsNotice === "invalid" ? "მონიშნე მინიმუმ ერთი ტიპი; გადახდებისთვის „იყიდება“ აუცილებელია." : "პარამეტრები ვერ შეინახა."}</FormMessage></div>}
+      <PlatformSettingsForm settings={settings} />
+      {reviewOrders.length > 0 && (
+        <section className="mt-8 rounded-2xl p-5 ring-1 ring-sell/40" aria-labelledby="review-title">
+          <h2 id="review-title" className="font-bold text-ink">შეკვეთები, რომლებიც ხელით გადახედვას საჭიროებს ({reviewOrders.length})</h2>
+          <p className="mt-1 text-sm text-slate">მაგ.: დაგვიანებული გადახდა უკვე სხვაზე გაცემულ ნივთზე, ან ნაწილობრივი დაბრუნება გადარიცხვის შემდეგ.</p>
+          <ul className="mt-3 divide-y divide-line text-sm">
+            {reviewOrders.map((order) => (
+              <li key={order.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <span><Link href={routes.listing(order.listing_id)} className="font-semibold text-ink hover:underline">{order.listing_title}</Link> · {order.amount_gel} ₾ · {order.status}{order.refunded_gel > 0 ? ` · დაბრუნებული ${order.refunded_gel} ₾` : ""}</span>
+                <form action={resolveOrderReview}><input type="hidden" name="orderId" value={order.id} /><button className={buttonClasses({ variant: "secondary", size: "sm" })} type="submit">დამუშავებულია</button></form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {params.updated === "1" && <div className="mt-6"><FormMessage tone="success">{t.adminPage.updated}</FormMessage></div>}
       {queryError && <div className="mt-6"><FormMessage tone="error">{queryError === "setup" ? t.adminPage.setupRequired : t.adminPage.updateError}</FormMessage></div>}
       {error ? (

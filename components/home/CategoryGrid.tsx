@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { categoryIcons } from "@/components/listings/category-icons";
-import { categories } from "@/lib/data/categories";
+import type { CategoryMeta } from "@/lib/data/categories";
 import { routes } from "@/lib/routes";
 import type { Dictionary } from "@/lib/i18n";
 import { SectionHeader } from "./SectionHeader";
 
-export function CategoryGrid({ t }: { t: Dictionary }) {
+export function CategoryGrid({ t, categories }: { t: Dictionary; categories: CategoryMeta[] }) {
   return (
     <section aria-labelledby="categories-title" className="py-10 sm:py-14">
       <Container>
