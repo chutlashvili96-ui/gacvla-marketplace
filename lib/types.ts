@@ -28,6 +28,9 @@ export type CategorySlug =
   | "free"
   | "other";
 
+/** Lifecycle of a listing. Stored as a Postgres enum. */
+export type ListingStatus = "draft" | "active" | "reserved" | "sold" | "expired" | "removed";
+
 export type Condition = "new" | "like-new" | "used";
 
 /** Unit for service prices, e.g. "30 ₾ / hour". */
@@ -76,4 +79,7 @@ export interface Listing {
   imageCount: number;
   ownerId?: string;
   description?: string;
+  /** Missing on sample listings, which are always shown as active. */
+  status?: ListingStatus;
+  removedByAdmin?: boolean;
 }

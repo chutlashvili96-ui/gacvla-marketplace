@@ -56,6 +56,8 @@ export async function createBogSplitOrder(input: {
       callback_url: `${input.origin}/api/payments/bog/callback`,
       external_order_id: input.orderId,
       capture: "automatic",
+      // Order lifetime in minutes (BOG default 15). Keep below market_orders.expires_at (40 min, migration 0006).
+      ttl: 30,
       payment_method: ["card"],
       purchase_units: {
         currency: "GEL",
@@ -100,7 +102,7 @@ export async function getBogPaymentDetails(accessToken: string, providerOrderId:
     order_id?: string;
     external_order_id?: string;
     order_status?: { key?: string };
-    purchase_units?: { request_amount?: string; transfer_amount?: string; currency_code?: string };
+    purchase_units?: { request_amount?: string; transfer_amount?: string; refund_amount?: string; currency_code?: string };
     split?: { split_status?: string } | null;
   };
 }

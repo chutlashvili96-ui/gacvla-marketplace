@@ -1,0 +1,118 @@
+import { cities, districts } from "@/lib/data/locations";
+import { defaultLocale, getDictionary } from "@/lib/i18n";
+import { visibleCategories, type PlatformSettings } from "@/lib/platform-settings";
+import { buttonClasses } from "@/components/ui/Button";
+import type { Listing, ListingType } from "@/lib/types";
+
+const t = getDictionary(defaultLocale);
+const inputClass = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink";
+const labelClass = "mb-1.5 block text-[13px] font-semibold text-ink-soft";
+
+const typeOptions: Record<ListingType, { label: string; hint: string }> = {
+  free: { label: "ვაჩუქებ", hint: "ნივთს უფასოდ გადასცემ მსურველს" },
+  exchange: { label: "ვცვლი", hint: "ნივთს სხვა ნივთში გაცვლი" },
+  sell: { label: "ვყიდი", hint: "ნივთს ფასად ყიდი" },
+  wanted: { label: "ვეძებ", hint: "რაღაცას ეძებ და გინდა, მოგწერონ" },
+};
+const typeOrder: ListingType[] = ["free", "exchange", "sell", "wanted"];
+
+interface ListingFormProps {
+  action: (formData: FormData) => Promise<void>;
+  settings: PlatformSettings;
+  submitLabel: string;
+  /** Existing listing when editing. */
+  listing?: Listing;
+}
+
+/**
+ * Create/edit listing form. Shows only the listing types and categories that are
+ * enabled in platform settings, and price fields only while payments are on.
+ * Type-dependent fields are toggled with CSS :has(), so the form works without JavaScript.
+ */
+export function ListingForm({ action, settings, submitLabel, listing }: ListingFormProps) {
+  const types = typeOrder.filter((type) => settings.enabledListingTypes.includes(type));
+  const currentType = listing && types.includes(listing.type) ? listing.type : types[0];
+  const priced = settings.paymentsEnabled;
+  const categoryOptions = visibleCategories(settings);
+
+  return (
+    <form action={action} className="group/form mt-7 grid max-w-3xl gap-5 rounded-2xl p-5 ring-1 ring-line sm:grid-cols-2 sm:p-7">
+      {listing && <input type="hidden" name="listingId" value={listing.id} />}
+
+      <fieldset className="sm:col-span-2">
+        <legend className={labelClass}>რა გინდა?</legend>
+        <div className={`grid gap-3 ${types.length > 2 ? "sm:grid-cols-4" : "sm:grid-cols-2"}`}>
+          {types.map((type) => (
+            <label key={type} className="relative flex cursor-pointer flex-col gap-1 rounded-xl bg-paper p-4 ring-1 ring-line-strong transition has-[:checked]:bg-saperavi-tint has-[:checked]:ring-2 has-[:checked]:ring-saperavi has-[:focus-visible]:outline has-[:focus-visible]:outline-2">
+              <input type="radio" name="type" value={type} defaultChecked={type === currentType} required className="sr-only" />
+              <span className="text-[15px] font-semibold text-ink">{typeOptions[type].label}</span>
+              <span className="text-[12.5px] leading-snug text-slate">{typeOptions[type].hint}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <label><span className={labelClass}>კატეგორია</span>
+        <select className={inputClass} name="category" required defaultValue={listing?.category ?? ""}>
+          <option value="" disabled>აირჩიე კატეგორია</option>
+          {categoryOptions.map(({ slug }) => <option key={slug} value={slug}>{t.categories[slug]}</option>)}
+        </select>
+      </label>
+      <label><span className={labelClass}>მდგომარეობა</span>
+        <select className={inputClass} name="condition" defaultValue={listing?.condition ?? ""}>
+          <option value="">არ არის მითითებული</option>
+          <option value="new">ახალი</option>
+          <option value="like-new">როგორც ახალი</option>
+          <option value="used">მეორადი</option>
+        </select>
+      </label>
+
+      <label className="sm:col-span-2"><span className={labelClass}>სათაური</span>
+        <input className={inputClass} name="title" minLength={5} maxLength={120} required defaultValue={listing?.title} placeholder="მაგ.: საბავშვო ეტლი, კარგ მდგომარეობაში" />
+      </label>
+      <label className="sm:col-span-2"><span className={labelClass}>აღწერა</span>
+        <textarea className={`${inputClass} h-32 py-2`} name="description" maxLength={5000} defaultValue={listing?.description ?? ""} placeholder="მდგომარეობა, ზომა, სად და როდის შეიძლება წაღება" />
+      </label>
+
+      {types.includes("exchange") && (
+        <label className="hidden sm:col-span-2 group-has-[input[name=type][value=exchange]:checked]/form:block">
+          <span className={labelClass}>რაში გაცვლი?</span>
+          <input className={inputClass} name="exchangeFor" maxLength={300} defaultValue={listing?.exchangeFor ?? ""} placeholder="მაგ.: სამზარეულოს ნივთებში ან წიგნებში" />
+          <span className="mt-1 block text-[12px] text-muted">გაცვლის განცხადებისთვის სავალდებულოა.</span>
+        </label>
+      )}
+
+      <label><span className={labelClass}>ქალაქი</span>
+        <select className={inputClass} name="city" defaultValue={listing?.location.citySlug ?? "tbilisi"} required>
+          {cities.map((city) => <option key={city.slug} value={city.slug}>{city.name}</option>)}
+        </select>
+      </label>
+      <label><span className={labelClass}>თბილისის უბანი</span>
+        <select className={inputClass} name="district" defaultValue={listing?.location.districtSlug ?? ""}>
+          <option value="">არ არის მითითებული</option>
+          {districts.map((district) => <option key={district.slug} value={district.slug}>{district.name}</option>)}
+        </select>
+      </label>
+
+      {priced && (
+        <div className="grid gap-5 sm:col-span-2 sm:grid-cols-2 group-has-[input[name=type][value=free]:checked]/form:hidden">
+          <label><span className={labelClass}>ფასი (₾)</span>
+            <input className={inputClass} name="price" type="number" min="0" step="1" defaultValue={listing?.price ?? ""} placeholder="მაგ.: 250" />
+          </label>
+          <label><span className={labelClass}>ფასის ერთეული</span>
+            <select className={inputClass} name="priceUnit" defaultValue={listing?.priceUnit ?? "item"}>
+              <option value="item">ერთეული</option>
+              <option value="hour">საათი</option>
+              <option value="visit">გამოძახება</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm text-ink-soft">
+            <input type="checkbox" name="negotiable" defaultChecked={listing?.negotiable} className="size-4 accent-saperavi" />ფასი შეთანხმებით
+          </label>
+        </div>
+      )}
+
+      <button type="submit" className={`${buttonClasses({ variant: "primary" })} sm:col-span-2`}>{submitLabel}</button>
+    </form>
+  );
+}

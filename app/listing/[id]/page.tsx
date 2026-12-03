@@ -3,21 +3,22 @@ import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, Pencil } from "lucide-react";
+import { MapPin, Pencil } from "lucide-react";
 import { checkoutListing } from "@/app/account/actions";
 import { startConversation } from "@/app/messages/actions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { Container } from "@/components/ui/Container";
 import { buttonClasses } from "@/components/ui/Button";
-import { defaultLocale, getDictionary } from "@/lib/i18n";
+import { getSiteDictionary } from "@/lib/i18n/site";
+import { getPlatformSettings, isListingVisible } from "@/lib/platform-settings";
+import { BackButton } from "@/components/ui/BackButton";
+import { ListingStatusControls, statusLabel } from "@/components/listings/ListingStatusControls";
 import { formatGel } from "@/lib/format";
 import { formatLocation } from "@/lib/data/locations";
 import { routes } from "@/lib/routes";
 import { getListingById } from "@/lib/data/listings";
 import { sampleListings } from "@/lib/data/sample-listings";
 import { ListingMedia } from "@/components/listings/ListingMedia";
-
-const t = getDictionary(defaultLocale);
 
 export function generateStaticParams() {
   return sampleListings.map((l) => ({ id: l.id }));
@@ -34,16 +35,24 @@ export default function ListingPage({ params }: PageProps<"/listing/[id]">) {
 }
 
 async function ListingContent({ params }: { params: PageProps<"/listing/[id]">["params"] }) {
-  const [{ id }, user] = await Promise.all([params, getCurrentUser()]);
+  const [{ id }, user, settings] = await Promise.all([params, getCurrentUser(), getPlatformSettings()]);
+  const t = getSiteDictionary(settings);
   const listing = await getListingById(id);
   if (!listing) notFound();
+  const status = listing.status ?? "active";
+  const hiddenByLaunchMode = !isListingVisible(settings, listing);
+  const canSeePrice = settings.paymentsEnabled && listing.type !== "free";
+  const contactLabel = listing.type === "free" ? "მიწერე მჩუქებელს" : listing.type === "exchange" ? "შესთავაზე გაცვლა" : "მიწერე გამყიდველს";
+  const contactPlaceholder = listing.type === "free" ? "გამარჯობა, ეს ნივთი მინდა. როდის შეიძლება წაღება?" : listing.type === "exchange" ? "გამარჯობა, გთავაზობ გაცვლას: …" : "გამარჯობა, მაინტერესებს…";
   const isLiveListing = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(listing.id) && !!listing.ownerId;
   const isOwner = !!user && listing.ownerId === user.id;
   return (
     <Container className="py-10 sm:py-14">
-      <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-slate hover:text-ink"><ArrowLeft className="size-4" aria-hidden="true" />მთავარ გვერდზე დაბრუნება</Link>
+      <BackButton fallbackHref={routes.home} />
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
         <article className="rounded-2xl p-6 ring-1 ring-line sm:p-8">
+          {(isOwner || user?.role === "admin") && hiddenByLaunchMode && <p className="mb-5 rounded-xl bg-mist p-4 text-sm text-slate">ეს განცხადება დროებით დამალულია — ფასიანი გაყიდვა მალე დაემატება.</p>}
+          {status !== "active" && <p className="mb-5 rounded-xl bg-mist p-4 text-sm font-semibold text-ink">{statusLabel(status, listing.type)}</p>}
           {listing.images.length ? <div className="mb-6 grid gap-3 sm:grid-cols-2">
             {listing.images.map((src, index) => <div key={src} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-mist">
               <Image src={src} alt={`${listing.title} — ფოტო ${index + 1}`} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" priority={index === 0} />
@@ -59,15 +68,15 @@ async function ListingContent({ params }: { params: PageProps<"/listing/[id]">["
           </div>
         </article>
         <aside className="h-fit rounded-2xl bg-mist p-6 sm:p-7">
-          <p className="text-sm text-slate">{listing.type === "free" ? t.listing.free : listing.price == null ? t.listing.priceOnRequest : formatGel(listing.price)}</p>
-          {listing.negotiable && <p className="mt-1 text-xs text-slate">{t.listing.negotiable}</p>}
-          {!isLiveListing ? <p className="mt-5 rounded-xl bg-paper p-4 text-sm leading-relaxed text-slate ring-1 ring-line">ეს სანიმუშო განცხადებაა. რეალური ყიდვა და მიმოწერა გამოჩნდება ბაზაში შენახულ განცხადებებზე.</p> : !user ? <Link href={routes.loginThen(`/listing/${listing.id}`)} className={`${buttonClasses({ variant: "primary" })} mt-5 w-full`}>შესვლა მოქმედებისთვის</Link> : isOwner || user.role === "admin" ? <div className="mt-5 space-y-3"><p className="text-sm text-slate">{isOwner ? "ეს შენი განცხადებაა." : "ადმინისტრატორის ხედი."}</p><Link href={routes.editListing(listing.id)} className={`${buttonClasses({ variant: "primary" })} w-full`}><Pencil className="size-4" aria-hidden="true" /> განცხადების რედაქტირება</Link></div> : (
+          <p className="text-sm font-semibold text-ink">{listing.type === "free" ? t.listing.free : listing.type === "exchange" && !canSeePrice ? (listing.exchangeFor ? `${t.listing.exchange}: ${listing.exchangeFor}` : t.listing.exchange) : !canSeePrice ? t.listingTypes[listing.type] : listing.price == null ? t.listing.priceOnRequest : formatGel(listing.price)}</p>
+          {canSeePrice && listing.negotiable && <p className="mt-1 text-xs text-slate">{t.listing.negotiable}</p>}
+          {!isLiveListing ? <p className="mt-5 rounded-xl bg-paper p-4 text-sm leading-relaxed text-slate ring-1 ring-line">ეს სანიმუშო განცხადებაა. რეალური ყიდვა და მიმოწერა გამოჩნდება ბაზაში შენახულ განცხადებებზე.</p> : !user ? <Link href={routes.loginThen(`/listing/${listing.id}`)} className={`${buttonClasses({ variant: "primary" })} mt-5 w-full`}>შესვლა მოქმედებისთვის</Link> : isOwner || user.role === "admin" ? <div className="mt-5 space-y-3"><p className="text-sm text-slate">{isOwner ? "ეს შენი განცხადებაა." : "ადმინისტრატორის ხედი."}</p><Link href={routes.editListing(listing.id)} className={`${buttonClasses({ variant: "primary" })} w-full`}><Pencil className="size-4" aria-hidden="true" /> განცხადების რედაქტირება</Link>{isOwner && <ListingStatusControls listingId={listing.id} type={listing.type} status={status} removedByAdmin={listing.removedByAdmin} returnTo={`/listing/${listing.id}`} />}{!isOwner && <ListingStatusControls listingId={listing.id} type={listing.type} status={status} returnTo={`/listing/${listing.id}`} asAdmin />}</div> : (
             <div className="mt-5 space-y-3">
-              {listing.type === "sell" && listing.price && listing.price > 0 && <form action={checkoutListing}><input type="hidden" name="listingId" value={listing.id} /><button className={`${buttonClasses({ variant: "primary" })} w-full`} type="submit">ყიდვა · ბარათით გადახდა</button></form>}
-              <form action={startConversation} className="space-y-2"><input type="hidden" name="listingId" value={listing.id} /><label htmlFor="first-message" className="block text-sm font-semibold text-ink">მიწერე გამყიდველს</label><textarea id="first-message" name="body" rows={3} maxLength={4000} required placeholder="გამარჯობა, მაინტერესებს…" className="w-full rounded-xl bg-paper p-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink"/><button type="submit" className={`${buttonClasses({ variant: "secondary" })} w-full`}>შეტყობინების გაგზავნა</button></form>
+              {settings.paymentsEnabled && status === "active" && listing.type === "sell" && listing.price && listing.price > 0 && <form action={checkoutListing}><input type="hidden" name="listingId" value={listing.id} /><button className={`${buttonClasses({ variant: "primary" })} w-full`} type="submit">ყიდვა · ბარათით გადახდა</button></form>}
+              <form action={startConversation} className="space-y-2"><input type="hidden" name="listingId" value={listing.id} /><label htmlFor="first-message" className="block text-sm font-semibold text-ink">{contactLabel}</label><textarea id="first-message" name="body" rows={3} maxLength={4000} required placeholder={contactPlaceholder} className="w-full rounded-xl bg-paper p-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink"/><button type="submit" className={`${buttonClasses({ variant: "secondary" })} w-full`}>შეტყობინების გაგზავნა</button></form>
             </div>
           )}
-          <p className="mt-4 text-xs leading-relaxed text-muted">გადახდა უსაფრთხოდ მუშავდება საქართველოს ბანკის გადახდის გვერდზე.</p>
+          <p className="mt-4 text-xs leading-relaxed text-muted">{settings.paymentsEnabled ? "გადახდა უსაფრთხოდ მუშავდება საქართველოს ბანკის გადახდის გვერდზე." : "შეხვედრისას აირჩიე საჯარო ადგილი და ნივთი გადასცემამდე შეამოწმე."}</p>
         </aside>
       </div>
     </Container>

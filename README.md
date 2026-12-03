@@ -23,9 +23,9 @@ Supabase-ის გარეშეც იმუშავებს: საიტ�
 
 1. **ბაზა.** Supabase → SQL Editor-ში ერთხელ, ამ მიმდევრობით გაუშვი `0001_profiles_and_auth.sql`,
    `0002_marketplace_core.sql` და `0003_account_activity_and_orders.sql`.
-2. **ადმინის ინსტრუმენტები.** ამის შემდეგ გაუშვი `supabase/admin_tools.sql`, შემდეგ `0004_admin_listing_access.sql` და `0005_listing_photo_storage.sql`.
+2. **ადმინის ინსტრუმენტები.** ამის შემდეგ გაუშვი `supabase/admin_tools.sql`, შემდეგ `0004_admin_listing_access.sql` და `0005_listing_photo_storage.sql`, შემდეგ `0006_hardening.sql` და `0007_launch_mode.sql`.
 3. **ცვლადები.** `NEXT_PUBLIC_SUPABASE_URL` და `NEXT_PUBLIC_SUPABASE_ANON_KEY` ჩაწერე `.env.local`-ში და Vercel-ზე
-   (Project Settings → Environment Variables). გადახდის სერვერისთვის Vercel-ზე არაპუბლიკურად დაამატე `SUPABASE_SERVICE_ROLE_KEY`, `BOG_CLIENT_ID` და `BOG_CLIENT_SECRET`.
+   (Project Settings → Environment Variables). გადახდის სერვერისთვის Vercel-ზე არაპუბლიკურად დაამატე `SUPABASE_SERVICE_ROLE_KEY`, `BOG_CLIENT_ID`, `BOG_CLIENT_SECRET` და `CRON_SECRET` (გაუქმებული შეკვეთების გასუფთავება).
    ეს გასაღებები არასდროს ჩაწერო `NEXT_PUBLIC_` ცვლადებში ან არ გააზიარო ჩატში.
 4. **BOG Merchant.** რეალურ გადახდამდე საქართველოს ბანკში გააქტიურე e-commerce და Split ფუნქცია. თითოეულ გამყიდველს კაბინეტში უნდა ჰქონდეს მოქმედი GEL IBAN.
    გადახდის ფორმა Split-ისთვის ბარათის მეთოდს იყენებს.
@@ -36,10 +36,10 @@ Supabase-ის გარეშეც იმუშავებს: საიტ�
 6. **ადმინი.** დანიშნე საწყისი ადმინი:
    ```sql
    UPDATE public.profiles SET role = 'admin'
-   WHERE lower(email) = lower('chutlashvili96@gmail.com')
+   WHERE lower(email) = lower('you@example.com')
    RETURNING email, role;
    ```
-5. **ელ-ფოსტის შაბლონები (რეკომენდებულია).** Authentication → Email Templates:
+7. **ელ-ფოსტის შაბლონები (რეკომენდებულია).** Authentication → Email Templates:
    - Confirm signup: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/account`
    - Reset password: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/auth/update-password`
 
@@ -49,7 +49,8 @@ Service-role გასაღები არასდროს ჩაწერ�
 
 ## რა მუშაობს
 
-- მთავარი გვერდი: კატეგორიები, ახალი, პოპულარული, ახლომდებარე და უფასო განცხადებები. ეს ჯერ სანიმუშო მონაცემებია.
+- მთავარი გვერდი: კატეგორიები, ახალი, პოპულარული, ახლომდებარე და უფასო განცხადებები რეალური მონაცემებით (სანიმუშო მონაცემები მხოლოდ Supabase-ის გარეშე გაშვებისას).
+- **გაშვების რეჟიმი:** ახლა მხოლოდ გაცვლა და გაჩუქებაა ჩართული. ფასიანი გაყიდვის ჩასართავად: `/admin` → „პლატფორმის პარამეტრები“.
 - რეგისტრაცია, ელ-ფოსტის დადასტურება, შესვლა, გასვლა, პაროლის აღდგენა და შეცვლა. ყველაფერი რეალურად მუშაობს Supabase-ით.
 - სესია cookie-ში ინახება, ამიტომ სერვერმაც იცის, ვინ არის შესული. `proxy.ts` სესიას ავტომატურად აახლებს.
 - `/account` აჩვენებს პროფილს, განცხადებებს, შეტყობინებებს, გაყიდვების ბრუნვას, ჩარიცხულ შემოსავალსა და შესყიდვებს ცალ-ცალკე.

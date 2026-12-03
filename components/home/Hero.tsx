@@ -11,22 +11,13 @@ import type { Dictionary } from "@/lib/i18n";
 import type { CategorySlug, Listing } from "@/lib/types";
 import { SwapIllustration } from "./SwapIllustration";
 
-const shortcuts: CategorySlug[] = [
-  "phones",
-  "electronics",
-  "furniture",
-  "clothing",
-  "gaming",
-  "baby-kids",
-  "free",
-];
-
 interface HeroProps {
   t: Dictionary;
   swap: [Listing, Listing];
+  shortcuts: CategorySlug[];
 }
 
-export function Hero({ t, swap }: HeroProps) {
+export function Hero({ t, swap, shortcuts }: HeroProps) {
   return (
     <section aria-labelledby="hero-title" className="border-b border-line bg-mist">
       <Container className="grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14 lg:py-16 xl:py-20">

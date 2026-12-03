@@ -13,10 +13,13 @@ interface CategoryMenuProps {
   labels: Record<CategorySlug, string>;
   triggerLabel: string;
   closeLabel: string;
+  /** Visible categories (platform settings). Defaults to all. */
+  slugs?: CategorySlug[];
 }
 
 /** "All categories" button + panel. Closes on Escape, outside click, or navigation. */
-export function CategoryMenu({ labels, triggerLabel, closeLabel }: CategoryMenuProps) {
+export function CategoryMenu({ labels, triggerLabel, closeLabel, slugs }: CategoryMenuProps) {
+  const visible = slugs ? categories.filter((c) => slugs.includes(c.slug)) : categories;
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -62,7 +65,7 @@ export function CategoryMenu({ labels, triggerLabel, closeLabel }: CategoryMenuP
       >
         <div className="mx-auto max-w-[1320px] px-4 py-6 sm:px-6 lg:px-8">
           <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
-            {categories.map((c) => {
+            {visible.map((c) => {
               const Icon = categoryIcons[c.slug];
               return (
                 <li key={c.slug}>

@@ -7,11 +7,12 @@ import { CategoryMenu } from "./CategoryMenu";
 import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/Button";
 import { SearchForm } from "@/components/search/SearchForm";
-import { categories } from "@/lib/data/categories";
+import { getPlatformSettings, visibleCategories } from "@/lib/platform-settings";
 import { routes } from "@/lib/routes";
 import type { Dictionary } from "@/lib/i18n";
 
-export function SiteHeader({ t }: { t: Dictionary }) {
+export async function SiteHeader({ t }: { t: Dictionary }) {
+  const categories = visibleCategories(await getPlatformSettings());
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
       <Container className="flex h-16 items-center gap-4 lg:h-[72px] lg:gap-6">
@@ -53,6 +54,7 @@ export function SiteHeader({ t }: { t: Dictionary }) {
             labels={t.categories}
             triggerLabel={t.header.allCategories}
             closeLabel={t.header.closeMenu}
+            slugs={categories.map((c) => c.slug)}
           />
           <span className="h-5 w-px shrink-0 bg-line" aria-hidden="true" />
           <ul className="scrollbar-none -mr-4 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto pr-4 sm:-mr-6 sm:pr-6 lg:mr-0 lg:pr-0 [mask-image:linear-gradient(to_right,#000_92%,transparent)]">

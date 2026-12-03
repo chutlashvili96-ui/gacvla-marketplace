@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ComingSoon } from "@/components/layout/ComingSoon";
 import { categories } from "@/lib/data/categories";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
+import { getPlatformSettings, isCategoryEnabled } from "@/lib/platform-settings";
 import type { CategorySlug } from "@/lib/types";
 
 const t = getDictionary(defaultLocale);
@@ -19,6 +20,6 @@ export async function generateMetadata({ params }: PageProps<"/c/[slug]">): Prom
 
 export default async function CategoryPage({ params }: PageProps<"/c/[slug]">) {
   const { slug } = await params;
-  if (!isCategory(slug)) notFound();
+  if (!isCategory(slug) || !isCategoryEnabled(await getPlatformSettings(), slug)) notFound();
   return <ComingSoon title={t.categories[slug]} />;
 }

@@ -3,6 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import type { Listing } from "@/lib/types";
 import { sampleListings } from "./sample-listings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getPlatformSettings, isListingVisible } from "@/lib/platform-settings";
+import { logError } from "@/lib/log";
 
 /**
  * Data-access layer for listings.
@@ -11,6 +13,20 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  * to Supabase queries (same signatures, async already), so pages and
  * components stay unchanged.
  */
+
+// "*" keeps the queries working whether or not newer optional columns (migration 0006+) exist yet.
+const LISTING_COLUMNS = "*,listing_images(storage_path,position)";
+
+/** Apply platform settings: hide disabled types/categories and drop prices while payments are off. */
+async function applySettings(listings: Listing[]) {
+  const settings = await getPlatformSettings();
+  return listings
+    .filter((listing) => isListingVisible(settings, listing))
+    .map((listing) => (settings.paymentsEnabled ? listing : { ...listing, price: null, negotiable: false }));
+}
+
+/** Sample data only when Supabase is not configured at all (local development). */
+const supabaseConfigured = () => Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
 const byNewest = (a: Listing, b: Listing) =>
   b.createdAt.localeCompare(a.createdAt);
@@ -31,6 +47,8 @@ interface ListingRow {
   district_slug: string | null;
   created_at: string;
   views: number;
+  status?: Listing["status"];
+  removed_by_admin?: boolean;
   listing_images?: Array<{ storage_path: string; position?: number }>;
 }
 
@@ -59,6 +77,8 @@ function toListing(row: ListingRow): Listing {
     views: row.views,
     images: (row.listing_images ?? []).sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((image) => publicPhotoUrl(image.storage_path)).filter(Boolean),
     imageCount: row.listing_images?.length ?? 0,
+    status: row.status ?? "active",
+    removedByAdmin: row.removed_by_admin ?? false,
   };
 }
 
@@ -68,35 +88,36 @@ async function queryListings(options: { limit: number; type?: Listing["type"]; c
   if (!url || !anonKey) return null;
   const supabase = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
   let query = supabase.from("listings")
-    .select("id,owner_id,type,category_slug,title,description,price_gel,price_unit,negotiable,exchange_for,condition,city_slug,district_slug,created_at,views,listing_images(storage_path,position)")
+    .select(LISTING_COLUMNS)
     .eq("status", "active");
   if (options.type) query = query.eq("type", options.type);
   if (options.citySlug) query = query.eq("city_slug", options.citySlug);
   query = options.popular ? query.order("views", { ascending: false }) : query.order("created_at", { ascending: false });
   const { data, error } = await query.limit(options.limit);
   if (error) {
-    console.error("Listing query failed:", error.code);
-    return null;
+    logError("Listing query failed", error);
+    // In production show an empty state rather than fake listings.
+    return supabaseConfigured() ? [] : null;
   }
-  return (data ?? []).map((row) => toListing(row as unknown as ListingRow));
+  return applySettings((data ?? []).map((row) => toListing(row as unknown as ListingRow)));
 }
 
 export async function getRecentListings(limit = 10): Promise<Listing[]> {
   const rows = await queryListings({ limit });
   if (rows) return rows;
-  return [...sampleListings].sort(byNewest).slice(0, limit);
+  return (await applySettings([...sampleListings])).sort(byNewest).slice(0, limit);
 }
 
 export async function getPopularListings(limit = 10): Promise<Listing[]> {
   const rows = await queryListings({ limit, popular: true });
   if (rows) return rows;
-  return [...sampleListings].sort((a, b) => b.views - a.views).slice(0, limit);
+  return (await applySettings([...sampleListings])).sort((a, b) => b.views - a.views).slice(0, limit);
 }
 
 export async function getFreeListings(limit = 8): Promise<Listing[]> {
   const rows = await queryListings({ limit, type: "free" });
   if (rows) return rows;
-  return sampleListings
+  return (await applySettings(sampleListings))
     .filter((l) => l.type === "free")
     .sort(byNewest)
     .slice(0, limit);
@@ -108,7 +129,7 @@ export async function getListingsInCity(
 ): Promise<Listing[]> {
   const rows = await queryListings({ limit, citySlug });
   if (rows) return rows.filter((listing) => listing.location.citySlug === citySlug);
-  return sampleListings
+  return (await applySettings(sampleListings))
     .filter((l) => l.location.citySlug === citySlug)
     .sort(byNewest)
     .slice(0, limit);
@@ -121,18 +142,19 @@ export async function getListingById(id: string): Promise<Listing | undefined> {
     if (url && anonKey) {
       const publicClient = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
       const { data, error } = await publicClient.from("listings")
-        .select("id,owner_id,type,category_slug,title,description,price_gel,price_unit,negotiable,exchange_for,condition,city_slug,district_slug,created_at,views,listing_images(storage_path,position)")
+        .select(LISTING_COLUMNS)
         .eq("id", id).maybeSingle();
-      if (error) console.error("Listing detail query failed:", error.code);
+      if (error) logError("Listing detail query failed", error);
       if (data) return toListing(data as unknown as ListingRow);
       const userClient = await createSupabaseServerClient();
       if (userClient) {
         const { data: ownedListing } = await userClient.from("listings")
-          .select("id,owner_id,type,category_slug,title,description,price_gel,price_unit,negotiable,exchange_for,condition,city_slug,district_slug,created_at,views,listing_images(storage_path,position)")
+          .select(LISTING_COLUMNS)
           .eq("id", id).maybeSingle();
         if (ownedListing) return toListing(ownedListing as unknown as ListingRow);
       }
     }
   }
-  return sampleListings.find((l) => l.id === id);
+  if (supabaseConfigured()) return undefined;
+  return (await applySettings(sampleListings)).find((l) => l.id === id);
 }

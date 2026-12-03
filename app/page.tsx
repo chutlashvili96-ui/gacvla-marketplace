@@ -9,19 +9,20 @@ import { ListingGrid } from "@/components/listings/ListingGrid";
 import { ListingRail } from "@/components/listings/ListingRail";
 import {
   getFreeListings,
-  getListingById,
   getListingsInCity,
   getPopularListings,
   getRecentListings,
 } from "@/lib/data/listings";
 import { districtsOf } from "@/lib/data/locations";
-import { SAMPLE_NOW } from "@/lib/data/sample-listings";
-import { defaultLocale, getDictionary } from "@/lib/i18n";
+import { SAMPLE_NOW, sampleListings } from "@/lib/data/sample-listings";
+import { getSiteDictionary } from "@/lib/i18n/site";
+import { getPlatformSettings, isCategoryEnabled, visibleCategories } from "@/lib/platform-settings";
 import { routes } from "@/lib/routes";
-import type { Listing } from "@/lib/types";
+import type { CategorySlug, Listing } from "@/lib/types";
 
 /** Launch city. Phase 2: derive from the visitor's saved preference. */
 const HOME_CITY = "tbilisi";
+const heroShortcuts: CategorySlug[] = ["phones", "electronics", "furniture", "clothing", "gaming", "baby-kids", "free"];
 
 export default function HomePage() {
   return (
@@ -32,16 +33,19 @@ export default function HomePage() {
 }
 
 async function HomeContent() {
-  const t = getDictionary(defaultLocale);
+  const settings = await getPlatformSettings();
+  const t = getSiteDictionary(settings);
   const now = SAMPLE_NOW;
 
-  const [recent, popular, free, nearby, swapGive] = await Promise.all([
+  const [recent, popular, free, nearby] = await Promise.all([
     getRecentListings(10),
     getPopularListings(10),
     getFreeListings(8),
     getListingsInCity(HOME_CITY, 30),
-    getListingById("l-1003"),
   ]);
+  // Purely illustrative cards for the hero swap visual (never linked to real data).
+  const sampleGive = sampleListings.find((l) => l.id === "l-1003") ?? sampleListings[0];
+  const swapGive: Listing = { ...sampleGive, type: "exchange", price: null, createdAt: SAMPLE_NOW.toISOString() };
 
   // The "wanted in return" side of the hero swap visual.
   const swapGet: Listing = {
@@ -65,9 +69,9 @@ async function HomeContent() {
 
   return (
     <>
-      <Hero t={t} swap={[swapGive ?? recent[0], swapGet]} />
+      <Hero t={t} swap={[swapGive, swapGet]} shortcuts={heroShortcuts.filter((slug) => isCategoryEnabled(settings, slug))} />
 
-      <CategoryGrid t={t} />
+      <CategoryGrid t={t} categories={visibleCategories(settings)} />
 
       <section aria-labelledby="recent-title" className="py-10 sm:py-12">
         <Container>

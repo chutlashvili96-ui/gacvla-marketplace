@@ -2,15 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { categories } from "@/lib/data/categories";
-import { cities, getDistrict } from "@/lib/data/locations";
 import { getCurrentUser } from "@/lib/auth/session";
-import type { ListingType } from "@/lib/types";
+import { getPlatformSettings } from "@/lib/platform-settings";
+import { parseListingForm } from "@/lib/validation/listing";
 import { routes } from "@/lib/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { safeNextPath } from "@/lib/auth/redirects";
+import { logError } from "@/lib/log";
 
-const listingTypes: ListingType[] = ["sell", "exchange", "free", "wanted"];
-const conditions = ["new", "like-new", "used"] as const;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
 
 export async function updateListing(formData: FormData) {
@@ -23,53 +22,26 @@ export async function updateListing(formData: FormData) {
   if (!supabase) redirect(`${routes.account}?listing=unavailable`);
 
   const { data: existing, error: lookupError } = await supabase
-    .from("listings").select("owner_id").eq("id", listingId).maybeSingle();
+    .from("listings").select("owner_id,status,removed_by_admin").eq("id", listingId)
+    .maybeSingle<{ owner_id: string; status: string; removed_by_admin: boolean }>();
   if (lookupError || !existing || (existing.owner_id !== user.id && user.role !== "admin")) {
     redirect(`${routes.account}?listing=unavailable`);
   }
-
-  const type = String(formData.get("type") ?? "") as ListingType;
-  const category = String(formData.get("category") ?? "");
-  const title = String(formData.get("title") ?? "").trim();
-  const description = String(formData.get("description") ?? "").trim();
-  const citySlug = String(formData.get("city") ?? "");
-  const districtSlug = String(formData.get("district") ?? "") || null;
-  const condition = String(formData.get("condition") ?? "") || null;
-  const exchangeFor = String(formData.get("exchangeFor") ?? "").trim() || null;
-  const priceUnit = String(formData.get("priceUnit") ?? "item");
-  const rawPrice = String(formData.get("price") ?? "").trim();
-  const price = rawPrice ? Number(rawPrice) : null;
-  const negotiable = formData.get("negotiable") === "on";
-
-  if (!listingTypes.includes(type) || !categories.some((item) => item.slug === category)
-    || title.length < 5 || title.length > 120 || description.length > 5000
-    || !cities.some((city) => city.slug === citySlug)
-    || (districtSlug && getDistrict(districtSlug)?.citySlug !== citySlug)
-    || (condition && !conditions.includes(condition as typeof conditions[number]))
-    || !["item", "hour", "visit"].includes(priceUnit)
-    || (price !== null && (!Number.isSafeInteger(price) || price < 0))
-    || (type === "sell" && (!price || price <= 0))
-    || (type === "exchange" && !exchangeFor)) {
-    redirect(`/listing/${listingId}/edit?error=invalid`);
+  // Reserved and finished listings are frozen for owners (also enforced by RLS, migration 0006).
+  if (user.role !== "admin" && (["reserved", "sold", "removed"].includes(existing.status) || existing.removed_by_admin)) {
+    redirect(`/listing/${listingId}/edit?error=locked`);
   }
 
+  const parsed = parseListingForm(formData, await getPlatformSettings());
+  if (!parsed.ok) redirect(`/listing/${listingId}/edit?error=invalid&field=${parsed.field}`);
+
   const { error } = await supabase.from("listings").update({
-    type,
-    category_slug: category,
-    title,
-    description,
-    price_gel: type === "free" ? null : price,
-    price_unit: priceUnit,
-    negotiable,
-    exchange_for: type === "exchange" ? exchangeFor : null,
-    condition,
-    city_slug: citySlug,
-    district_slug: districtSlug,
+    ...parsed.value,
     updated_at: new Date().toISOString(),
   }).eq("id", listingId);
 
   if (error) {
-    console.error("Listing update failed:", error.code);
+    logError("Listing update failed", error);
     redirect(`/listing/${listingId}/edit?error=save`);
   }
 
@@ -79,4 +51,46 @@ export async function updateListing(formData: FormData) {
   revalidatePath(routes.admin);
   revalidatePath(routes.adminUser(existing.owner_id));
   redirect(`/listing/${listingId}?updated=1`);
+}
+
+const ownerStatuses = ["active", "sold", "removed"] as const;
+const adminStatuses = ["active", "sold", "removed", "expired", "draft"] as const;
+
+/** Owner (or admin) changes a listing's status: given away/swapped, removed, reactivated. */
+export async function changeListingStatus(formData: FormData) {
+  const listingId = String(formData.get("listingId") ?? "");
+  const status = String(formData.get("status") ?? "");
+  const returnTo = safeNextPath(formData.get("returnTo"), listingId ? `/listing/${listingId}` : routes.account);
+  const user = await getCurrentUser();
+  if (!user) redirect(routes.loginThen(returnTo));
+  if (!uuidPattern.test(listingId)) redirect(withParam(returnTo, "status", "invalid"));
+
+  const asAdmin = user.role === "admin" && formData.get("asAdmin") === "1";
+  const allowed: readonly string[] = asAdmin ? adminStatuses : ownerStatuses;
+  if (!allowed.includes(status)) redirect(withParam(returnTo, "status", "invalid"));
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect(withParam(returnTo, "status", "error"));
+  const { data: listing } = await supabase.from("listings").select("owner_id").eq("id", listingId).maybeSingle<{ owner_id: string }>();
+  const { error } = await supabase.rpc(asAdmin ? "admin_set_listing_status" : "set_listing_status", {
+    p_listing_id: listingId,
+    p_status: status,
+  });
+  if (error) {
+    logError("Listing status change failed", error, { listingId });
+    redirect(withParam(returnTo, "status", error.code === "22023" ? "blocked" : "error"));
+  }
+
+  revalidatePath("/");
+  revalidatePath(routes.account);
+  revalidatePath(`/listing/${listingId}`);
+  revalidatePath(routes.admin);
+  if (listing?.owner_id) revalidatePath(routes.adminUser(listing.owner_id));
+  redirect(withParam(returnTo, "status", status === "removed" && !asAdmin ? "deleted" : "updated"));
+}
+
+function withParam(path: string, key: string, value: string) {
+  const url = new URL(path, "http://local");
+  url.searchParams.set(key, value);
+  return `${url.pathname}${url.search}`;
 }
