@@ -3,7 +3,7 @@
 ## Folder structure
 
 ```
-gacvla-gamocvla/
+gacvla-marketplace/
 ├── app/                    Routes (App Router)
 │   ├── page.tsx            Homepage (server component)
 │   ├── layout.tsx          Fonts, header, footer, mobile tab bar
