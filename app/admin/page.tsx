@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, ShieldCheck, UserRound, UserRoundCheck, UserRoundX } from "lucide-react";
-import { resolveOrderReview, setUserSuspension } from "@/app/admin/actions";
+import { markContactHandled, resolveOrderReview, setUserSuspension } from "@/app/admin/actions";
 import { PlatformSettingsForm } from "@/components/admin/PlatformSettingsForm";
 import { getPlatformSettings } from "@/lib/platform-settings";
 import { logError } from "@/lib/log";
@@ -56,6 +56,9 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
   const settings = await getPlatformSettings();
   const { data: reviewData } = await supabase.rpc("admin_list_orders_needing_review");
   const reviewOrders = (Array.isArray(reviewData) ? reviewData : []) as Array<{ id: string; listing_id: string; listing_title: string; status: string; amount_gel: number; refunded_gel: number; created_at: string }>;
+  const { data: contactData } = await supabase.from("contact_messages").select("id,name,email,message,created_at")
+    .eq("handled", false).order("created_at", { ascending: false }).limit(50);
+  const contactMessages = (contactData ?? []) as Array<{ id: string; name: string; email: string; message: string; created_at: string }>;
   const settingsNotice = typeof params.settings === "string" ? params.settings : "";
   const profiles = (Array.isArray(data) ? data : []) as AdminProfile[];
   const queryError = typeof params.error === "string" ? params.error : "";
@@ -92,6 +95,25 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
           </ul>
         </section>
       )}
+      <section className="mt-8 rounded-2xl p-5 ring-1 ring-line" aria-labelledby="contact-title">
+        <h2 id="contact-title" className="font-bold text-ink">შეტყობინებები საკონტაქტო ფორმიდან ({contactMessages.length})</h2>
+        {contactMessages.length === 0 ? (
+          <p className="mt-2 text-sm text-slate">ახალი შეტყობინება არ არის.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line text-sm">
+            {contactMessages.map((m) => (
+              <li key={m.id} className="py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-ink">{m.name} · <a className="font-normal underline underline-offset-4" href={`mailto:${m.email}`}>{m.email}</a></span>
+                  <time className="text-xs text-muted" dateTime={m.created_at}>{new Date(m.created_at).toLocaleString("ka-GE", { timeZone: "Asia/Tbilisi" })}</time>
+                </div>
+                <p className="mt-1 whitespace-pre-wrap break-words text-ink-soft">{m.message}</p>
+                <form action={markContactHandled} className="mt-2"><input type="hidden" name="messageId" value={m.id} /><button className={buttonClasses({ variant: "secondary", size: "sm" })} type="submit">დამუშავებულია</button></form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       {params.updated === "1" && <div className="mt-6"><FormMessage tone="success">{t.adminPage.updated}</FormMessage></div>}
       {queryError && <div className="mt-6"><FormMessage tone="error">{queryError === "setup" ? t.adminPage.setupRequired : t.adminPage.updateError}</FormMessage></div>}
       {error ? (
