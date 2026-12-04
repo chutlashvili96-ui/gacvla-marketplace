@@ -5,7 +5,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { MapPin, Pencil } from "lucide-react";
 import { checkoutListing } from "@/app/account/actions";
-import { startConversation } from "@/app/messages/actions";
+import { ListingChat } from "@/components/messages/ListingChat";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ViewCounter } from "@/components/listings/ViewCounter";
 import { Container } from "@/components/ui/Container";
@@ -31,20 +31,19 @@ export async function generateMetadata({ params }: PageProps<"/listing/[id]">): 
   return { title: listing?.title };
 }
 
-export default function ListingPage({ params }: PageProps<"/listing/[id]">) {
-  return <Suspense fallback={<div className="min-h-[60vh]" />}><ListingContent params={params} /></Suspense>;
+export default function ListingPage({ params, searchParams }: PageProps<"/listing/[id]">) {
+  return <Suspense fallback={<div className="min-h-[60vh]" />}><ListingContent params={params} searchParams={searchParams} /></Suspense>;
 }
 
-async function ListingContent({ params }: { params: PageProps<"/listing/[id]">["params"] }) {
-  const [{ id }, user, settings] = await Promise.all([params, getCurrentUser(), getPlatformSettings()]);
+async function ListingContent({ params, searchParams }: { params: PageProps<"/listing/[id]">["params"]; searchParams: PageProps<"/listing/[id]">["searchParams"] }) {
+  const [{ id }, query, user, settings] = await Promise.all([params, searchParams, getCurrentUser(), getPlatformSettings()]);
+  const chatNotice = query.chat === "error" ? "შეტყობინება ვერ გაიგზავნა. სცადე თავიდან." : query.chat === "invalid" ? "შეტყობინება ცარიელია ან ძალიან გრძელია." : query.deal === "unavailable" ? "ეს მოქმედება ახლა შეუძლებელია: ნივთი აღარ არის ხელმისაწვდომი ან მოთხოვნა უკვე გაგზავნილია." : query.deal === "error" ? "მოქმედება ვერ შესრულდა. სცადე თავიდან." : undefined;
   const t = getSiteDictionary(settings);
   const listing = await getListingById(id);
   if (!listing) notFound();
   const status = listing.status ?? "active";
   const hiddenByLaunchMode = !isListingVisible(settings, listing);
   const canSeePrice = settings.paymentsEnabled && listing.type !== "free";
-  const contactLabel = listing.type === "free" ? "მიწერე მჩუქებელს" : listing.type === "exchange" ? "შესთავაზე გაცვლა" : "მიწერე გამყიდველს";
-  const contactPlaceholder = listing.type === "free" ? "გამარჯობა, ეს ნივთი მინდა. როდის შეიძლება წაღება?" : listing.type === "exchange" ? "გამარჯობა, გთავაზობ გაცვლას: …" : "გამარჯობა, მაინტერესებს…";
   const isLiveListing = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(listing.id) && !!listing.ownerId;
   const isOwner = !!user && listing.ownerId === user.id;
   return (
@@ -73,10 +72,10 @@ async function ListingContent({ params }: { params: PageProps<"/listing/[id]">["
         <aside id="contact" className="h-fit scroll-mt-24 rounded-2xl bg-mist p-6 sm:p-7">
           <p className="text-sm font-semibold text-ink">{listing.type === "free" ? t.listing.free : listing.type === "exchange" && !canSeePrice ? (listing.exchangeFor ? `${t.listing.exchange}: ${listing.exchangeFor}` : t.listing.exchange) : !canSeePrice ? t.listingTypes[listing.type] : listing.price == null ? t.listing.priceOnRequest : formatGel(listing.price)}</p>
           {canSeePrice && listing.negotiable && <p className="mt-1 text-xs text-slate">{t.listing.negotiable}</p>}
-          {!isLiveListing ? <p className="mt-5 rounded-xl bg-paper p-4 text-sm leading-relaxed text-slate ring-1 ring-line">ეს სანიმუშო განცხადებაა. რეალური ყიდვა და მიმოწერა გამოჩნდება ბაზაში შენახულ განცხადებებზე.</p> : !user ? <Link href={routes.loginThen(`/listing/${listing.id}`)} className={`${buttonClasses({ variant: "primary" })} mt-5 w-full`}>შედი და დაუკავშირდი</Link> : isOwner || user.role === "admin" ? <div className="mt-5 space-y-3"><p className="text-sm text-slate">{isOwner ? "ეს შენი განცხადებაა." : "ადმინისტრატორის ხედი."}</p><Link href={routes.editListing(listing.id)} className={`${buttonClasses({ variant: "primary" })} w-full`}><Pencil className="size-4" aria-hidden="true" /> განცხადების რედაქტირება</Link>{isOwner && <ListingStatusControls listingId={listing.id} type={listing.type} status={status} removedByAdmin={listing.removedByAdmin} returnTo={`/listing/${listing.id}`} />}{!isOwner && <ListingStatusControls listingId={listing.id} type={listing.type} status={status} returnTo={`/listing/${listing.id}`} asAdmin />}</div> : (
+          {!isLiveListing ? <p className="mt-5 rounded-xl bg-paper p-4 text-sm leading-relaxed text-slate ring-1 ring-line">ეს სანიმუშო განცხადებაა. რეალური ყიდვა და მიმოწერა გამოჩნდება ბაზაში შენახულ განცხადებებზე.</p> : !user ? <Link href={routes.loginThen(`/listing/${listing.id}`)} className={`${buttonClasses({ variant: "primary" })} mt-5 w-full`}>შედი და დაუკავშირდი</Link> : isOwner || user.role === "admin" ? <div className="mt-5 space-y-3"><p className="text-sm text-slate">{isOwner ? "ეს შენი განცხადებაა." : "ადმინისტრატორის ხედი."}</p><Link href={routes.editListing(listing.id)} className={`${buttonClasses({ variant: "primary" })} w-full`}><Pencil className="size-4" aria-hidden="true" /> განცხადების რედაქტირება</Link>{isOwner && <Link href="/messages" className={`${buttonClasses({ variant: "secondary" })} w-full`}>მიმოწერები და მოთხოვნები</Link>}{isOwner && <ListingStatusControls listingId={listing.id} type={listing.type} status={status} removedByAdmin={listing.removedByAdmin} returnTo={`/listing/${listing.id}`} />}{!isOwner && <ListingStatusControls listingId={listing.id} type={listing.type} status={status} returnTo={`/listing/${listing.id}`} asAdmin />}</div> : (
             <div className="mt-5 space-y-3">
               {settings.paymentsEnabled && status === "active" && listing.type === "sell" && listing.price && listing.price > 0 && <form action={checkoutListing}><input type="hidden" name="listingId" value={listing.id} /><button className={`${buttonClasses({ variant: "primary" })} w-full`} type="submit">ყიდვა · ბარათით გადახდა</button></form>}
-              <form action={startConversation} className="space-y-2"><input type="hidden" name="listingId" value={listing.id} /><label htmlFor="first-message" className="block text-sm font-semibold text-ink">{contactLabel}</label><textarea id="first-message" name="body" rows={3} maxLength={4000} required placeholder={contactPlaceholder} className="w-full rounded-xl bg-paper p-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink"/><button type="submit" className={`${buttonClasses({ variant: "secondary" })} w-full`}>შეტყობინების გაგზავნა</button></form>
+              {status === "active" || status === "reserved" || status === "sold" ? <ListingChat listing={{ id: listing.id, title: listing.title, type: listing.type, status }} userId={user.id} notice={chatNotice} /> : null}
             </div>
           )}
           {isLiveListing && listing.ownerId && <Link href={`/u/${listing.ownerId}`} className="mt-4 block text-sm font-semibold text-ink underline underline-offset-4 hover:text-saperavi">{listing.type === "free" ? "მჩუქებლის" : "გამყიდველის"} გვერდი და სხვა განცხადებები</Link>}

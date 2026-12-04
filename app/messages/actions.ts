@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
+import { safeReturnTo } from "@/lib/safe-return";
 import { routes } from "@/lib/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -41,4 +42,36 @@ export async function sendMessage(formData: FormData) {
   revalidatePath(`/messages/${conversationId}`);
   revalidatePath(routes.account);
   redirect(`/messages/${conversationId}`);
+}
+
+/** Chat box on the listing page: starts the conversation with the first message, or adds to it. Stays on the page. */
+export async function sendChatMessage(formData: FormData) {
+  const listingId = String(formData.get("listingId") ?? "");
+  const conversationId = String(formData.get("conversationId") ?? "");
+  const body = String(formData.get("body") ?? "").trim();
+  const returnTo = safeReturnTo(formData.get("returnTo"), `/listing/${listingId}`);
+  const user = await getCurrentUser();
+  if (!user) redirect(routes.loginThen(returnTo));
+  if (body.length < 1 || body.length > 4000) redirect(`${returnTo}?chat=invalid`);
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect(`${returnTo}?chat=error`);
+
+  if (conversationId) {
+    if (!uuidPattern.test(conversationId)) redirect(`${returnTo}?chat=error`);
+    const { error } = await supabase.from("messages").insert({ conversation_id: conversationId, sender_id: user.id, body });
+    if (error) {
+      console.error("Message send failed:", error.code);
+      redirect(`${returnTo}?chat=error`);
+    }
+  } else {
+    if (!uuidPattern.test(listingId)) redirect(`${returnTo}?chat=error`);
+    const { error } = await supabase.rpc("start_conversation", { p_listing_id: listingId, p_first_message: body });
+    if (error) {
+      console.error("Conversation start failed:", error.code);
+      redirect(`${returnTo}?chat=error`);
+    }
+  }
+  revalidatePath(returnTo);
+  revalidatePath("/messages");
+  redirect(returnTo);
 }
