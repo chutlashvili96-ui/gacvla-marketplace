@@ -11,11 +11,12 @@ interface UserMenuProps {
   name: string;
   email: string;
   isAdmin: boolean;
+  unread?: number;
   adminLabel: string;
   labels: { account: string; favorites: string; logout: string; admin: string };
 }
 
-export function UserMenu({ name, email, isAdmin, adminLabel, labels }: UserMenuProps) {
+export function UserMenu({ name, email, isAdmin, unread = 0, adminLabel, labels }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -48,8 +49,9 @@ export function UserMenu({ name, email, isAdmin, adminLabel, labels }: UserMenuP
         onClick={() => setOpen((v) => !v)}
         className="flex h-10 items-center gap-2 rounded-full pl-1 pr-1 transition-colors hover:bg-mist sm:pr-2.5"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-saperavi-tint text-[14px] font-bold text-saperavi">
+        <span className="relative grid size-8 place-items-center rounded-full bg-saperavi-tint text-[14px] font-bold text-saperavi">
           {initial}
+          {unread > 0 && <span className="absolute -right-0.5 -top-0.5 size-3 rounded-full bg-sell ring-2 ring-paper" aria-label={`${unread} ახალი შეტყობინება`} />}
         </span>
         <span className="hidden max-w-[9rem] truncate text-[14px] font-semibold text-ink sm:block">{name}</span>
         <ChevronDown className="hidden size-4 text-muted sm:block" aria-hidden="true" />
@@ -90,6 +92,7 @@ export function UserMenu({ name, email, isAdmin, adminLabel, labels }: UserMenuP
           <Link role="menuitem" href="/messages" onClick={() => setOpen(false)} className={item}>
             <MessageCircle className="size-[18px]" aria-hidden="true" />
             მიმოწერები
+            {unread > 0 && <span className="ml-auto rounded-full bg-saperavi px-2 py-0.5 text-[11px] font-bold text-white">{unread > 99 ? "99+" : unread}</span>}
           </Link>
           <form action={signOut}>
             <button role="menuitem" type="submit" className={`${item} text-sell hover:text-sell`}>

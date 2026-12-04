@@ -3,6 +3,7 @@ import { UserRound } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { routes } from "@/lib/routes";
 import type { Dictionary } from "@/lib/i18n";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { UserMenu } from "./UserMenu";
 
 /** Header account slot. Reads the session, so it renders inside <Suspense>. */
@@ -10,10 +11,19 @@ export async function AccountArea({ t }: { t: Dictionary }) {
   const user = await getCurrentUser();
   if (!user) return <GuestLinks t={t} />;
 
+  // New messages from other people; any failure just hides the badge.
+  let unread = 0;
+  const supabase = await createSupabaseServerClient();
+  if (supabase) {
+    const { count } = await supabase.from("messages").select("id", { count: "exact", head: true }).is("read_at", null).neq("sender_id", user.id);
+    unread = count ?? 0;
+  }
+
   return (
     <UserMenu
       name={user.fullName}
       email={user.email}
+      unread={unread}
       isAdmin={user.role === "admin"}
       adminLabel={t.accountPage.adminRole}
       labels={{ account: t.auth.account, favorites: t.header.favorites, logout: t.auth.logout, admin: t.adminPage.title }}
