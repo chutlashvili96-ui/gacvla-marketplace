@@ -145,3 +145,17 @@ export async function resolveOrderReview(formData: FormData) {
   revalidatePath(routes.admin);
   redirect(routes.admin);
 }
+
+/** Marks a contact-form message as handled (admins only; enforced by RLS as well). */
+export async function markContactHandled(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") redirect(routes.account);
+  const id = String(formData.get("messageId") ?? "");
+  if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id)) redirect(`${routes.admin}?error=invalid`);
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect(`${routes.admin}?error=setup`);
+  const { error } = await supabase.from("contact_messages").update({ handled: true }).eq("id", id);
+  if (error) logError("Mark contact message handled failed", error);
+  revalidatePath(routes.admin);
+  redirect(routes.admin);
+}

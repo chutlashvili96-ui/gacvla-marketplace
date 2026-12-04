@@ -4,6 +4,7 @@ import type { Listing } from "@/lib/types";
 import { sampleListings } from "./sample-listings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getPlatformSettings, isListingVisible } from "@/lib/platform-settings";
+import { searchTokens } from "@/lib/search/tokens";
 import { logError } from "@/lib/log";
 
 /**
@@ -164,7 +165,7 @@ export interface SearchParams {
   city?: string;
   category?: Listing["category"];
   type?: Listing["type"];
-  sort?: "new" | "popular";
+  sort?: "new" | "popular" | "relevance";
   page?: number;
 }
 
@@ -184,29 +185,46 @@ export async function searchListings(params: SearchParams): Promise<{ items: Lis
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (url && anonKey) {
     const supabase = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
-    let query = supabase.from("listings").select(LISTING_COLUMNS, { count: "exact" }).eq("status", "active");
-    query = query.in("type", params.type ? [params.type] : settings.enabledListingTypes);
-    if (settings.hiddenCategorySlugs.length) query = query.not("category_slug", "in", `(${settings.hiddenCategorySlugs.join(",")})`);
-    if (params.category) query = query.eq("category_slug", params.category);
-    if (params.city) query = query.eq("city_slug", params.city);
-    if (q) query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%`);
-    query = params.sort === "popular" ? query.order("views", { ascending: false }) : query.order("created_at", { ascending: false });
-    const { data, error, count } = await query.range(from, from + SEARCH_PAGE_SIZE - 1);
+    const tokens = searchTokens(q);
+    const sort = params.sort === "relevance" && !tokens.length ? "new" : (params.sort ?? "new");
+    // Preferred path: search_listings() (migration 0010) — word endings, title ranking, index.
+    let { data, error, count } = await supabase
+      .rpc("search_listings", {
+        p_tokens: tokens,
+        p_city: params.city ?? null,
+        p_category: params.category ?? null,
+        p_types: params.type ? [params.type] : settings.enabledListingTypes,
+        p_hidden_categories: settings.hiddenCategorySlugs,
+        p_sort: sort,
+      }, { count: "exact" })
+      .select(LISTING_COLUMNS)
+      .range(from, from + SEARCH_PAGE_SIZE - 1);
+    if (error && (error.code === "PGRST202" || error.code === "42883")) {
+      // Migration 0010 not applied yet: plain substring search so the site keeps working.
+      let query = supabase.from("listings").select(LISTING_COLUMNS, { count: "exact" }).eq("status", "active");
+      query = query.in("type", params.type ? [params.type] : settings.enabledListingTypes);
+      if (settings.hiddenCategorySlugs.length) query = query.not("category_slug", "in", `(${settings.hiddenCategorySlugs.join(",")})`);
+      if (params.category) query = query.eq("category_slug", params.category);
+      if (params.city) query = query.eq("city_slug", params.city);
+      if (q) query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%`);
+      query = sort === "popular" ? query.order("views", { ascending: false }) : query.order("created_at", { ascending: false });
+      ({ data, error, count } = await query.range(from, from + SEARCH_PAGE_SIZE - 1));
+    }
     if (error) {
       logError("Search query failed", error);
       return { items: [], total: 0, page, pages: 1 };
     }
-    const items = await applySettings((data ?? []).map((row) => toListing(row as unknown as ListingRow)));
+    const items = await applySettings((data ?? []).map((row: unknown) => toListing(row as unknown as ListingRow)));
     const total = count ?? items.length;
     return { items, total, page, pages: Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE)) };
   }
 
-  const needle = q.toLowerCase();
+  const tokens = searchTokens(q);
   const all = (await applySettings(sampleListings))
     .filter((l) => !params.type || l.type === params.type)
     .filter((l) => !params.category || l.category === params.category)
     .filter((l) => !params.city || l.location.citySlug === params.city)
-    .filter((l) => !needle || `${l.title} ${l.description ?? ""}`.toLowerCase().includes(needle))
+    .filter((l) => tokens.every((t) => `${l.title} ${l.description ?? ""} ${l.exchangeFor ?? ""}`.toLowerCase().includes(t)))
     .sort(params.sort === "popular" ? (a, b) => b.views - a.views : byNewest);
   return { items: all.slice(from, from + SEARCH_PAGE_SIZE), total: all.length, page, pages: Math.max(1, Math.ceil(all.length / SEARCH_PAGE_SIZE)) };
 }

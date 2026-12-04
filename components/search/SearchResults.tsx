@@ -13,7 +13,7 @@ import type { CategorySlug, ListingType } from "@/lib/types";
 const inputClass = "h-10 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink";
 
 const cityNames = new Set(cities.map((c) => c.slug));
-const sorts = ["new", "popular"] as const;
+const sorts = ["relevance", "new", "popular"] as const;
 
 /** Reads the raw URL query into safe, typed search params. */
 export async function parseSearchQuery(
@@ -25,9 +25,10 @@ export async function parseSearchQuery(
   const category = fixedCategory ?? (visibleCategories(settings).find((c) => c.slug === one("category"))?.slug);
   const type = settings.enabledListingTypes.find((t) => t === one("type"));
   const city = cityNames.has(one("city")) ? one("city") : undefined;
-  const sort = sorts.find((s) => s === one("sort")) ?? "new";
+  const q = one("q").slice(0, 80);
+  const sort = sorts.find((s) => s === one("sort")) ?? (q ? "relevance" : "new");
   const page = Math.min(500, Math.max(1, parseInt(one("page"), 10) || 1));
-  return { q: one("q").slice(0, 80), category, type, city, sort, page };
+  return { q, category, type, city, sort, page };
 }
 
 interface SearchResultsProps {
@@ -45,7 +46,7 @@ function pageHref(basePath: string, params: SearchParams, page: number) {
   if (params.city) search.set("city", params.city);
   if (params.category && !basePath.startsWith("/c/")) search.set("category", params.category);
   if (params.type) search.set("type", params.type);
-  if (params.sort && params.sort !== "new") search.set("sort", params.sort);
+  if (params.sort && params.sort !== (params.q ? "relevance" : "new")) search.set("sort", params.sort);
   if (page > 1) search.set("page", String(page));
   const qs = search.toString();
   return qs ? `${basePath}?${qs}` : basePath;
@@ -92,6 +93,7 @@ export async function SearchResults({ t, params, basePath, lockedCategory }: Sea
         <label>
           <span className="sr-only">დალაგება</span>
           <select className={inputClass} name="sort" defaultValue={params.sort ?? "new"}>
+            <option value="relevance">ყველაზე შესაბამისი</option>
             <option value="new">ახალი პირველი</option>
             <option value="popular">პოპულარული პირველი</option>
           </select>
