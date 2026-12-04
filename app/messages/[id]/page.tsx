@@ -69,7 +69,7 @@ async function MessageThreadContent({ params, searchParams }: PageProps<"/messag
       {listing && <DealPanel conversationId={id} role={role} listing={listing} deal={dealRow ? { status: dealRow.status as DealStatus, offeredListing } : null} offerable={offerable} />}
       {dealNotice && <div className="mb-3"><FormMessage tone="error">{dealNotice}</FormMessage></div>}
       {error && <div className="mb-3"><FormMessage tone="error">შეტყობინების გაგზავნა ვერ მოხერხდა. სცადე თავიდან.</FormMessage></div>}
-      <ChatThread conversationId={id} messages={rows} />
+      <ChatThread conversationId={id} listingId={conversation.listing_id} returnTo={`/messages/${id}`} messages={rows} />
     </Container>
   );
 }

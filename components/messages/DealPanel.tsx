@@ -9,6 +9,7 @@ export type DealStatus = "proposed" | "accepted" | "completed" | "cancelled";
 
 interface DealPanelProps {
   conversationId: string;
+  returnTo?: string;
   role: "giver" | "taker";
   listing: { id: string; title: string; type: string; status: string };
   deal: { status: DealStatus; offeredListing: { id: string; title: string } | null } | null;
@@ -19,10 +20,12 @@ interface DealPanelProps {
 const box = "mb-3 rounded-2xl bg-saperavi-tint p-4 ring-1 ring-saperavi/20";
 const select = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink";
 
-function Hidden({ id }: { id: string }) { return <input type="hidden" name="conversationId" value={id} />; }
+function Hidden({ id, back }: { id: string; back?: string }) {
+  return <><input type="hidden" name="conversationId" value={id} />{back && <input type="hidden" name="returnTo" value={back} />}</>;
+}
 
 /** The step-by-step exchange / giveaway controls shown above the chat. */
-export function DealPanel({ conversationId, role, listing, deal, offerable }: DealPanelProps) {
+export function DealPanel({ conversationId, returnTo, role, listing, deal, offerable }: DealPanelProps) {
   const isFree = listing.type === "free";
   const status = deal?.status;
 
@@ -39,9 +42,9 @@ export function DealPanel({ conversationId, role, listing, deal, offerable }: De
         <p className="mt-1 text-xs text-slate">შეთანხმდით შეხვედრის დროსა და ადგილზე ქვემოთ ჩატში.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {role === "giver" && (
-            <form action={completeDeal}><Hidden id={conversationId} /><button type="submit" className={buttonClasses({ variant: "primary" })}>{isFree ? "გადავეცი ნივთი" : "გაცვლა შედგა"}</button></form>
+            <form action={completeDeal}><Hidden id={conversationId} back={returnTo} /><button type="submit" className={buttonClasses({ variant: "primary" })}>{isFree ? "გადავეცი ნივთი" : "გაცვლა შედგა"}</button></form>
           )}
-          <form action={cancelDeal}><Hidden id={conversationId} /><ConfirmButton confirmMessage="გავაუქმოთ შეთანხმება? ნივთი ისევ გახდება ხელმისაწვდომი." className={buttonClasses({ variant: "secondary" })}>გაუქმება</ConfirmButton></form>
+          <form action={cancelDeal}><Hidden id={conversationId} back={returnTo} /><ConfirmButton confirmMessage="გავაუქმოთ შეთანხმება? ნივთი ისევ გახდება ხელმისაწვდომი." className={buttonClasses({ variant: "secondary" })}>გაუქმება</ConfirmButton></form>
         </div>
       </div>
     );
@@ -55,14 +58,14 @@ export function DealPanel({ conversationId, role, listing, deal, offerable }: De
             <p className="flex items-center gap-2 text-sm font-semibold text-ink"><Gift className="size-5 text-saperavi" aria-hidden="true" />{isFree ? "ამ მომხმარებელს ნივთი უნდა." : "გთავაზობენ გაცვლას."}</p>
             {deal?.offeredListing && <p className="mt-1 text-sm text-slate">შემოთავაზებულია: <Link className="font-semibold text-ink underline underline-offset-4" href={routes.listing(deal.offeredListing.id)}>{deal.offeredListing.title}</Link></p>}
             <div className="mt-3 flex flex-wrap gap-2">
-              <form action={acceptDeal}><Hidden id={conversationId} /><button type="submit" className={buttonClasses({ variant: "primary" })}>{isFree ? "დავუჯავშნო ამ მომხმარებელს" : "მივიღო და დავჯავშნო"}</button></form>
-              <form action={cancelDeal}><Hidden id={conversationId} /><button type="submit" className={buttonClasses({ variant: "secondary" })}>უარყოფა</button></form>
+              <form action={acceptDeal}><Hidden id={conversationId} back={returnTo} /><button type="submit" className={buttonClasses({ variant: "primary" })}>{isFree ? "დავუჯავშნო ამ მომხმარებელს" : "მივიღო და დავჯავშნო"}</button></form>
+              <form action={cancelDeal}><Hidden id={conversationId} back={returnTo} /><button type="submit" className={buttonClasses({ variant: "secondary" })}>უარყოფა</button></form>
             </div>
           </>
         ) : (
           <>
             <p className="text-sm font-semibold text-ink">მოთხოვნა გაგზავნილია. ველოდებით გამცემის პასუხს.</p>
-            <form action={cancelDeal} className="mt-3"><Hidden id={conversationId} /><button type="submit" className={buttonClasses({ variant: "secondary" })}>მოთხოვნის გაუქმება</button></form>
+            <form action={cancelDeal} className="mt-3"><Hidden id={conversationId} back={returnTo} /><button type="submit" className={buttonClasses({ variant: "secondary" })}>მოთხოვნის გაუქმება</button></form>
           </>
         )}
       </div>
@@ -80,13 +83,13 @@ export function DealPanel({ conversationId, role, listing, deal, offerable }: De
     <div className={box}>
       {isFree ? (
         <form action={proposeDeal} className="flex flex-wrap items-center gap-3">
-          <Hidden id={conversationId} />
+          <Hidden id={conversationId} back={returnTo} />
           <p className="text-sm text-ink">გინდა ეს ნივთი? გამცემს ოფიციალურად შეატყობინე.</p>
           <button type="submit" className={buttonClasses({ variant: "primary" })}>მინდა ეს ნივთი</button>
         </form>
       ) : offerable.length ? (
         <form action={proposeDeal} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-          <Hidden id={conversationId} />
+          <Hidden id={conversationId} back={returnTo} />
           <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">რას სთავაზობ სანაცვლოდ?</span>
             <select name="offeredListingId" required className={select} defaultValue="">
               <option value="" disabled>აირჩიე შენი განცხადება</option>

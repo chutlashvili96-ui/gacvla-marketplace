@@ -3,12 +3,19 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
-import { sendMessage } from "@/app/messages/actions";
+import { sendChatMessage } from "@/app/messages/actions";
 
 export interface ChatMessage { id: string; mine: boolean; body: string; time: string; read: boolean }
 
 /** Chat bubbles with auto-scroll, background refresh and Enter-to-send (Shift+Enter = new line). */
-export function ChatThread({ conversationId, messages }: { conversationId: string; messages: ChatMessage[] }) {
+export function ChatThread({ conversationId, listingId, returnTo, messages, heightClass }: {
+  /** Missing until the first message is sent. */
+  conversationId?: string;
+  listingId: string;
+  returnTo: string;
+  messages: ChatMessage[];
+  heightClass?: string;
+}) {
   const router = useRouter();
   const endRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -30,7 +37,7 @@ export function ChatThread({ conversationId, messages }: { conversationId: strin
   };
 
   return (
-    <div className="flex h-[calc(100dvh-15rem)] min-h-[360px] flex-col overflow-hidden rounded-2xl ring-1 ring-line">
+    <div className={`flex ${heightClass ?? "h-[calc(100dvh-15rem)] min-h-[360px]"} flex-col overflow-hidden rounded-2xl ring-1 ring-line`}>
       <ol className="flex-1 space-y-2 overflow-y-auto bg-mist p-4" aria-label="მიმოწერა" aria-live="polite">
         {messages.map((m) => (
           <li key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
@@ -45,10 +52,12 @@ export function ChatThread({ conversationId, messages }: { conversationId: strin
       </ol>
       <form
         ref={formRef}
-        action={async (formData) => { setText(""); await sendMessage(formData); }}
+        action={async (formData) => { setText(""); await sendChatMessage(formData); }}
         className="flex items-end gap-2 border-t border-line bg-paper p-3"
       >
-        <input type="hidden" name="conversationId" value={conversationId} />
+        {conversationId && <input type="hidden" name="conversationId" value={conversationId} />}
+        <input type="hidden" name="listingId" value={listingId} />
+        <input type="hidden" name="returnTo" value={returnTo} />
         <label htmlFor="chat-body" className="sr-only">ახალი შეტყობინება</label>
         <textarea
           id="chat-body" name="body" rows={1} maxLength={4000} required value={text}
