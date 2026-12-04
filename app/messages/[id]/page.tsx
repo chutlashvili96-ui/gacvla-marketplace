@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FormMessage } from "@/components/auth/fields";
+import { DealPanel, type DealStatus } from "@/components/messages/DealPanel";
 import { ChatThread, type ChatMessage } from "@/components/messages/ChatThread";
 import { BackButton } from "@/components/ui/BackButton";
 import { Container } from "@/components/ui/Container";
@@ -35,8 +36,20 @@ async function MessageThreadContent({ params, searchParams }: PageProps<"/messag
   const otherId = conversation.buyer_id === user.id ? conversation.seller_id : conversation.buyer_id;
   const [other, { data: listing }] = await Promise.all([
     getPublicProfile(otherId),
-    supabase.from("listings").select("id,title").eq("id", conversation.listing_id).maybeSingle(),
+    supabase.from("listings").select("id,title,type,status").eq("id", conversation.listing_id).maybeSingle(),
   ]);
+  const role = conversation.seller_id === user.id ? "giver" : "taker";
+  const { data: dealRow } = await supabase.from("deals").select("status,offered_listing_id").eq("conversation_id", id).maybeSingle();
+  let offeredListing: { id: string; title: string } | null = null;
+  if (dealRow?.offered_listing_id) {
+    const { data } = await supabase.from("listings").select("id,title").eq("id", dealRow.offered_listing_id).maybeSingle();
+    offeredListing = data;
+  }
+  let offerable: Array<{ id: string; title: string }> = [];
+  if (role === "taker" && listing?.type === "exchange") {
+    const { data } = await supabase.from("listings").select("id,title").eq("owner_id", user.id).eq("status", "active").eq("type", "exchange").order("created_at", { ascending: false }).limit(50);
+    offerable = data ?? [];
+  }
   await supabase.from("messages").update({ read_at: new Date().toISOString() })
     .eq("conversation_id", id).neq("sender_id", user.id).is("read_at", null);
 
@@ -44,6 +57,7 @@ async function MessageThreadContent({ params, searchParams }: PageProps<"/messag
     id: m.id, mine: m.sender_id === user.id, body: m.body, time: timeFmt.format(new Date(m.created_at)), read: Boolean(m.read_at),
   }));
   const error = typeof query.error === "string";
+  const dealNotice = query.deal === "unavailable" ? "ეს მოქმედება ახლა შეუძლებელია: ნივთი აღარ არის ხელმისაწვდომი ან მოთხოვნა უკვე გაგზავნილია." : query.deal === "error" ? "მოქმედება ვერ შესრულდა. სცადე თავიდან." : "";
 
   return (
     <Container className="py-6 sm:py-8">
@@ -52,6 +66,8 @@ async function MessageThreadContent({ params, searchParams }: PageProps<"/messag
         <h1 className="type-heading text-xl text-ink sm:text-2xl">{other ? <Link href={`/u/${otherId}`} className="hover:underline">{other.fullName}</Link> : "მომხმარებელი"}</h1>
         {listing && <p className="mt-0.5 text-sm text-slate">განცხადება: <Link href={routes.listing(listing.id)} className="font-semibold text-ink underline underline-offset-4">{listing.title}</Link></p>}
       </header>
+      {listing && <DealPanel conversationId={id} role={role} listing={listing} deal={dealRow ? { status: dealRow.status as DealStatus, offeredListing } : null} offerable={offerable} />}
+      {dealNotice && <div className="mb-3"><FormMessage tone="error">{dealNotice}</FormMessage></div>}
       {error && <div className="mb-3"><FormMessage tone="error">შეტყობინების გაგზავნა ვერ მოხერხდა. სცადე თავიდან.</FormMessage></div>}
       <ChatThread conversationId={id} messages={rows} />
     </Container>

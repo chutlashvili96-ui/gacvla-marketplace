@@ -1,0 +1,103 @@
+import Link from "next/link";
+import { CheckCircle2, Gift, Handshake } from "lucide-react";
+import { acceptDeal, cancelDeal, completeDeal, proposeDeal } from "@/app/messages/deal-actions";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { buttonClasses } from "@/components/ui/Button";
+import { routes } from "@/lib/routes";
+
+export type DealStatus = "proposed" | "accepted" | "completed" | "cancelled";
+
+interface DealPanelProps {
+  conversationId: string;
+  role: "giver" | "taker";
+  listing: { id: string; title: string; type: string; status: string };
+  deal: { status: DealStatus; offeredListing: { id: string; title: string } | null } | null;
+  /** The taker's own active listings that can be offered in an exchange. */
+  offerable: Array<{ id: string; title: string }>;
+}
+
+const box = "mb-3 rounded-2xl bg-saperavi-tint p-4 ring-1 ring-saperavi/20";
+const select = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink";
+
+function Hidden({ id }: { id: string }) { return <input type="hidden" name="conversationId" value={id} />; }
+
+/** The step-by-step exchange / giveaway controls shown above the chat. */
+export function DealPanel({ conversationId, role, listing, deal, offerable }: DealPanelProps) {
+  const isFree = listing.type === "free";
+  const status = deal?.status;
+
+  if (status === "completed") {
+    return <div className={box}><p className="flex items-center gap-2 text-sm font-semibold text-ink"><CheckCircle2 className="size-5 text-free" aria-hidden="true" />{isFree ? "ნივთი გადაცემულია" : "გაცვლა შედგა"}. მადლობა!</p></div>;
+  }
+
+  if (status === "accepted") {
+    return (
+      <div className={box}>
+        <p className="flex items-center gap-2 text-sm font-semibold text-ink"><Handshake className="size-5 text-saperavi" aria-hidden="true" />
+          {role === "giver" ? "ნივთი დაჯავშნილია ამ მომხმარებლისთვის." : "ნივთი დაჯავშნილია შენთვის."}</p>
+        {deal?.offeredListing && <p className="mt-1 text-sm text-slate">სანაცვლოდ: <Link className="font-semibold text-ink underline underline-offset-4" href={routes.listing(deal.offeredListing.id)}>{deal.offeredListing.title}</Link></p>}
+        <p className="mt-1 text-xs text-slate">შეთანხმდით შეხვედრის დროსა და ადგილზე ქვემოთ ჩატში.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {role === "giver" && (
+            <form action={completeDeal}><Hidden id={conversationId} /><button type="submit" className={buttonClasses({ variant: "primary" })}>{isFree ? "გადავეცი ნივთი" : "გაცვლა შედგა"}</button></form>
+          )}
+          <form action={cancelDeal}><Hidden id={conversationId} /><ConfirmButton confirmMessage="გავაუქმოთ შეთანხმება? ნივთი ისევ გახდება ხელმისაწვდომი." className={buttonClasses({ variant: "secondary" })}>გაუქმება</ConfirmButton></form>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "proposed") {
+    return (
+      <div className={box}>
+        {role === "giver" ? (
+          <>
+            <p className="flex items-center gap-2 text-sm font-semibold text-ink"><Gift className="size-5 text-saperavi" aria-hidden="true" />{isFree ? "ამ მომხმარებელს ნივთი უნდა." : "გთავაზობენ გაცვლას."}</p>
+            {deal?.offeredListing && <p className="mt-1 text-sm text-slate">შემოთავაზებულია: <Link className="font-semibold text-ink underline underline-offset-4" href={routes.listing(deal.offeredListing.id)}>{deal.offeredListing.title}</Link></p>}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <form action={acceptDeal}><Hidden id={conversationId} /><button type="submit" className={buttonClasses({ variant: "primary" })}>{isFree ? "დავუჯავშნო ამ მომხმარებელს" : "მივიღო და დავჯავშნო"}</button></form>
+              <form action={cancelDeal}><Hidden id={conversationId} /><button type="submit" className={buttonClasses({ variant: "secondary" })}>უარყოფა</button></form>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="text-sm font-semibold text-ink">მოთხოვნა გაგზავნილია. ველოდებით გამცემის პასუხს.</p>
+            <form action={cancelDeal} className="mt-3"><Hidden id={conversationId} /><button type="submit" className={buttonClasses({ variant: "secondary" })}>მოთხოვნის გაუქმება</button></form>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  // No open deal (never started, or cancelled earlier).
+  if (role === "giver") return null;
+  if (listing.status !== "active") {
+    return <div className={box}><p className="text-sm text-slate">ეს ნივთი ახლა ხელმისაწვდომი არ არის ({listing.status === "reserved" ? "დაჯავშნილია" : "დასრულებულია"}).</p></div>;
+  }
+  if (listing.type !== "free" && listing.type !== "exchange") return null;
+
+  return (
+    <div className={box}>
+      {isFree ? (
+        <form action={proposeDeal} className="flex flex-wrap items-center gap-3">
+          <Hidden id={conversationId} />
+          <p className="text-sm text-ink">გინდა ეს ნივთი? გამცემს ოფიციალურად შეატყობინე.</p>
+          <button type="submit" className={buttonClasses({ variant: "primary" })}>მინდა ეს ნივთი</button>
+        </form>
+      ) : offerable.length ? (
+        <form action={proposeDeal} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+          <Hidden id={conversationId} />
+          <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">რას სთავაზობ სანაცვლოდ?</span>
+            <select name="offeredListingId" required className={select} defaultValue="">
+              <option value="" disabled>აირჩიე შენი განცხადება</option>
+              {offerable.map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
+            </select>
+          </label>
+          <button type="submit" className={buttonClasses({ variant: "primary" })}>შევთავაზო გაცვლა</button>
+        </form>
+      ) : (
+        <p className="text-sm text-ink">გაცვლის შესათავაზებლად ჯერ დაამატე საკუთარი განცხადება. <Link href={routes.newListing} className="font-semibold underline underline-offset-4">განცხადების დამატება</Link></p>
+      )}
+    </div>
+  );
+}
