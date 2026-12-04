@@ -380,3 +380,7 @@ export const sampleListings: Listing[] = [
     imageCount: 4,
   },
 ];
+
+/** "Now" for relative dates: the fixed sample date only while running without Supabase. */
+export const listingNow = () =>
+  process.env.NEXT_PUBLIC_SUPABASE_URL ? new Date() : SAMPLE_NOW;

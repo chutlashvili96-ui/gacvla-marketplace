@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createBogSplitOrder, getBogAccessToken } from "@/lib/payments/bog";
+import { cities } from "@/lib/data/locations";
 import { routes } from "@/lib/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -133,4 +134,25 @@ export async function completeOrder(formData: FormData) {
   }
   revalidatePath(routes.account);
   redirect(`${routes.account}?order=completed`);
+}
+
+export async function updateProfile(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) redirect(routes.loginThen("/account/edit"));
+  const fullName = String(formData.get("fullName") ?? "").trim().replace(/\s+/g, " ");
+  const bio = String(formData.get("bio") ?? "").trim();
+  const cityName = String(formData.get("city") ?? "");
+  const city = cities.find((c) => c.name === cityName)?.name ?? null;
+  if (fullName.length < 2 || fullName.length > 100) redirect("/account/edit?error=name");
+  if (bio.length > 500) redirect("/account/edit?error=bio");
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/account/edit?error=save");
+  const { error } = await supabase.from("profiles").update({ full_name: fullName, bio: bio || null, city }).eq("id", user.id);
+  if (error) {
+    console.error("Profile update failed:", error.code);
+    redirect("/account/edit?error=save");
+  }
+  revalidatePath(routes.account);
+  revalidatePath(`/u/${user.id}`);
+  redirect(`${routes.account}?profile=saved`);
 }

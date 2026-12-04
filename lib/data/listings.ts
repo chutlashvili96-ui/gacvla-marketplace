@@ -158,3 +158,90 @@ export async function getListingById(id: string): Promise<Listing | undefined> {
   if (supabaseConfigured()) return undefined;
   return (await applySettings(sampleListings)).find((l) => l.id === id);
 }
+
+export interface SearchParams {
+  q?: string;
+  city?: string;
+  category?: Listing["category"];
+  type?: Listing["type"];
+  sort?: "new" | "popular";
+  page?: number;
+}
+
+export const SEARCH_PAGE_SIZE = 20;
+
+/** Remove characters that have a special meaning in PostgREST filters. */
+const cleanQuery = (q: string) => q.replace(/[,()%*\\:"']/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+
+/** Public search / category browsing with paging. Settings (types, categories, prices) are applied. */
+export async function searchListings(params: SearchParams): Promise<{ items: Listing[]; total: number; page: number; pages: number }> {
+  const page = Math.max(1, Math.floor(params.page ?? 1));
+  const q = cleanQuery(params.q ?? "");
+  const settings = await getPlatformSettings();
+  const from = (page - 1) * SEARCH_PAGE_SIZE;
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (url && anonKey) {
+    const supabase = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+    let query = supabase.from("listings").select(LISTING_COLUMNS, { count: "exact" }).eq("status", "active");
+    query = query.in("type", params.type ? [params.type] : settings.enabledListingTypes);
+    if (settings.hiddenCategorySlugs.length) query = query.not("category_slug", "in", `(${settings.hiddenCategorySlugs.join(",")})`);
+    if (params.category) query = query.eq("category_slug", params.category);
+    if (params.city) query = query.eq("city_slug", params.city);
+    if (q) query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%`);
+    query = params.sort === "popular" ? query.order("views", { ascending: false }) : query.order("created_at", { ascending: false });
+    const { data, error, count } = await query.range(from, from + SEARCH_PAGE_SIZE - 1);
+    if (error) {
+      logError("Search query failed", error);
+      return { items: [], total: 0, page, pages: 1 };
+    }
+    const items = await applySettings((data ?? []).map((row) => toListing(row as unknown as ListingRow)));
+    const total = count ?? items.length;
+    return { items, total, page, pages: Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE)) };
+  }
+
+  const needle = q.toLowerCase();
+  const all = (await applySettings(sampleListings))
+    .filter((l) => !params.type || l.type === params.type)
+    .filter((l) => !params.category || l.category === params.category)
+    .filter((l) => !params.city || l.location.citySlug === params.city)
+    .filter((l) => !needle || `${l.title} ${l.description ?? ""}`.toLowerCase().includes(needle))
+    .sort(params.sort === "popular" ? (a, b) => b.views - a.views : byNewest);
+  return { items: all.slice(from, from + SEARCH_PAGE_SIZE), total: all.length, page, pages: Math.max(1, Math.ceil(all.length / SEARCH_PAGE_SIZE)) };
+}
+
+/** Listings a signed-in user saved, newest first. Uses the user's own session (RLS). */
+export async function getFavoriteListings(): Promise<Listing[]> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("favorites")
+    .select(`created_at,listings(${LISTING_COLUMNS})`)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) {
+    logError("Favorites query failed", error);
+    return [];
+  }
+  const rows = (data ?? []).flatMap((row) => {
+    const l = (row as unknown as { listings: ListingRow | ListingRow[] | null }).listings;
+    return Array.isArray(l) ? l : l ? [l] : [];
+  });
+  return applySettings(rows.filter((r) => (r.status ?? "active") === "active").map(toListing));
+}
+
+/** A user's active public listings (seller page). */
+export async function getUserListings(ownerId: string): Promise<Listing[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return [];
+  const supabase = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data, error } = await supabase.from("listings").select(LISTING_COLUMNS)
+    .eq("owner_id", ownerId).eq("status", "active").order("created_at", { ascending: false }).limit(60);
+  if (error) {
+    logError("Seller listings query failed", error);
+    return [];
+  }
+  return applySettings((data ?? []).map((row) => toListing(row as unknown as ListingRow)));
+}

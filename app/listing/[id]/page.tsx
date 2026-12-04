@@ -7,6 +7,7 @@ import { MapPin, Pencil } from "lucide-react";
 import { checkoutListing } from "@/app/account/actions";
 import { startConversation } from "@/app/messages/actions";
 import { getCurrentUser } from "@/lib/auth/session";
+import { ViewCounter } from "@/components/listings/ViewCounter";
 import { Container } from "@/components/ui/Container";
 import { buttonClasses } from "@/components/ui/Button";
 import { getSiteDictionary } from "@/lib/i18n/site";
@@ -50,6 +51,7 @@ async function ListingContent({ params }: { params: PageProps<"/listing/[id]">["
     <Container className="py-10 sm:py-14">
       <BackButton fallbackHref={routes.home} />
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+        {isLiveListing && !isOwner && <ViewCounter listingId={listing.id} />}
         <article className="rounded-2xl p-6 ring-1 ring-line sm:p-8">
           {(isOwner || user?.role === "admin") && hiddenByLaunchMode && <p className="mb-5 rounded-xl bg-mist p-4 text-sm text-slate">ეს განცხადება დროებით დამალულია — ფასიანი გაყიდვა მალე დაემატება.</p>}
           {status !== "active" && <p className="mb-5 rounded-xl bg-mist p-4 text-sm font-semibold text-ink">{statusLabel(status, listing.type)}</p>}
@@ -76,6 +78,7 @@ async function ListingContent({ params }: { params: PageProps<"/listing/[id]">["
               <form action={startConversation} className="space-y-2"><input type="hidden" name="listingId" value={listing.id} /><label htmlFor="first-message" className="block text-sm font-semibold text-ink">{contactLabel}</label><textarea id="first-message" name="body" rows={3} maxLength={4000} required placeholder={contactPlaceholder} className="w-full rounded-xl bg-paper p-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink"/><button type="submit" className={`${buttonClasses({ variant: "secondary" })} w-full`}>შეტყობინების გაგზავნა</button></form>
             </div>
           )}
+          {isLiveListing && listing.ownerId && <Link href={`/u/${listing.ownerId}`} className="mt-4 block text-sm font-semibold text-ink underline underline-offset-4 hover:text-saperavi">{listing.type === "free" ? "მჩუქებლის" : "გამყიდველის"} გვერდი და სხვა განცხადებები</Link>}
           <p className="mt-4 text-xs leading-relaxed text-muted">{settings.paymentsEnabled ? "გადახდა უსაფრთხოდ მუშავდება საქართველოს ბანკის გადახდის გვერდზე." : "შეხვედრისას აირჩიე საჯარო ადგილი და ნივთი გადასცემამდე შეამოწმე."}</p>
         </aside>
       </div>

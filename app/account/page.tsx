@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { KeyRound, LogOut, MapPin, Plus } from "lucide-react";
+import { KeyRound, LogOut, MapPin, Pencil, Plus, User } from "lucide-react";
 import { signOut } from "@/app/auth/actions";
 import { FormMessage } from "@/components/auth/fields";
 import { FormSkeleton } from "@/components/auth/AuthShell";
@@ -81,6 +81,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
       )}
       {statusNotice && <div className="lg:col-span-2"><FormMessage tone={statusNotice[1]}>{statusNotice[0]}</FormMessage></div>}
       {params.payout === "saved" && <div className="lg:col-span-2"><FormMessage tone="success">საბანკო ანგარიში შენახულია.</FormMessage></div>}
+      {params.profile === "saved" && <div className="lg:col-span-2"><FormMessage tone="success">პროფილი შენახულია.</FormMessage></div>}
       {params.payout === "invalid" && <div className="lg:col-span-2"><FormMessage tone="error">შეიყვანე მოქმედი ქართული IBAN.</FormMessage></div>}
       {params.payout === "error" && <div className="lg:col-span-2"><FormMessage tone="error">საბანკო ანგარიშის შენახვა ვერ მოხერხდა.</FormMessage></div>}
 
@@ -131,6 +132,20 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
               {t.adminPage.title}
             </Link>
           )}
+          <Link
+            href="/account/edit"
+            className="flex items-center gap-3 rounded-lg px-2 py-2 text-[14px] font-medium text-ink-soft hover:bg-mist hover:text-ink"
+          >
+            <Pencil className="size-[18px]" aria-hidden="true" />
+            პროფილის რედაქტირება
+          </Link>
+          <Link
+            href={`/u/${user.id}`}
+            className="flex items-center gap-3 rounded-lg px-2 py-2 text-[14px] font-medium text-ink-soft hover:bg-mist hover:text-ink"
+          >
+            <User className="size-[18px]" aria-hidden="true" />
+            ჩემი საჯარო გვერდი
+          </Link>
           <Link
             href={routes.updatePassword}
             className="flex items-center gap-3 rounded-lg px-2 py-2 text-[14px] font-medium text-ink-soft hover:bg-mist hover:text-ink"
