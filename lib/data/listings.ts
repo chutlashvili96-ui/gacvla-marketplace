@@ -230,3 +230,18 @@ export async function getFavoriteListings(): Promise<Listing[]> {
   });
   return applySettings(rows.filter((r) => (r.status ?? "active") === "active").map(toListing));
 }
+
+/** A user's active public listings (seller page). */
+export async function getUserListings(ownerId: string): Promise<Listing[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return [];
+  const supabase = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data, error } = await supabase.from("listings").select(LISTING_COLUMNS)
+    .eq("owner_id", ownerId).eq("status", "active").order("created_at", { ascending: false }).limit(60);
+  if (error) {
+    logError("Seller listings query failed", error);
+    return [];
+  }
+  return applySettings((data ?? []).map((row) => toListing(row as unknown as ListingRow)));
+}

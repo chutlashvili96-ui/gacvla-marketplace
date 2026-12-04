@@ -1,8 +1,22 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/layout/ComingSoon";
+import Link from "next/link";
+import { StaticPage } from "@/components/pages/StaticPage";
 
-export const metadata: Metadata = { title: "ჩვენ შესახებ" };
+export const metadata: Metadata = { title: "ჩვენ შესახებ", description: "გაცვლა-გამოცვლა — უფასო პლატფორმა ნივთების გაცვლისა და გაჩუქებისთვის საქართველოში." };
 
-export default function Page() {
-  return <ComingSoon title="ჩვენ შესახებ" />;
+export default function AboutPage() {
+  return (
+    <StaticPage
+      title="ჩვენ შესახებ"
+      lead="გაცვლა-გამოცვლა არის ადგილი, სადაც ნივთს, რომელიც შენთვის ზედმეტია, სხვა პოულობს საჭიროს — უფასოდ და შუამავლის გარეშე."
+      sections={[
+        { heading: "რა არის ეს საიტი", body: <p>ჩვენთან შეგიძლია ნივთი გააჩუქო ან სხვა ნივთში გაცვალო. განცხადება უფასოა, რეგისტრაცია — რამდენიმე წუთი. მიმოწერა და შეთანხმება ხდება პირდაპირ მომხმარებლებს შორის.</p> },
+        { heading: "რატომ გაცვლა და გაჩუქება", body: <p>ბევრ სახლში დევს ნივთი, რომელიც აღარ გვჭირდება, მაგრამ გადაგდება ენანება. სხვას კი სწორედ ის სჭირდება. ასე ნივთი კიდევ ერთხელ ისარგებლებს, ჩვენც ნაკლებს ვყრით და ზედმეტს არ ვყიდულობთ.</p> },
+        { heading: "როგორ მუშაობს", body: <ol className="list-decimal space-y-1 pl-5"><li>დარეგისტრირდი და დაამატე განცხადება ფოტოებით.</li><li>დაგიკავშირდებიან მსურველები. აირჩიე ვისთან შეთანხმდები.</li><li>შეხვდით უსაფრთხო ადგილას და გადაეცით ნივთი.</li><li>მონიშნე განცხადება როგორც „გაჩუქებულია“ ან „გაცვლილია“.</li></ol> },
+        { heading: "რა იქნება შემდეგ", body: <p>მომავალში დაემატება ფასიანი გაყიდვაც. ახლა კი ვკონცენტრირდებით იმაზე, რომ გაცვლა და გაჩუქება იყოს მარტივი და უსაფრთხო.</p> },
+      ]}
+    >
+      <p className="mt-10 text-sm text-slate">შეკითხვა ან წინადადება გაქვს? <Link href="/contact" className="font-semibold text-ink underline underline-offset-4">მოგვწერე</Link>.</p>
+    </StaticPage>
+  );
 }

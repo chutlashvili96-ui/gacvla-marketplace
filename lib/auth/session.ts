@@ -9,6 +9,7 @@ export interface CurrentUser {
   phone: string | null;
   city: string | null;
   district: string | null;
+  bio: string | null;
   createdAt: string | null;
   role: "user" | "admin";
   isSuspended: boolean;
@@ -21,6 +22,7 @@ interface ProfileRow {
   phone: string | null;
   city: string | null;
   district: string | null;
+  bio: string | null;
   created_at: string | null;
   role: string | null;
   is_suspended: boolean | null;
@@ -42,7 +44,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, full_name, email, phone, city, district, created_at, role, is_suspended")
+    .select("id, full_name, email, phone, city, district, bio, created_at, role, is_suspended")
     .eq("id", userId)
     .maybeSingle<ProfileRow>();
 
@@ -57,6 +59,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     phone: profile?.phone ?? null,
     city: profile?.city ?? null,
     district: profile?.district ?? null,
+    bio: profile?.bio ?? null,
     createdAt: profile?.created_at ?? null,
     role: profile?.role === "admin" ? "admin" : "user",
     isSuspended: Boolean(profile?.is_suspended),

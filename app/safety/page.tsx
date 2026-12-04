@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/layout/ComingSoon";
+import Link from "next/link";
+import { StaticPage } from "@/components/pages/StaticPage";
 
-export const metadata: Metadata = { title: "უსაფრთხო ვაჭრობა" };
+export const metadata: Metadata = { title: "უსაფრთხოება", description: "მარტივი წესები უსაფრთხო გაცვლისა და გაჩუქებისთვის." };
 
-export default function Page() {
-  return <ComingSoon title="უსაფრთხო ვაჭრობა" />;
+export default function SafetyPage() {
+  return (
+    <StaticPage
+      title="უსაფრთხოება"
+      lead="უმეტესობა გარიგებისა პრობლემების გარეშე მთავრდება. ამ წესებით შენც დაიცავ თავს."
+      sections={[
+        { heading: "შეხვედრა", body: <ul className="list-disc space-y-1 pl-5"><li>შეხვდით საჯარო, ხალხმრავალ ადგილას, სასურველია დღისით.</li><li>დიდი ნივთის შემთხვევაში წაიყვანე ვინმე ან შეატყობინე ახლობელს, სად მიდიხარ.</li><li>სახლში არ მიიღო უცნობი, თუ მარტო ხარ.</li></ul> },
+        { heading: "ნივთის გადაცემა", body: <ul className="list-disc space-y-1 pl-5"><li>გადაცემამდე დაათვალიერე ნივთი და შეამოწმე, ემთხვევა თუ არა განცხადებას.</li><li>ტექნიკა ჩართე და გამოსცადე.</li><li>თუ რამე არ მოგწონს, უარი თქვი. შენ არაფერს ვალდებული არ ხარ.</li></ul> },
+        { heading: "ფრთხილად იყავი, თუ", body: <ul className="list-disc space-y-1 pl-5"><li>გთხოვენ წინასწარ ფულს „გასაგზავნად“, „დასაჯავშნად“ ან „გადასახადისთვის“.</li><li>გთხოვენ ბარათის მონაცემებს, SMS კოდს ან პაროლს.</li><li>გიგზავნიან უცნობ ბმულს საიტიდან გასვლით.</li><li>გარიგება ზედმეტად კარგად ჟღერს და გაჩქარებენ.</li></ul> },
+        { heading: "რას ვერ დადებ საიტზე", body: <p>აკრძალულია იარაღი, ნარკოტიკები, მოპარული ნივთები, ცოცხალი ცხოველების უკანონო გაყიდვა და ნებისმიერი უკანონო ან შემაცდენელი განცხადება. ასეთ განცხადებას ვშლით და ანგარიშს ვბლოკავთ.</p> },
+        { heading: "დაგვიკავშირდი", body: <p>თუ რამე საეჭვოა ან მოტყუების მსხვერპლი გახდი, <Link href="/contact" className="font-semibold underline underline-offset-4">მოგვწერე</Link> განცხადების ბმულით. სერიოზული დანაშაულის შემთხვევაში მიმართე პოლიციას (112).</p> },
+      ]}
+    />
+  );
 }
