@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, Heart, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { ChevronDown, Heart, LogOut, MessageCircle, ShieldCheck, UserRound } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "@/app/auth/actions";
 import { routes } from "@/lib/routes";
@@ -86,6 +86,10 @@ export function UserMenu({ name, email, isAdmin, adminLabel, labels }: UserMenuP
           <Link role="menuitem" href={routes.favorites} onClick={() => setOpen(false)} className={item}>
             <Heart className="size-[18px]" aria-hidden="true" />
             {labels.favorites}
+          </Link>
+          <Link role="menuitem" href="/messages" onClick={() => setOpen(false)} className={item}>
+            <MessageCircle className="size-[18px]" aria-hidden="true" />
+            მიმოწერები
           </Link>
           <form action={signOut}>
             <button role="menuitem" type="submit" className={`${item} text-sell hover:text-sell`}>

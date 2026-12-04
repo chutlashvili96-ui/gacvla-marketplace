@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { KeyRound, LogOut, MapPin, Pencil, Plus, User } from "lucide-react";
+import { KeyRound, LogOut, MapPin, MessageCircle, Pencil, Plus, User } from "lucide-react";
 import { signOut } from "@/app/auth/actions";
 import { FormMessage } from "@/components/auth/fields";
 import { FormSkeleton } from "@/components/auth/AuthShell";
@@ -132,6 +132,13 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
               {t.adminPage.title}
             </Link>
           )}
+          <Link
+            href="/messages"
+            className="flex items-center gap-3 rounded-lg px-2 py-2 text-[14px] font-medium text-ink-soft hover:bg-mist hover:text-ink"
+          >
+            <MessageCircle className="size-[18px]" aria-hidden="true" />
+            მიმოწერები
+          </Link>
           <Link
             href="/account/edit"
             className="flex items-center gap-3 rounded-lg px-2 py-2 text-[14px] font-medium text-ink-soft hover:bg-mist hover:text-ink"
