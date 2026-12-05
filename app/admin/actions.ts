@@ -159,3 +159,18 @@ export async function markContactHandled(formData: FormData) {
   revalidatePath(routes.admin);
   redirect(routes.admin);
 }
+
+export async function resolveReport(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const reportId = String(formData.get("reportId") ?? "");
+  const action = String(formData.get("action") ?? "");
+  const note = String(formData.get("note") ?? "").trim().slice(0, 500);
+  if (!uuidPattern.test(reportId) || !["dismiss", "remove_listing", "suspend_user", "resolve"].includes(action)) redirect(`${routes.admin}?error=invalid`);
+  const { error } = await supabase.rpc("admin_resolve_report", { p_report_id: reportId, p_action: action, p_note: note || null });
+  if (error) {
+    logError("Resolve report failed", error);
+    redirect(`${routes.admin}?error=update`);
+  }
+  revalidatePath(routes.admin);
+  redirect(`${routes.admin}?updated=1`);
+}

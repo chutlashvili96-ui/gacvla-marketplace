@@ -9,7 +9,7 @@ describe("safeReturnTo", () => {
     expect(safeReturnTo(`/messages/${id}`, "/")).toBe(`/messages/${id}`);
   });
   it("rejects anything else", () => {
-    for (const bad of ["https://evil.example", "//evil.example", `/listing/${id}/../../x`, "/admin", "", null]) {
+    for (const bad of ["https://evil.example", "//evil.example", `/listing/${id}/../../x`, "/admin", "/account", "", null]) {
       expect(safeReturnTo(bad, "/fallback")).toBe("/fallback");
     }
   });

@@ -156,3 +156,36 @@ export async function updateProfile(formData: FormData) {
   revalidatePath(`/u/${user.id}`);
   redirect(`${routes.account}?profile=saved`);
 }
+
+const avatarTypes: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+export async function updateAvatar(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) redirect(routes.loginThen("/account/edit"));
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/account/edit?error=avatar");
+  if (formData.get("remove") === "1") {
+    await supabase.from("profiles").update({ avatar_url: null }).eq("id", user.id);
+    revalidatePath(`/u/${user.id}`);
+    redirect("/account/edit?avatar=removed");
+  }
+  const file = formData.get("avatar");
+  if (!(file instanceof File) || file.size === 0) redirect("/account/edit?error=avatar");
+  const ext = avatarTypes[file.type];
+  if (!ext || file.size > 2 * 1024 * 1024) redirect("/account/edit?error=avatar");
+  const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+  const { error: uploadError } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type, upsert: false });
+  if (uploadError) {
+    console.error("Avatar upload failed:", uploadError.message);
+    redirect("/account/edit?error=avatar");
+  }
+  const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+  const { error } = await supabase.from("profiles").update({ avatar_url: data.publicUrl }).eq("id", user.id);
+  if (error) {
+    console.error("Avatar save failed:", error.code);
+    redirect("/account/edit?error=avatar");
+  }
+  revalidatePath(routes.account);
+  revalidatePath(`/u/${user.id}`);
+  redirect("/account/edit?avatar=saved");
+}

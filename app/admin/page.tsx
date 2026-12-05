@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, ShieldCheck, UserRound, UserRoundCheck, UserRoundX } from "lucide-react";
-import { markContactHandled, resolveOrderReview, setUserSuspension } from "@/app/admin/actions";
+import { markContactHandled, resolveReport, resolveOrderReview, setUserSuspension } from "@/app/admin/actions";
 import { PlatformSettingsForm } from "@/components/admin/PlatformSettingsForm";
 import { getPlatformSettings } from "@/lib/platform-settings";
 import { logError } from "@/lib/log";
@@ -33,6 +33,10 @@ const dateFmt = new Intl.DateTimeFormat("ka-GE", {
   day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Tbilisi",
 });
 
+const reasonLabels: Record<string, string> = {
+  prohibited: "აკრძალული ნივთი", scam: "თაღლითობა", spam: "სპამი", wrong_category: "არასწორი კატეგორია", offensive: "შეურაცხმყოფელი", other: "სხვა",
+};
+
 export default function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <Container className="py-10 sm:py-14">
@@ -59,6 +63,8 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
   const { data: contactData } = await supabase.from("contact_messages").select("id,name,email,message,created_at")
     .eq("handled", false).order("created_at", { ascending: false }).limit(50);
   const contactMessages = (contactData ?? []) as Array<{ id: string; name: string; email: string; message: string; created_at: string }>;
+  const { data: reportData } = await supabase.rpc("admin_list_reports", { p_status: "open" });
+  const reports = (Array.isArray(reportData) ? reportData : []) as Array<{ id: string; reason: string; details: string | null; created_at: string; listing_id: string | null; listing_title: string | null; target_user_id: string | null; target_user_name: string | null; reporter_name: string | null; reports_on_target: number }>;
   const settingsNotice = typeof params.settings === "string" ? params.settings : "";
   const profiles = (Array.isArray(data) ? data : []) as AdminProfile[];
   const queryError = typeof params.error === "string" ? params.error : "";
@@ -95,6 +101,31 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
           </ul>
         </section>
       )}
+      <section className="mt-8 rounded-2xl p-5 ring-1 ring-line" aria-labelledby="reports-title">
+        <h2 id="reports-title" className="font-bold text-ink">საჩივრები ({reports.length})</h2>
+        {reports.length === 0 ? (
+          <p className="mt-2 text-sm text-slate">ახალი საჩივარი არ არის.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line text-sm">
+            {reports.map((r) => (
+              <li key={r.id} className="py-3">
+                <p className="font-semibold text-ink">
+                  {reasonLabels[r.reason] ?? r.reason} · {r.listing_id ? <Link className="underline underline-offset-4" href={routes.listing(r.listing_id)}>{r.listing_title}</Link> : <Link className="underline underline-offset-4" href={`/u/${r.target_user_id}`}>{r.target_user_name}</Link>}
+                </p>
+                <p className="mt-0.5 text-xs text-muted">გამგზავნი: {r.reporter_name ?? "—"} · ამავე საჩივრების რაოდენობა: {r.reports_on_target} · {new Date(r.created_at).toLocaleString("ka-GE", { timeZone: "Asia/Tbilisi" })}</p>
+                {r.details && <p className="mt-1 whitespace-pre-wrap break-words text-ink-soft">{r.details}</p>}
+                <form action={resolveReport} className="mt-2 flex flex-wrap items-center gap-2">
+                  <input type="hidden" name="reportId" value={r.id} />
+                  <input name="note" maxLength={500} placeholder="შენიშვნა (არასავალდებულო)" className="h-9 min-w-0 flex-1 rounded-[var(--radius-control)] bg-paper px-2 text-sm ring-1 ring-line-strong" />
+                  <button name="action" value="dismiss" className={buttonClasses({ variant: "secondary", size: "sm" })} type="submit">უარყოფა</button>
+                  {r.listing_id && <button name="action" value="remove_listing" className={buttonClasses({ variant: "secondary", size: "sm" })} type="submit">განცხადების წაშლა</button>}
+                  <button name="action" value="suspend_user" className={buttonClasses({ variant: "secondary", size: "sm" })} type="submit">მომხმარებლის შეჩერება</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section className="mt-8 rounded-2xl p-5 ring-1 ring-line" aria-labelledby="contact-title">
         <h2 id="contact-title" className="font-bold text-ink">შეტყობინებები საკონტაქტო ფორმიდან ({contactMessages.length})</h2>
         {contactMessages.length === 0 ? (

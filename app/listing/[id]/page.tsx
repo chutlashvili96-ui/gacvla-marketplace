@@ -1,3 +1,4 @@
+import { ReportButton } from "@/components/reports/ReportButton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -37,7 +38,7 @@ export default function ListingPage({ params, searchParams }: PageProps<"/listin
 
 async function ListingContent({ params, searchParams }: { params: PageProps<"/listing/[id]">["params"]; searchParams: PageProps<"/listing/[id]">["searchParams"] }) {
   const [{ id }, query, user, settings] = await Promise.all([params, searchParams, getCurrentUser(), getPlatformSettings()]);
-  const chatNotice = query.chat === "error" ? "შეტყობინება ვერ გაიგზავნა. სცადე თავიდან." : query.chat === "invalid" ? "შეტყობინება ცარიელია ან ძალიან გრძელია." : query.deal === "unavailable" ? "ეს მოქმედება ახლა შეუძლებელია: ნივთი აღარ არის ხელმისაწვდომი ან მოთხოვნა უკვე გაგზავნილია." : query.deal === "error" ? "მოქმედება ვერ შესრულდა. სცადე თავიდან." : undefined;
+  const chatNotice = query.chat === "limit" ? "ძალიან ბევრ შეტყობინებას აგზავნი. ცოტა ხანში სცადე." : query.chat === "blocked" ? "ამ მომხმარებელთან მიმოწერა შეუძლებელია." : query.chat === "error" ? "შეტყობინება ვერ გაიგზავნა. სცადე თავიდან." : query.chat === "invalid" ? "შეტყობინება ცარიელია ან ძალიან გრძელია." : query.deal === "unavailable" ? "ეს მოქმედება ახლა შეუძლებელია: ნივთი აღარ არის ხელმისაწვდომი ან მოთხოვნა უკვე გაგზავნილია." : query.deal === "error" ? "მოქმედება ვერ შესრულდა. სცადე თავიდან." : undefined;
   const t = getSiteDictionary(settings);
   const listing = await getListingById(id);
   if (!listing) notFound();
@@ -79,6 +80,7 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
             </div>
           )}
           {isLiveListing && listing.ownerId && <Link href={`/u/${listing.ownerId}`} className="mt-4 block text-sm font-semibold text-ink underline underline-offset-4 hover:text-saperavi">{listing.type === "free" ? "მჩუქებლის" : "გამყიდველის"} გვერდი და სხვა განცხადებები</Link>}
+          {isLiveListing && !isOwner && <ReportButton listingId={listing.id} returnTo={`/listing/${listing.id}`} status={typeof query.report === "string" ? query.report : undefined} />}
           <p className="mt-4 text-xs leading-relaxed text-muted">{settings.paymentsEnabled ? "გადახდა უსაფრთხოდ მუშავდება საქართველოს ბანკის გადახდის გვერდზე." : "შეხვედრისას აირჩიე საჯარო ადგილი და ნივთი გადასცემამდე შეამოწმე."}</p>
         </aside>
       </div>

@@ -47,7 +47,7 @@ async function EditListingContent({ params, searchParams }: {
       <h1 className="type-display mt-6 text-3xl text-ink sm:text-4xl">განცხადების რედაქტირება</h1>
       {query.created === "1" && <div className="mt-5 max-w-3xl"><FormMessage tone="success">განცხადება შეიქმნა. ახლა შეგიძლია ფოტოებიც დაამატო.</FormMessage></div>}
       {isAdmin && !isOwner && <p className="mt-2 text-sm text-slate">ადმინისტრატორის რედაქტირების რეჟიმი</p>}
-      {error && <div className="mt-5 max-w-3xl"><FormMessage tone="error">{error === "invalid" ? ((field && listingFieldMessage[field]) || "შეამოწმე სავალდებულო ველები.") : error === "locked" ? "დაჯავშნილი, დასრულებული ან წაშლილი განცხადების რედაქტირება შეუძლებელია." : "ცვლილებები ვერ შეინახა. სცადე თავიდან."}</FormMessage></div>}
+      {error && <div className="mt-5 max-w-3xl"><FormMessage tone="error">{error === "invalid" ? ((field && listingFieldMessage[field]) || "შეამოწმე სავალდებულო ველები.") : error === "blocked" ? "ეს განცხადება ვერ შეინახა: ავტომობილები, უძრავი ქონება და აკრძალული ნივთები ამ საიტზე არ გამოიქვეყნება." : error === "locked" ? "დაჯავშნილი, დასრულებული ან წაშლილი განცხადების რედაქტირება შეუძლებელია." : "ცვლილებები ვერ შეინახა. სცადე თავიდან."}</FormMessage></div>}
       <div className="mt-7 max-w-3xl"><ListingImageManager listingId={listing.id} /></div>
       {locked ? (
         <div className="mt-7 max-w-3xl rounded-2xl p-5 ring-1 ring-line">
