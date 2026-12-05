@@ -1,11 +1,11 @@
 import { ContactApps } from "@/components/listings/ContactApps";
+import { ListingGallery } from "@/components/listings/ListingGallery";
 import { ListingMap } from "@/components/map/ListingMap";
 import { ShareButtons } from "@/components/listings/ShareButtons";
 import { ReportButton } from "@/components/reports/ReportButton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { MapPin, Pencil } from "lucide-react";
 import { checkoutListing } from "@/app/account/actions";
@@ -21,7 +21,11 @@ import { ListingStatusControls, statusLabel } from "@/components/listings/Listin
 import { formatGel } from "@/lib/format";
 import { formatLocation } from "@/lib/data/locations";
 import { routes } from "@/lib/routes";
-import { getListingById } from "@/lib/data/listings";
+import { getListingById, getSimilarListings } from "@/lib/data/listings";
+import { ListingCard } from "@/components/listings/ListingCard";
+import { ListingGrid } from "@/components/listings/ListingGrid";
+import { listingNow } from "@/lib/data/sample-listings";
+import type { Listing } from "@/lib/types";
 import { sampleListings } from "@/lib/data/sample-listings";
 import { ListingMedia } from "@/components/listings/ListingMedia";
 
@@ -67,20 +71,16 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
         <article className="rounded-2xl p-6 ring-1 ring-line sm:p-8">
           {(isOwner || user?.role === "admin") && hiddenByLaunchMode && <p className="mb-5 rounded-xl bg-mist p-4 text-sm text-slate">ეს განცხადება დროებით დამალულია — ფასიანი გაყიდვა მალე დაემატება.</p>}
           {status !== "active" && <p className="mb-5 rounded-xl bg-mist p-4 text-sm font-semibold text-ink">{statusLabel(status, listing.type)}</p>}
-          {listing.images.length ? <div className="mb-6 grid gap-3 sm:grid-cols-2">
-            {listing.images.map((src, index) => <div key={src} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-mist">
-              <Image src={src} alt={`${listing.title} — ფოტო ${index + 1}`} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" priority={index === 0} />
-            </div>)}
-          </div> : <ListingMedia listing={listing} alt={listing.title} className="mb-6 rounded-xl" sizes="(min-width: 1024px) 60vw, 100vw" />}
+          {listing.images.length ? <ListingGallery images={listing.images} title={listing.title} /> : <ListingMedia listing={listing} alt={listing.title} className="mb-6 rounded-xl" sizes="(min-width: 1024px) 60vw, 100vw" />}
           <p className="text-sm font-semibold text-saperavi">{t.listingTypes[listing.type]} · {t.categories[listing.category]}</p>
           <h1 className="type-display mt-3 text-3xl text-ink sm:text-4xl">{listing.title}</h1>
           <p className="mt-4 flex items-center gap-2 text-sm text-slate"><MapPin className="size-4" aria-hidden="true" />{formatLocation(listing.location.citySlug, listing.location.districtSlug)}</p>
-          {isLiveListing && !isOwner && user?.role !== "admin" && status === "active" && <a href="#contact" className={`${buttonClasses({ variant: "primary" })} mt-5 w-full sm:w-auto`}>{listing.type === "free" ? "დაუკავშირდი მჩუქებელს" : "დაუკავშირდი და შესთავაზე გაცვლა"}</a>}
+          {isLiveListing && !isOwner && user?.role !== "admin" && status === "active" && <a href="#contact" className={`${buttonClasses({ variant: "primary" })} mt-5 w-full sm:w-auto`}>{listing.type === "free" ? "დაუკავშირდი მჩუქებელს" : listing.type === "wanted" ? "მაქვს ის, რასაც ეძებ" : listing.type === "sell" ? "დაუკავშირდი გამყიდველს" : "დაუკავშირდი და შესთავაზე გაცვლა"}</a>}
           <div className="mt-7 border-t border-line pt-6">
             <h2 className="type-heading text-lg text-ink">აღწერა</h2>
             <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-ink-soft">{listing.description || "აღწერა არ არის მითითებული."}</p>
             {listing.exchangeFor && <p className="mt-4 text-sm text-ink"><span className="font-semibold">სანაცვლოდ:</span> {listing.exchangeFor}</p>}
-            {listing.lat != null && listing.lng != null && <div className="mt-6"><h2 className="type-heading mb-3 text-lg text-ink">დაახლოებითი ადგილმდებარეობა</h2><ListingMap lat={listing.lat} lng={listing.lng} /></div>}
+            {listing.lat != null && listing.lng != null && !listing.coordsEstimated && <div className="mt-6"><h2 className="type-heading mb-3 text-lg text-ink">დაახლოებითი ადგილმდებარეობა</h2><ListingMap lat={listing.lat} lng={listing.lng} /></div>}
           </div>
         </article>
         <aside id="contact" className="h-fit scroll-mt-24 rounded-2xl bg-mist p-6 sm:p-7">
@@ -99,6 +99,20 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
           <p className="mt-4 text-xs leading-relaxed text-muted">{settings.paymentsEnabled ? "გადახდა უსაფრთხოდ მუშავდება საქართველოს ბანკის გადახდის გვერდზე." : "შეხვედრისას აირჩიე საჯარო ადგილი და ნივთი გადასცემამდე შეამოწმე."}</p>
         </aside>
       </div>
+      {isLiveListing && status === "active" && <Suspense fallback={null}><SimilarListings listing={listing} /></Suspense>}
     </Container>
+  );
+}
+
+async function SimilarListings({ listing }: { listing: Listing }) {
+  const [settings, items] = await Promise.all([getPlatformSettings(), getSimilarListings(listing)]);
+  if (!items.length) return null;
+  const t = getSiteDictionary(settings);
+  const now = listingNow();
+  return (
+    <section className="mt-12 border-t border-line pt-8" aria-labelledby="similar-title">
+      <h2 id="similar-title" className="type-heading text-xl text-ink">მსგავსი განცხადებები</h2>
+      <ListingGrid className="mt-5">{items.map((l) => <ListingCard key={l.id} listing={l} t={t} now={now} />)}</ListingGrid>
+    </section>
   );
 }

@@ -95,7 +95,7 @@ export function ListingForm({ action, settings, submitLabel, listing }: ListingF
         </select>
       </label>
 
-      <LocationPicker initialLat={listing?.lat} initialLng={listing?.lng} initialCity={listing?.location.citySlug ?? "tbilisi"} />
+      <LocationPicker initialLat={listing?.coordsEstimated ? null : listing?.lat} initialLng={listing?.coordsEstimated ? null : listing?.lng} initialCity={listing?.location.citySlug ?? "tbilisi"} />
 
       {priced && (
         <div className="grid gap-5 sm:col-span-2 sm:grid-cols-2 group-has-[input[name=type][value=free]:checked]/form:hidden">

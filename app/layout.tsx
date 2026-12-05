@@ -26,6 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t.footer.blurb,
     applicationName: t.brand.name,
     openGraph: { siteName: t.brand.name, locale: "ka_GE", type: "website" },
+    icons: { apple: "/icons/icon-180.png" },
+    appleWebApp: { capable: true, title: t.brand.name, statusBarStyle: "default" },
   };
 }
 
