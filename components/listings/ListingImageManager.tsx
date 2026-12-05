@@ -3,10 +3,11 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
+import { resizeImage } from "@/lib/image-resize";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const MAX_PHOTOS = 6;
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILE_SIZE = 30 * 1024 * 1024; // originals are shrunk in the browser before upload
 const ACCEPTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 interface ListingPhoto {
@@ -59,7 +60,7 @@ export function ListingImageManager({ listingId }: { listingId: string }) {
     }
     const invalid = selected.find((file) => !ACCEPTED_TYPES.has(file.type) || file.size > MAX_FILE_SIZE);
     if (invalid) {
-      setMessage("აირჩიე JPG, PNG ან WebP ფოტო; თითოეული მაქსიმუმ 5 MB.");
+      setMessage("აირჩიე JPG, PNG ან WebP ფოტო; თითოეული მაქსიმუმ 30 MB.");
       return;
     }
     const supabase = createSupabaseBrowserClient();
@@ -70,7 +71,9 @@ export function ListingImageManager({ listingId }: { listingId: string }) {
 
     setBusy(true);
     try {
-      for (const file of selected) {
+      let nextPosition = photos.length;
+      for (const original of selected) {
+        const file = await resizeImage(original);
         const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
         const path = `${listingId}/${crypto.randomUUID()}.${extension}`;
         const { error: uploadError } = await supabase.storage.from("listing-images").upload(path, file, {
@@ -83,7 +86,7 @@ export function ListingImageManager({ listingId }: { listingId: string }) {
         const { data, error: rowError } = await supabase.from("listing_images").insert({
           listing_id: listingId,
           storage_path: path,
-          position: photos.length,
+          position: nextPosition++,
         }).select("id").single();
         if (rowError || !data) {
           await supabase.storage.from("listing-images").remove([path]);
@@ -124,12 +127,33 @@ export function ListingImageManager({ listingId }: { listingId: string }) {
     }
   }
 
+  async function makeMain(photo: ListingPhoto) {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const reordered = [photo, ...photos.filter((item) => item.id !== photo.id)];
+      for (let index = 0; index < reordered.length; index++) {
+        const { error } = await supabase.from("listing_images").update({ position: index }).eq("id", reordered[index].id);
+        if (error) throw error;
+      }
+      setPhotos(reordered);
+      setMessage("მთავარი ფოტო შეიცვალა.");
+    } catch (error) {
+      console.error("Listing photo reorder failed:", error instanceof Error ? error.message : "unknown error");
+      setMessage("მთავარი ფოტოს შეცვლა ვერ მოხერხდა.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="rounded-2xl p-5 ring-1 ring-line sm:p-7" aria-labelledby="listing-photos-title">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 id="listing-photos-title" className="type-heading text-xl text-ink">განცხადების ფოტოები</h2>
-          <p className="mt-1 text-sm text-slate">JPG, PNG ან WebP · მაქსიმუმ 5 MB თითო ფოტო · სულ 6 ფოტო</p>
+          <p className="mt-1 text-sm text-slate">JPG, PNG ან WebP · ფოტო ავტომატურად დაპატარავდება · სულ 6 ფოტო · პირველი ფოტო მთავარია</p>
         </div>
         <label className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] bg-saperavi px-4 text-sm font-semibold text-white hover:bg-saperavi-deep ${busy || loading || photos.length >= MAX_PHOTOS ? "pointer-events-none opacity-50" : ""}`}>
           {busy ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <ImagePlus className="size-4" aria-hidden="true" />}
@@ -141,8 +165,9 @@ export function ListingImageManager({ listingId }: { listingId: string }) {
       {message && <p className="mt-4 rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft" role="status">{message}</p>}
       {loading ? <p className="mt-5 text-sm text-slate">ფოტოები იტვირთება…</p> : photos.length ? (
         <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {photos.map((photo) => <li key={photo.id} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-mist ring-1 ring-line">
+          {photos.map((photo, index) => <li key={photo.id} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-mist ring-1 ring-line">
             <Image src={photo.url} alt="განცხადების ფოტო" fill sizes="(min-width: 640px) 30vw, 50vw" className="object-cover" />
+            {index === 0 ? <span className="absolute left-2 top-2 rounded-full bg-saperavi px-2.5 py-1 text-xs font-semibold text-white">მთავარი</span> : <button type="button" disabled={busy} onClick={() => void makeMain(photo)} className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-ink shadow hover:bg-white disabled:opacity-50">მთავარად არჩევა</button>}
             <button type="button" disabled={busy} onClick={() => void removePhoto(photo)} aria-label="ფოტოს წაშლა" className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-white/95 text-sell shadow hover:bg-white disabled:opacity-50"><Trash2 className="size-4" aria-hidden="true" /></button>
           </li>)}
         </ul>
