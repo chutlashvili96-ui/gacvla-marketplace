@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { SaveSearch } from "@/components/search/SaveSearch";
 import Link from "next/link";
 import { SearchX } from "lucide-react";
 import { ListingCard } from "@/components/listings/ListingCard";
@@ -38,6 +40,8 @@ interface SearchResultsProps {
   basePath: string;
   /** Category is fixed by the URL (category pages). */
   lockedCategory?: boolean;
+  /** Result of a "save search" attempt (?saved=...). */
+  savedStatus?: string;
 }
 
 function pageHref(basePath: string, params: SearchParams, page: number) {
@@ -53,7 +57,7 @@ function pageHref(basePath: string, params: SearchParams, page: number) {
 }
 
 /** Filter bar + result grid + paging. Plain GET form, so it works without JavaScript. */
-export async function SearchResults({ t, params, basePath, lockedCategory }: SearchResultsProps) {
+export async function SearchResults({ t, params, basePath, lockedCategory, savedStatus }: SearchResultsProps) {
   const settings = await getPlatformSettings();
   const result = await searchListings(params);
   const categoryOptions = visibleCategories(settings);
@@ -103,6 +107,8 @@ export async function SearchResults({ t, params, basePath, lockedCategory }: Sea
           <Link href={basePath} className={buttonClasses({ variant: "secondary" })}>გასუფთავება</Link>
         </div>
       </form>
+
+      <Suspense fallback={null}><SaveSearch params={params} back={pageHref(basePath, params, 1)} status={savedStatus} /></Suspense>
 
       <p className="mt-5 text-sm text-slate" aria-live="polite">
         {result.total > 0 ? `ნაპოვნია ${result.total} განცხადება (${first}–${first + result.items.length - 1})` : "ვერაფერი ვიპოვეთ"}

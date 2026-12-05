@@ -51,7 +51,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/near">["sea
         <ListingGrid className="mt-6">
           {results.map(({ listing, distanceKm }) => (
             <div key={listing.id}>
-              <p className="mb-1 text-[13px] font-semibold text-saperavi">{formatDistance(distanceKm)} დაშორებით</p>
+              <p className="mb-1 text-[13px] font-semibold text-saperavi">{listing.coordsEstimated ? "≈ " : ""}{formatDistance(distanceKm)} დაშორებით</p>
               <ListingCard listing={listing} t={t} now={now} />
             </div>
           ))}

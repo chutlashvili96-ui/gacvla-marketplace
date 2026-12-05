@@ -81,6 +81,8 @@ export interface Listing {
   /** Approximate coordinates (rounded to ~100 m), when the owner marked a place. */
   lat?: number;
   lng?: number;
+  /** True when the point is only the district / city centre, not a pin set by the owner. */
+  coordsEstimated?: boolean;
   description?: string;
   /** Missing on sample listings, which are always shown as active. */
   status?: ListingStatus;

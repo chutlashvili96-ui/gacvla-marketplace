@@ -13,10 +13,13 @@ export async function AccountArea({ t }: { t: Dictionary }) {
 
   // New messages from other people; any failure just hides the badge.
   let unread = 0;
+  let alerts = 0;
   const supabase = await createSupabaseServerClient();
   if (supabase) {
     const { count } = await supabase.from("messages").select("id", { count: "exact", head: true }).is("read_at", null).neq("sender_id", user.id);
     unread = count ?? 0;
+    const { count: alertCount } = await supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null);
+    alerts = alertCount ?? 0;
   }
 
   return (
@@ -24,6 +27,7 @@ export async function AccountArea({ t }: { t: Dictionary }) {
       name={user.fullName}
       email={user.email}
       unread={unread}
+      alerts={alerts}
       isAdmin={user.role === "admin"}
       adminLabel={t.accountPage.adminRole}
       labels={{ account: t.auth.account, favorites: t.header.favorites, logout: t.auth.logout, admin: t.adminPage.title }}

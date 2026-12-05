@@ -26,5 +26,5 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 async function Results({ searchParams }: { searchParams: PageProps<"/search">["searchParams"] }) {
   const [settings, query] = await Promise.all([getPlatformSettings(), searchParams]);
   const t = getSiteDictionary(settings);
-  return <SearchResults t={t} params={await parseSearchQuery(query)} basePath={routes.search} />;
+  return <SearchResults t={t} params={await parseSearchQuery(query)} basePath={routes.search} savedStatus={typeof query.saved === "string" ? query.saved : undefined} />;
 }

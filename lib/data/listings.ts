@@ -48,6 +48,7 @@ interface ListingRow {
   district_slug: string | null;
   lat?: number | null;
   lng?: number | null;
+  coords_estimated?: boolean | null;
   created_at: string;
   views: number;
   status?: Listing["status"];
@@ -78,6 +79,7 @@ function toListing(row: ListingRow): Listing {
     location: { citySlug: row.city_slug, districtSlug: row.district_slug ?? undefined },
     lat: row.lat ?? undefined,
     lng: row.lng ?? undefined,
+    coordsEstimated: row.coords_estimated ?? false,
     createdAt: row.created_at,
     views: row.views,
     images: (row.listing_images ?? []).sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((image) => publicPhotoUrl(image.storage_path)).filter(Boolean),
@@ -291,4 +293,22 @@ export async function getNearbyListings(lat: number, lng: number, radiusKm: numb
   const visible = await applySettings((data ?? []).map((row) => toListing(row as unknown as ListingRow)));
   const byId = new Map(visible.map((l) => [l.id, l]));
   return rows.flatMap((r) => { const listing = byId.get(r.id); return listing ? [{ listing, distanceKm: r.distance_km }] : []; });
+}
+
+/** Other active listings in the same category (same city first), for the bottom of a listing page. */
+export async function getSimilarListings(listing: Listing, limit = 4): Promise<Listing[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return [];
+  const supabase = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data, error } = await supabase.from("listings").select(LISTING_COLUMNS)
+    .eq("status", "active").eq("category_slug", listing.category).neq("id", listing.id)
+    .order("created_at", { ascending: false }).limit(24);
+  if (error) {
+    logError("Similar listings query failed", error);
+    return [];
+  }
+  const items = await applySettings((data ?? []).map((row) => toListing(row as unknown as ListingRow)));
+  const sameCity = (l: Listing) => (l.location.citySlug === listing.location.citySlug ? 0 : 1);
+  return items.sort((a, b) => sameCity(a) - sameCity(b)).slice(0, limit);
 }
