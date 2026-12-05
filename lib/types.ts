@@ -78,6 +78,9 @@ export interface Listing {
   images: string[];
   imageCount: number;
   ownerId?: string;
+  /** Approximate coordinates (rounded to ~100 m), when the owner marked a place. */
+  lat?: number;
+  lng?: number;
   description?: string;
   /** Missing on sample listings, which are always shown as active. */
   status?: ListingStatus;

@@ -1,4 +1,5 @@
 import { ContactApps } from "@/components/listings/ContactApps";
+import { ListingMap } from "@/components/map/ListingMap";
 import { ShareButtons } from "@/components/listings/ShareButtons";
 import { ReportButton } from "@/components/reports/ReportButton";
 import type { Metadata } from "next";
@@ -79,6 +80,7 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
             <h2 className="type-heading text-lg text-ink">აღწერა</h2>
             <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-ink-soft">{listing.description || "აღწერა არ არის მითითებული."}</p>
             {listing.exchangeFor && <p className="mt-4 text-sm text-ink"><span className="font-semibold">სანაცვლოდ:</span> {listing.exchangeFor}</p>}
+            {listing.lat != null && listing.lng != null && <div className="mt-6"><h2 className="type-heading mb-3 text-lg text-ink">დაახლოებითი ადგილმდებარეობა</h2><ListingMap lat={listing.lat} lng={listing.lng} /></div>}
           </div>
         </article>
         <aside id="contact" className="h-fit scroll-mt-24 rounded-2xl bg-mist p-6 sm:p-7">

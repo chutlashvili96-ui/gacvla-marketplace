@@ -1,3 +1,4 @@
+import { NearMe } from "@/components/map/NearMe";
 import { Container } from "@/components/ui/Container";
 import { Hero } from "@/components/home/Hero";
 import { CategoryGrid } from "@/components/home/CategoryGrid";
@@ -116,6 +117,7 @@ async function HomeContent() {
       <section aria-labelledby="nearby-title" className="py-10 sm:py-14">
         <Container>
           <SectionHeader id="nearby-title" title={t.sections.nearby} lead={t.sections.nearbyLead} />
+          <div className="mb-8 max-w-xl"><NearMe /></div>
           <NearbyListings
             filterLabel={t.sections.nearby}
             allLabel={t.sections.allDistricts}

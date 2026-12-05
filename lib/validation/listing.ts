@@ -1,4 +1,5 @@
 import { categories } from "@/lib/data/categories";
+import { validCoords } from "@/lib/geo";
 import { cities, getDistrict } from "@/lib/data/locations";
 import type { CategorySlug, Condition, ListingType, PriceUnit } from "@/lib/types";
 
@@ -21,11 +22,13 @@ export interface ListingInput {
   condition: Condition | null;
   city_slug: string;
   district_slug: string | null;
+  lat: number | null;
+  lng: number | null;
 }
 
 export type ListingFieldError =
   | "type" | "category" | "title" | "description" | "city" | "district"
-  | "condition" | "priceUnit" | "price" | "exchangeFor";
+  | "condition" | "priceUnit" | "price" | "exchangeFor" | "location";
 
 const listingTypes: ListingType[] = ["sell", "exchange", "free", "wanted"];
 const conditions: Condition[] = ["new", "like-new", "used"];
@@ -61,6 +64,15 @@ export function parseListingForm(formData: FormData, rules: ListingRules):
   if (!priceUnits.includes(priceUnit)) return { ok: false, field: "priceUnit" };
   if (exchangeFor && exchangeFor.length > 300) return { ok: false, field: "exchangeFor" };
   if (type === "exchange" && !exchangeFor) return { ok: false, field: "exchangeFor" };
+  const rawLat = text(formData, "lat");
+  const rawLng = text(formData, "lng");
+  let lat: number | null = null;
+  let lng: number | null = null;
+  if (rawLat || rawLng) {
+    lat = Number(rawLat);
+    lng = Number(rawLng);
+    if (!rawLat || !rawLng || !validCoords(lat, lng)) return { ok: false, field: "location" };
+  }
 
   let priceGel: number | null = null;
   if (rules.paymentsEnabled && type !== "free") {
@@ -83,6 +95,8 @@ export function parseListingForm(formData: FormData, rules: ListingRules):
       condition,
       city_slug: citySlug,
       district_slug: districtSlug,
+      lat,
+      lng,
     },
   };
 }
@@ -99,4 +113,5 @@ export const listingFieldMessage: Record<ListingFieldError, string> = {
   priceUnit: "აირჩიე ფასის ერთეული.",
   price: "მიუთითე სწორი ფასი.",
   exchangeFor: "მიუთითე, რაში გინდა გაცვლა (300 სიმბოლომდე).",
+  location: "რუკაზე მონიშნული ადგილი საქართველოს ფარგლებში უნდა იყოს.",
 };
