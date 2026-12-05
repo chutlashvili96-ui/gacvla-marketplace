@@ -103,7 +103,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
           </ul>
         </section>
       )}
-      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5" aria-label="სტატისტიკა">
+      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6" aria-label="სტატისტიკა">
         {stats.map(([label, value]) => (
           <div key={label} className="rounded-2xl p-4 ring-1 ring-line">
             <p className="text-2xl font-bold text-ink">{value ?? "—"}</p>
