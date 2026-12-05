@@ -178,14 +178,15 @@ export async function updateAvatar(formData: FormData) {
     redirect("/account/edit?avatar=removed");
   }
   const file = formData.get("avatar");
-  if (!(file instanceof File) || file.size === 0) redirect("/account/edit?error=avatar");
+  if (!(file instanceof File) || file.size === 0) redirect("/account/edit?error=avatar-none");
   const ext = avatarTypes[file.type];
-  if (!ext || file.size > 2 * 1024 * 1024) redirect("/account/edit?error=avatar");
+  if (!ext) redirect("/account/edit?error=avatar-type");
+  if (file.size > 2 * 1024 * 1024) redirect("/account/edit?error=avatar-size");
   const path = `${user.id}/avatar-${Date.now()}.${ext}`;
   const { error: uploadError } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type, upsert: false });
   if (uploadError) {
     console.error("Avatar upload failed:", uploadError.message);
-    redirect("/account/edit?error=avatar");
+    redirect("/account/edit?error=avatar-upload");
   }
   const { data } = supabase.storage.from("avatars").getPublicUrl(path);
   const { error } = await supabase.from("profiles").update({ avatar_url: data.publicUrl }).eq("id", user.id);

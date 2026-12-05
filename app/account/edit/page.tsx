@@ -8,6 +8,7 @@ import { Container } from "@/components/ui/Container";
 import { getCurrentUser } from "@/lib/auth/session";
 import { cities } from "@/lib/data/locations";
 import { routes } from "@/lib/routes";
+import { AvatarInput } from "@/components/account/AvatarInput";
 import { Avatar } from "@/components/ui/Avatar";
 import { updateAvatar, updateProfile } from "../actions";
 
@@ -19,7 +20,11 @@ const errors: Record<string, string> = {
   bio: "აღწერა მაქსიმუმ 500 სიმბოლოა.",
   phone: "მიუთითე სწორი ტელეფონის ნომერი (მაგ. 555 12 34 56). WhatsApp-ისა და Telegram-ისთვის ნომერი აუცილებელია.",
   telegram: "Telegram-ის სახელი უნდა იყოს 5–32 სიმბოლო: ლათინური ასოები, ციფრები ან _ .",
-  avatar: "სურათი ვერ აიტვირთა. გამოიყენე JPG, PNG ან WebP, მაქსიმუმ 2 მბ.",
+  avatar: "სურათი ვერ აიტვირთა. სცადე თავიდან.",
+  "avatar-none": "ჯერ აირჩიე სურათი.",
+  "avatar-type": "სურათის ფორმატი არ ვარგა. გამოიყენე JPG, PNG ან WebP.",
+  "avatar-size": "სურათი ძალიან დიდია (მაქსიმუმ 2 მბ).",
+  "avatar-upload": "სურათი სერვერმა არ მიიღო. გადაამოწმე, რომ SQL 0011 გაშვებულია და სცადე თავიდან.",
   save: "ცვლილებები ვერ შეინახა. სცადე თავიდან.",
 };
 
@@ -44,7 +49,7 @@ async function EditProfile({ searchParams }: { searchParams: PageProps<"/account
       <form action={updateAvatar} className="mt-6 flex max-w-xl flex-wrap items-center gap-4 rounded-2xl p-5 ring-1 ring-line sm:p-7">
         <Avatar name={user.fullName || user.email} url={user.avatarUrl} className="size-20 text-3xl" />
         <div className="grid min-w-0 flex-1 gap-2">
-          <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" className="text-sm" />
+          <AvatarInput />
           <p className="text-[12.5px] text-muted">JPG, PNG ან WebP, მაქსიმუმ 2 მბ.</p>
           <div className="flex flex-wrap gap-3">
             <button type="submit" className={buttonClasses({ variant: "secondary", size: "sm" })}>სურათის ატვირთვა</button>
