@@ -1,6 +1,7 @@
 import { cities, districts } from "@/lib/data/locations";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
 import { visibleCategories, type PlatformSettings } from "@/lib/platform-settings";
+import { LocationPicker } from "@/components/map/LocationPicker";
 import { buttonClasses } from "@/components/ui/Button";
 import type { Listing, ListingType } from "@/lib/types";
 
@@ -93,6 +94,8 @@ export function ListingForm({ action, settings, submitLabel, listing }: ListingF
           {districts.map((district) => <option key={district.slug} value={district.slug}>{district.name}</option>)}
         </select>
       </label>
+
+      <LocationPicker initialLat={listing?.lat} initialLng={listing?.lng} initialCity={listing?.location.citySlug ?? "tbilisi"} />
 
       {priced && (
         <div className="grid gap-5 sm:col-span-2 sm:grid-cols-2 group-has-[input[name=type][value=free]:checked]/form:hidden">
