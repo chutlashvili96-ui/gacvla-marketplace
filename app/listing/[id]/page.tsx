@@ -1,3 +1,4 @@
+import { ShareButtons } from "@/components/listings/ShareButtons";
 import { ReportButton } from "@/components/reports/ReportButton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -29,7 +30,16 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/listing/[id]">): Promise<Metadata> {
   const { id } = await params;
   const listing = await getListingById(id);
-  return { title: listing?.title };
+  if (!listing) return { title: undefined };
+  const description = (listing.description || `${listing.title} — გაცვლა-გამოცვლა`).replace(/\s+/g, " ").slice(0, 200);
+  const image = listing.images[0];
+  return {
+    title: listing.title,
+    description,
+    alternates: { canonical: `/listing/${listing.id}` },
+    openGraph: { title: listing.title, description, type: "website", url: `/listing/${listing.id}`, ...(image ? { images: [{ url: image }] } : {}) },
+    twitter: { card: image ? "summary_large_image" : "summary", title: listing.title, description },
+  };
 }
 
 export default function ListingPage({ params, searchParams }: PageProps<"/listing/[id]">) {
@@ -80,6 +90,7 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
             </div>
           )}
           {isLiveListing && listing.ownerId && <Link href={`/u/${listing.ownerId}`} className="mt-4 block text-sm font-semibold text-ink underline underline-offset-4 hover:text-saperavi">{listing.type === "free" ? "მჩუქებლის" : "გამყიდველის"} გვერდი და სხვა განცხადებები</Link>}
+          {isLiveListing && status === "active" && <ShareButtons title={listing.title} path={`/listing/${listing.id}`} />}
           {isLiveListing && !isOwner && <ReportButton listingId={listing.id} returnTo={`/listing/${listing.id}`} status={typeof query.report === "string" ? query.report : undefined} />}
           <p className="mt-4 text-xs leading-relaxed text-muted">{settings.paymentsEnabled ? "გადახდა უსაფრთხოდ მუშავდება საქართველოს ბანკის გადახდის გვერდზე." : "შეხვედრისას აირჩიე საჯარო ადგილი და ნივთი გადასცემამდე შეამოწმე."}</p>
         </aside>

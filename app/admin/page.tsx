@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ArrowLeft, ShieldCheck, UserRound, UserRoundCheck, UserRoundX } from "lucide-react";
 import { markContactHandled, resolveReport, resolveOrderReview, setUserSuspension } from "@/app/admin/actions";
 import { PlatformSettingsForm } from "@/components/admin/PlatformSettingsForm";
+import { getAdminStats } from "@/lib/data/admin-stats";
 import { getPlatformSettings } from "@/lib/platform-settings";
 import { logError } from "@/lib/log";
 import { FormMessage } from "@/components/auth/fields";
@@ -65,6 +66,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
   const contactMessages = (contactData ?? []) as Array<{ id: string; name: string; email: string; message: string; created_at: string }>;
   const { data: reportData } = await supabase.rpc("admin_list_reports", { p_status: "open" });
   const reports = (Array.isArray(reportData) ? reportData : []) as Array<{ id: string; reason: string; details: string | null; created_at: string; listing_id: string | null; listing_title: string | null; target_user_id: string | null; target_user_name: string | null; reporter_name: string | null; reports_on_target: number }>;
+  const stats = await getAdminStats(supabase);
   const settingsNotice = typeof params.settings === "string" ? params.settings : "";
   const profiles = (Array.isArray(data) ? data : []) as AdminProfile[];
   const queryError = typeof params.error === "string" ? params.error : "";
@@ -101,6 +103,14 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
           </ul>
         </section>
       )}
+      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5" aria-label="სტატისტიკა">
+        {stats.map(([label, value]) => (
+          <div key={label} className="rounded-2xl p-4 ring-1 ring-line">
+            <p className="text-2xl font-bold text-ink">{value ?? "—"}</p>
+            <p className="mt-1 text-xs text-slate">{label}</p>
+          </div>
+        ))}
+      </section>
       <section className="mt-8 rounded-2xl p-5 ring-1 ring-line" aria-labelledby="reports-title">
         <h2 id="reports-title" className="font-bold text-ink">საჩივრები ({reports.length})</h2>
         {reports.length === 0 ? (
