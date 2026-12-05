@@ -23,6 +23,8 @@ export async function createListing(formData: FormData) {
     .select("id").single();
   if (error || !data?.id) {
     logError("Listing creation failed", error);
+    if (error?.message?.includes("blocked_content")) redirect(`${routes.newListing}?error=blocked`);
+    if (error?.message?.includes("rate_limited")) redirect(`${routes.newListing}?error=limit`);
     redirect(`${routes.newListing}?error=save`);
   }
   revalidatePath("/");

@@ -31,5 +31,13 @@ export async function GET(request: Request) {
     result.releasedOrders = Number(releasedOrders ?? 0);
   }
 
+  const { data: expired, error: expireError } = await admin.rpc("expire_old_listings", { p_days: 60 });
+  if (expireError) {
+    logError("Cron: expire_old_listings failed", expireError);
+    result.expiredListings = "error";
+  } else {
+    result.expiredListings = Number(expired ?? 0);
+  }
+
   return NextResponse.json(result);
 }

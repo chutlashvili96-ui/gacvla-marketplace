@@ -22,7 +22,7 @@ async function NewListingContent({ searchParams }: { searchParams: PageProps<"/l
   const field = typeof params.field === "string" ? params.field as ListingFieldError : null;
   const message = error === "invalid"
     ? (field && listingFieldMessage[field]) || "შეამოწმე სავალდებულო ველები."
-    : error === "setup"
+    : error === "blocked" ? "ეს განცხადება ვერ დაიდება: ავტომობილები, უძრავი ქონება და აკრძალული ნივთები ამ საიტზე არ გამოიქვეყნება." : error === "limit" ? "დღეში ძალიან ბევრი განცხადება დადე. სცადე ხვალ." : error === "setup"
       ? "განცხადებების ბაზა ჯერ არ არის დაყენებული. გაუშვი Supabase-ის README-ში აღწერილი მიგრაციები."
       : error ? "განცხადება ვერ შეინახა. სცადე თავიდან." : "";
   return (

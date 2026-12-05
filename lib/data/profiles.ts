@@ -9,6 +9,7 @@ export interface PublicProfile {
   city: string | null;
   memberSince: string;
   activeListings: number;
+  avatarUrl: string | null;
 }
 
 /** Non-sensitive seller info through the get_public_profile() database function. */
@@ -23,7 +24,7 @@ export async function getPublicProfile(id: string): Promise<PublicProfile | null
     logError("Public profile query failed", error);
     return null;
   }
-  const row = (data as Array<{ id: string; full_name: string | null; bio: string | null; city: string | null; member_since: string; active_listings: number }> | null)?.[0];
+  const row = (data as Array<{ id: string; full_name: string | null; bio: string | null; city: string | null; member_since: string; active_listings: number; avatar_url?: string | null }> | null)?.[0];
   if (!row) return null;
-  return { id: row.id, fullName: row.full_name || "მომხმარებელი", bio: row.bio, city: row.city, memberSince: row.member_since, activeListings: Number(row.active_listings) };
+  return { id: row.id, fullName: row.full_name || "მომხმარებელი", bio: row.bio, city: row.city, memberSince: row.member_since, activeListings: Number(row.active_listings), avatarUrl: row.avatar_url ?? null };
 }

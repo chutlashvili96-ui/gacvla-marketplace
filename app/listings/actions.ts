@@ -42,6 +42,7 @@ export async function updateListing(formData: FormData) {
 
   if (error) {
     logError("Listing update failed", error);
+    if (error.message?.includes("blocked_content")) redirect(`/listing/${listingId}/edit?error=blocked`);
     redirect(`/listing/${listingId}/edit?error=save`);
   }
 

@@ -9,6 +9,7 @@ import { BackButton } from "@/components/ui/BackButton";
 import { Container } from "@/components/ui/Container";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getPublicProfile } from "@/lib/data/profiles";
+import { setUserBlocked } from "@/app/messages/actions";
 import { routes } from "@/lib/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -50,13 +51,15 @@ async function MessageThreadContent({ params, searchParams }: PageProps<"/messag
     const { data } = await supabase.from("listings").select("id,title").eq("owner_id", user.id).eq("status", "active").eq("type", "exchange").order("created_at", { ascending: false }).limit(50);
     offerable = data ?? [];
   }
+  const { data: blockRow } = await supabase.from("user_blocks").select("blocked_id").eq("blocker_id", user.id).eq("blocked_id", otherId).maybeSingle();
+  const iBlocked = Boolean(blockRow);
   await supabase.from("messages").update({ read_at: new Date().toISOString() })
     .eq("conversation_id", id).neq("sender_id", user.id).is("read_at", null);
 
   const rows = ((messages ?? []) as MessageRow[]).map<ChatMessage>((m) => ({
     id: m.id, mine: m.sender_id === user.id, body: m.body, time: timeFmt.format(new Date(m.created_at)), read: Boolean(m.read_at),
   }));
-  const error = typeof query.error === "string";
+  const error = typeof query.error === "string" ? (query.error === "limit" ? "ძალიან ბევრ შეტყობინებას აგზავნი. ცოტა ხანში სცადე." : query.error === "blocked" ? "ამ მომხმარებელთან მიმოწერა შეუძლებელია." : "შეტყობინების გაგზავნა ვერ მოხერხდა. სცადე თავიდან.") : "";
   const dealNotice = query.deal === "unavailable" ? "ეს მოქმედება ახლა შეუძლებელია: ნივთი აღარ არის ხელმისაწვდომი ან მოთხოვნა უკვე გაგზავნილია." : query.deal === "error" ? "მოქმედება ვერ შესრულდა. სცადე თავიდან." : "";
 
   return (
@@ -68,7 +71,14 @@ async function MessageThreadContent({ params, searchParams }: PageProps<"/messag
       </header>
       {listing && <DealPanel conversationId={id} role={role} listing={listing} deal={dealRow ? { status: dealRow.status as DealStatus, offeredListing } : null} offerable={offerable} />}
       {dealNotice && <div className="mb-3"><FormMessage tone="error">{dealNotice}</FormMessage></div>}
-      {error && <div className="mb-3"><FormMessage tone="error">შეტყობინების გაგზავნა ვერ მოხერხდა. სცადე თავიდან.</FormMessage></div>}
+      {error && <div className="mb-3"><FormMessage tone="error">{error}</FormMessage></div>}
+      <form action={setUserBlocked} className="mb-3 flex justify-end">
+        <input type="hidden" name="userId" value={otherId} />
+        <input type="hidden" name="block" value={iBlocked ? "false" : "true"} />
+        <input type="hidden" name="returnTo" value={`/messages/${id}`} />
+        <button type="submit" className="text-[13px] font-semibold text-slate underline underline-offset-4 hover:text-ink">{iBlocked ? "მომხმარებლის განბლოკვა" : "მომხმარებლის დაბლოკვა"}</button>
+      </form>
+      {iBlocked && <div className="mb-3"><FormMessage tone="error">ეს მომხმარებელი დაბლოკილი გყავს — ვერც შენ მისწერ და ვერც ის გწერს.</FormMessage></div>}
       <ChatThread conversationId={id} listingId={conversation.listing_id} returnTo={`/messages/${id}`} messages={rows} />
     </Container>
   );

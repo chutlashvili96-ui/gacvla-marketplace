@@ -21,6 +21,7 @@ export async function sendContactMessage(formData: FormData) {
   const { error } = await supabase.from("contact_messages").insert({ user_id: user?.id ?? null, name, email, message });
   if (error) {
     console.error("Contact message failed:", error.code);
+    if (error.message?.includes("rate_limited")) redirect("/contact?error=save");
     redirect("/contact?error=save");
   }
   redirect("/contact?sent=1");
