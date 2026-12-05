@@ -41,3 +41,24 @@ export async function proposeDeal(formData: FormData) { await runDeal(formData, 
 export async function acceptDeal(formData: FormData) { await runDeal(formData, "accept_deal"); }
 export async function cancelDeal(formData: FormData) { await runDeal(formData, "cancel_deal"); }
 export async function completeDeal(formData: FormData) { await runDeal(formData, "complete_deal"); }
+
+export async function rateDeal(formData: FormData) {
+  const conversationId = String(formData.get("conversationId") ?? "");
+  const dealId = String(formData.get("dealId") ?? "");
+  const stars = Number(formData.get("stars"));
+  const comment = String(formData.get("comment") ?? "").trim().slice(0, 500);
+  if (!uuid.test(conversationId) || !uuid.test(dealId)) redirect("/messages");
+  const back = safeReturnTo(formData.get("returnTo"), `/messages/${conversationId}`);
+  const user = await getCurrentUser();
+  if (!user) redirect(routes.loginThen(back));
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) redirect(`${back}?deal=error`);
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect(`${back}?deal=error`);
+  const { error } = await supabase.rpc("rate_deal", { p_deal_id: dealId, p_stars: stars, p_comment: comment || null });
+  if (error && !error.message?.includes("already_rated")) {
+    logError("Rating failed", error);
+    redirect(`${back}?deal=error`);
+  }
+  revalidatePath(back);
+  redirect(back);
+}

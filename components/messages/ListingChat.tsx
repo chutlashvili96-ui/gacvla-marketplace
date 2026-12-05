@@ -22,13 +22,13 @@ export async function ListingChat({ listing, userId, notice }: ListingChatProps)
     .eq("listing_id", listing.id).eq("buyer_id", userId).maybeSingle();
 
   let rows: ChatMessage[] = [];
-  let deal: { status: DealStatus; offeredListing: { id: string; title: string } | null } | null = null;
+  let deal: { id?: string; rated?: boolean; status: DealStatus; offeredListing: { id: string; title: string } | null } | null = null;
   let offerable: Array<{ id: string; title: string }> = [];
 
   if (conversation) {
     const [{ data: messages }, { data: dealRow }] = await Promise.all([
       supabase.from("messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id", conversation.id).order("created_at", { ascending: true }).limit(300),
-      supabase.from("deals").select("status,offered_listing_id").eq("conversation_id", conversation.id).maybeSingle(),
+      supabase.from("deals").select("id,status,offered_listing_id").eq("conversation_id", conversation.id).maybeSingle(),
     ]);
     await supabase.from("messages").update({ read_at: new Date().toISOString() })
       .eq("conversation_id", conversation.id).neq("sender_id", userId).is("read_at", null);
@@ -39,7 +39,8 @@ export async function ListingChat({ listing, userId, notice }: ListingChatProps)
         const { data } = await supabase.from("listings").select("id,title").eq("id", dealRow.offered_listing_id).maybeSingle();
         offeredListing = data;
       }
-      deal = { status: dealRow.status as DealStatus, offeredListing };
+      const { data: ratedRow } = await supabase.from("ratings").select("id").eq("deal_id", dealRow.id).eq("rater_id", userId).maybeSingle();
+      deal = { id: dealRow.id, rated: Boolean(ratedRow), status: dealRow.status as DealStatus, offeredListing };
     }
     if (listing.type === "exchange") {
       const { data } = await supabase.from("listings").select("id,title").eq("owner_id", userId).eq("status", "active").eq("type", "exchange").order("created_at", { ascending: false }).limit(50);

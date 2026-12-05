@@ -40,7 +40,9 @@ async function MessageThreadContent({ params, searchParams }: PageProps<"/messag
     supabase.from("listings").select("id,title,type,status").eq("id", conversation.listing_id).maybeSingle(),
   ]);
   const role = conversation.seller_id === user.id ? "giver" : "taker";
-  const { data: dealRow } = await supabase.from("deals").select("status,offered_listing_id").eq("conversation_id", id).maybeSingle();
+  const { data: dealRow } = await supabase.from("deals").select("id,status,offered_listing_id").eq("conversation_id", id).maybeSingle();
+  const { data: ratedRow } = dealRow ? await supabase.from("ratings").select("id").eq("deal_id", dealRow.id).eq("rater_id", user.id).maybeSingle() : { data: null };
+  const rated = Boolean(ratedRow);
   let offeredListing: { id: string; title: string } | null = null;
   if (dealRow?.offered_listing_id) {
     const { data } = await supabase.from("listings").select("id,title").eq("id", dealRow.offered_listing_id).maybeSingle();
@@ -69,7 +71,7 @@ async function MessageThreadContent({ params, searchParams }: PageProps<"/messag
         <h1 className="type-heading text-xl text-ink sm:text-2xl">{other ? <Link href={`/u/${otherId}`} className="hover:underline">{other.fullName}</Link> : "მომხმარებელი"}</h1>
         {listing && <p className="mt-0.5 text-sm text-slate">განცხადება: <Link href={routes.listing(listing.id)} className="font-semibold text-ink underline underline-offset-4">{listing.title}</Link></p>}
       </header>
-      {listing && <DealPanel conversationId={id} role={role} listing={listing} deal={dealRow ? { status: dealRow.status as DealStatus, offeredListing } : null} offerable={offerable} />}
+      {listing && <DealPanel conversationId={id} role={role} listing={listing} deal={dealRow ? { id: dealRow.id, status: dealRow.status as DealStatus, rated, offeredListing } : null} offerable={offerable} />}
       {dealNotice && <div className="mb-3"><FormMessage tone="error">{dealNotice}</FormMessage></div>}
       {error && <div className="mb-3"><FormMessage tone="error">{error}</FormMessage></div>}
       <form action={setUserBlocked} className="mb-3 flex justify-end">

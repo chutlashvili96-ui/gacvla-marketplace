@@ -13,8 +13,14 @@ export async function getAdminStats(supabase: SupabaseClient): Promise<Array<[st
     listings().eq("status", "active").eq("type", "free"),
     listings().eq("status", "active").eq("type", "exchange"),
   ]);
+  const { data: extra } = await supabase.rpc("admin_stats");
+  const e = (Array.isArray(extra) ? extra[0] : null) as Record<string, number | string> | null;
+  const n = (key: string) => (e ? Number(e[key]) : null);
   return [
     ["აქტიური განცხადება", active.count], ["მათ შორის გაჩუქება", free.count], ["მათ შორის გაცვლა", exchange.count],
     ["ახალი 24 საათში", today.count], ["ახალი 7 დღეში", week.count],
+    ["მომხმარებელი სულ", n("users_total")], ["ახალი მომხმარებელი 7 დღეში", n("users_7d")],
+    ["დასრულებული გარიგება", n("deals_completed")], ["მიმდინარე გარიგება", n("deals_open")],
+    ["ახალი მიმოწერა 7 დღეში", n("conversations_7d")], ["შეფასებები", n("ratings_total")],
   ];
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CheckCircle2, Gift, Handshake } from "lucide-react";
-import { acceptDeal, cancelDeal, completeDeal, proposeDeal } from "@/app/messages/deal-actions";
+import { acceptDeal, cancelDeal, completeDeal, proposeDeal, rateDeal } from "@/app/messages/deal-actions";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { buttonClasses } from "@/components/ui/Button";
 import { routes } from "@/lib/routes";
@@ -12,7 +12,7 @@ interface DealPanelProps {
   returnTo?: string;
   role: "giver" | "taker";
   listing: { id: string; title: string; type: string; status: string };
-  deal: { status: DealStatus; offeredListing: { id: string; title: string } | null } | null;
+  deal: { id?: string; status: DealStatus; rated?: boolean; offeredListing: { id: string; title: string } | null } | null;
   /** The taker's own active listings that can be offered in an exchange. */
   offerable: Array<{ id: string; title: string }>;
 }
@@ -30,7 +30,28 @@ export function DealPanel({ conversationId, returnTo, role, listing, deal, offer
   const status = deal?.status;
 
   if (status === "completed") {
-    return <div className={box}><p className="flex items-center gap-2 text-sm font-semibold text-ink"><CheckCircle2 className="size-5 text-free" aria-hidden="true" />{isFree ? "ნივთი გადაცემულია" : "გაცვლა შედგა"}. მადლობა!</p></div>;
+    return (
+      <div className={box}>
+        <p className="flex items-center gap-2 text-sm font-semibold text-ink"><CheckCircle2 className="size-5 text-free" aria-hidden="true" />{isFree ? "ნივთი გადაცემულია" : "გაცვლა შედგა"}. მადლობა!</p>
+        {deal?.id && !deal.rated && (
+          <form action={rateDeal} className="mt-3 grid gap-3">
+            <Hidden id={conversationId} back={returnTo} />
+            <input type="hidden" name="dealId" value={deal.id} />
+            <fieldset>
+              <legend className="mb-1.5 text-[13px] font-semibold text-ink-soft">შეაფასე მეორე მხარე</legend>
+              <div className="flex flex-wrap gap-3">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <label key={n} className="flex items-center gap-1 text-sm text-ink"><input type="radio" name="stars" value={n} required defaultChecked={n === 5} />{"★".repeat(n)}</label>
+                ))}
+              </div>
+            </fieldset>
+            <textarea name="comment" maxLength={500} placeholder="კომენტარი (არასავალდებულო)" className="h-16 rounded-[var(--radius-control)] bg-paper p-2 text-sm ring-1 ring-line-strong" />
+            <button type="submit" className={`${buttonClasses({ variant: "primary" })} w-fit`}>შეფასების გაგზავნა</button>
+          </form>
+        )}
+        {deal?.rated && <p className="mt-2 text-xs text-slate">შეფასება გაგზავნილია. გმადლობთ!</p>}
+      </div>
+    );
   }
 
   if (status === "accepted") {
