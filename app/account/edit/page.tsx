@@ -17,6 +17,8 @@ const inputClass = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 te
 const errors: Record<string, string> = {
   name: "სახელი უნდა იყოს 2-დან 100 სიმბოლომდე.",
   bio: "აღწერა მაქსიმუმ 500 სიმბოლოა.",
+  phone: "მიუთითე სწორი ტელეფონის ნომერი (მაგ. 555 12 34 56). WhatsApp-ისა და Telegram-ისთვის ნომერი აუცილებელია.",
+  telegram: "Telegram-ის სახელი უნდა იყოს 5–32 სიმბოლო: ლათინური ასოები, ციფრები ან _ .",
   avatar: "სურათი ვერ აიტვირთა. გამოიყენე JPG, PNG ან WebP, მაქსიმუმ 2 მბ.",
   save: "ცვლილებები ვერ შეინახა. სცადე თავიდან.",
 };
@@ -62,7 +64,21 @@ async function EditProfile({ searchParams }: { searchParams: PageProps<"/account
         <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">რამდენიმე სიტყვა შენ შესახებ (არასავალდებულო)</span>
           <textarea className={`${inputClass} h-28 py-2`} name="bio" maxLength={500} defaultValue={user.bio ?? ""} placeholder="მაგ.: ვცვლი წიგნებსა და საბავშვო ნივთებს, შეხვედრა შეიძლება ვაკეში." />
         </label>
-        <p className="text-[12.5px] text-muted">ეს ინფორმაცია სხვა მომხმარებლებსაც დაუჩანს შენს საჯარო გვერდზე. ელფოსტა და ტელეფონი არ ჩანს.</p>
+        <fieldset className="grid gap-3 rounded-xl bg-mist p-4">
+          <legend className="px-1 text-[13px] font-semibold text-ink-soft">პირდაპირი კონტაქტი (არასავალდებულო)</legend>
+          <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">ტელეფონის ნომერი</span>
+            <input className={inputClass} name="phone" type="tel" maxLength={32} defaultValue={user.phone ?? ""} placeholder="555 12 34 56" />
+          </label>
+          <label className="flex items-start gap-2 text-sm text-ink"><input type="checkbox" name="whatsappEnabled" defaultChecked={user.whatsappEnabled} className="mt-1" />
+            <span>თანახმა ვარ, განცხადების მნახველებმა WhatsApp-ზე დამიკავშირდნენ ამ ნომრით</span></label>
+          <label className="flex items-start gap-2 text-sm text-ink"><input type="checkbox" name="telegramEnabled" defaultChecked={user.telegramEnabled} className="mt-1" />
+            <span>თანახმა ვარ, Telegram-ზე დამიკავშირდნენ</span></label>
+          <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">Telegram-ის სახელი (არასავალდებულო, უფრო საიმედოა ვიდრე ნომერი)</span>
+            <input className={inputClass} name="telegramUsername" maxLength={33} defaultValue={user.telegramUsername ?? ""} placeholder="@username" />
+          </label>
+          <p className="text-[12.5px] text-muted">ნომერი ჩანს მხოლოდ შესულ მომხმარებლებს, მხოლოდ შენს აქტიურ განცხადებებზე და მხოლოდ მაშინ, თუ ზემოთ თანხმობას მონიშნავ. ნებისმიერ დროს გამორთავ.</p>
+        </fieldset>
+        <p className="text-[12.5px] text-muted">ეს ინფორმაცია სხვა მომხმარებლებსაც დაუჩანს შენს საჯარო გვერდზე. ელფოსტა არ ჩანს.</p>
         <button type="submit" className={buttonClasses({ variant: "primary" })}>შენახვა</button>
       </form>
     </Container>

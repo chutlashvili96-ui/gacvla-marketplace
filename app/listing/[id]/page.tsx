@@ -1,3 +1,4 @@
+import { ContactApps } from "@/components/listings/ContactApps";
 import { ShareButtons } from "@/components/listings/ShareButtons";
 import { ReportButton } from "@/components/reports/ReportButton";
 import type { Metadata } from "next";
@@ -87,6 +88,7 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
             <div className="mt-5 space-y-3">
               {settings.paymentsEnabled && status === "active" && listing.type === "sell" && listing.price && listing.price > 0 && <form action={checkoutListing}><input type="hidden" name="listingId" value={listing.id} /><button className={`${buttonClasses({ variant: "primary" })} w-full`} type="submit">ყიდვა · ბარათით გადახდა</button></form>}
               {status === "active" || status === "reserved" || status === "sold" ? <ListingChat listing={{ id: listing.id, title: listing.title, type: listing.type, status }} userId={user.id} notice={chatNotice} /> : null}
+              {status === "active" || status === "reserved" ? <Suspense fallback={null}><ContactApps listingId={listing.id} title={listing.title} /></Suspense> : null}
             </div>
           )}
           {isLiveListing && listing.ownerId && <Link href={`/u/${listing.ownerId}`} className="mt-4 block text-sm font-semibold text-ink underline underline-offset-4 hover:text-saperavi">{listing.type === "free" ? "მჩუქებლის" : "გამყიდველის"} გვერდი და სხვა განცხადებები</Link>}

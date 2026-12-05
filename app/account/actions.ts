@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createBogSplitOrder, getBogAccessToken } from "@/lib/payments/bog";
+import { normalizePhone } from "@/lib/contact-links";
 import { cities } from "@/lib/data/locations";
 import { routes } from "@/lib/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -145,9 +146,16 @@ export async function updateProfile(formData: FormData) {
   const city = cities.find((c) => c.name === cityName)?.name ?? null;
   if (fullName.length < 2 || fullName.length > 100) redirect("/account/edit?error=name");
   if (bio.length > 500) redirect("/account/edit?error=bio");
+  const phone = String(formData.get("phone") ?? "").trim();
+  if (phone && !/^[+0-9()\-\s]{6,32}$/.test(phone)) redirect("/account/edit?error=phone");
+  const whatsappEnabled = formData.get("whatsappEnabled") === "on";
+  const telegramEnabled = formData.get("telegramEnabled") === "on";
+  const telegramUsername = String(formData.get("telegramUsername") ?? "").trim().replace(/^@/, "");
+  if (telegramUsername && !/^[A-Za-z0-9_]{5,32}$/.test(telegramUsername)) redirect("/account/edit?error=telegram");
+  if ((whatsappEnabled || (telegramEnabled && !telegramUsername)) && !normalizePhone(phone)) redirect("/account/edit?error=phone");
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/account/edit?error=save");
-  const { error } = await supabase.from("profiles").update({ full_name: fullName, bio: bio || null, city }).eq("id", user.id);
+  const { error } = await supabase.from("profiles").update({ full_name: fullName, bio: bio || null, city, phone: phone || null, whatsapp_enabled: whatsappEnabled, telegram_enabled: telegramEnabled, telegram_username: telegramUsername || null }).eq("id", user.id);
   if (error) {
     console.error("Profile update failed:", error.code);
     redirect("/account/edit?error=save");

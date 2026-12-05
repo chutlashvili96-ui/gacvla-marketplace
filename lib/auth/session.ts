@@ -11,6 +11,9 @@ export interface CurrentUser {
   district: string | null;
   bio: string | null;
   avatarUrl: string | null;
+  whatsappEnabled: boolean;
+  telegramEnabled: boolean;
+  telegramUsername: string | null;
   createdAt: string | null;
   role: "user" | "admin";
   isSuspended: boolean;
@@ -25,6 +28,9 @@ interface ProfileRow {
   district: string | null;
   bio: string | null;
   avatar_url: string | null;
+  whatsapp_enabled: boolean | null;
+  telegram_enabled: boolean | null;
+  telegram_username: string | null;
   created_at: string | null;
   role: string | null;
   is_suspended: boolean | null;
@@ -46,7 +52,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, full_name, email, phone, city, district, bio, avatar_url, created_at, role, is_suspended")
+    .select("id, full_name, email, phone, city, district, bio, avatar_url, whatsapp_enabled, telegram_enabled, telegram_username, created_at, role, is_suspended")
     .eq("id", userId)
     .maybeSingle<ProfileRow>();
 
@@ -63,6 +69,9 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     district: profile?.district ?? null,
     bio: profile?.bio ?? null,
     avatarUrl: profile?.avatar_url ?? null,
+    whatsappEnabled: Boolean(profile?.whatsapp_enabled),
+    telegramEnabled: Boolean(profile?.telegram_enabled),
+    telegramUsername: profile?.telegram_username ?? null,
     createdAt: profile?.created_at ?? null,
     role: profile?.role === "admin" ? "admin" : "user",
     isSuspended: Boolean(profile?.is_suspended),
