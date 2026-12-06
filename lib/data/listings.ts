@@ -172,8 +172,20 @@ export interface SearchParams {
   city?: string;
   category?: Listing["category"];
   type?: Listing["type"];
-  sort?: "new" | "popular" | "relevance";
+  district?: string;
+  condition?: "new" | "like-new" | "used";
+  minPrice?: number;
+  maxPrice?: number;
+  /** Published within the last day / week / month. */
+  since?: "day" | "week" | "month";
+  sort?: "new" | "old" | "popular" | "relevance" | "price_asc" | "price_desc";
   page?: number;
+}
+
+const SINCE_DAYS = { day: 1, week: 7, month: 30 } as const;
+/** ISO timestamp for the "published within" filter (kept here: components may not call Date.now). */
+export function sinceDate(since?: SearchParams["since"]): string | null {
+  return since ? new Date(Date.now() - SINCE_DAYS[since] * 86_400_000).toISOString() : null;
 }
 
 export const SEARCH_PAGE_SIZE = 20;
@@ -203,6 +215,11 @@ export async function searchListings(params: SearchParams): Promise<{ items: Lis
         p_types: params.type ? [params.type] : settings.enabledListingTypes,
         p_hidden_categories: settings.hiddenCategorySlugs,
         p_sort: sort,
+        p_district: params.district ?? null,
+        p_condition: params.condition ?? null,
+        p_min_price: params.minPrice ?? null,
+        p_max_price: params.maxPrice ?? null,
+        p_since: sinceDate(params.since),
       }, { count: "exact" })
       .select(LISTING_COLUMNS)
       .range(from, from + SEARCH_PAGE_SIZE - 1);
@@ -213,8 +230,18 @@ export async function searchListings(params: SearchParams): Promise<{ items: Lis
       if (settings.hiddenCategorySlugs.length) query = query.not("category_slug", "in", `(${settings.hiddenCategorySlugs.join(",")})`);
       if (params.category) query = query.eq("category_slug", params.category);
       if (params.city) query = query.eq("city_slug", params.city);
+      if (params.district) query = query.eq("district_slug", params.district);
+      if (params.condition) query = query.eq("condition", params.condition);
+      if (params.minPrice != null) query = query.gte("price_gel", params.minPrice);
+      if (params.maxPrice != null) query = query.lte("price_gel", params.maxPrice);
+      const since = sinceDate(params.since);
+      if (since) query = query.gte("created_at", since);
       if (q) query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%`);
-      query = sort === "popular" ? query.order("views", { ascending: false }) : query.order("created_at", { ascending: false });
+      query = sort === "popular" ? query.order("views", { ascending: false })
+        : sort === "old" ? query.order("created_at", { ascending: true })
+        : sort === "price_asc" ? query.order("price_gel", { ascending: true })
+        : sort === "price_desc" ? query.order("price_gel", { ascending: false })
+        : query.order("created_at", { ascending: false });
       ({ data, error, count } = await query.range(from, from + SEARCH_PAGE_SIZE - 1));
     }
     if (error) {
@@ -231,8 +258,18 @@ export async function searchListings(params: SearchParams): Promise<{ items: Lis
     .filter((l) => !params.type || l.type === params.type)
     .filter((l) => !params.category || l.category === params.category)
     .filter((l) => !params.city || l.location.citySlug === params.city)
+    .filter((l) => !params.district || l.location.districtSlug === params.district)
+    .filter((l) => !params.condition || l.condition === params.condition)
+    .filter((l) => params.minPrice == null || (l.price ?? 0) >= params.minPrice)
+    .filter((l) => params.maxPrice == null || (l.price ?? 0) <= params.maxPrice)
     .filter((l) => tokens.every((t) => `${l.title} ${l.description ?? ""} ${l.exchangeFor ?? ""}`.toLowerCase().includes(t)))
-    .sort(params.sort === "popular" ? (a, b) => b.views - a.views : byNewest);
+    .sort(
+      params.sort === "popular" ? (a, b) => b.views - a.views
+        : params.sort === "old" ? (a, b) => byNewest(b, a)
+        : params.sort === "price_asc" ? (a, b) => (a.price ?? 0) - (b.price ?? 0)
+        : params.sort === "price_desc" ? (a, b) => (b.price ?? 0) - (a.price ?? 0)
+        : byNewest,
+    );
   return { items: all.slice(from, from + SEARCH_PAGE_SIZE), total: all.length, page, pages: Math.max(1, Math.ceil(all.length / SEARCH_PAGE_SIZE)) };
 }
 
