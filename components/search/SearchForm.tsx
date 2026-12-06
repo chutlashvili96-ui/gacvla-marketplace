@@ -109,7 +109,7 @@ export function SearchForm({
       <button
         type="submit"
         className={clsx(
-          "inline-flex shrink-0 items-center justify-center gap-2 bg-ink font-semibold text-white transition-colors hover:bg-ink-soft",
+          "inline-flex shrink-0 items-center justify-center gap-2 bg-saperavi font-semibold text-white transition-colors hover:bg-saperavi-deep",
           hero
             ? "h-14 rounded-[12px] px-8 text-[15px]"
             : "m-1 rounded-[7px] px-3 text-[13px]",

@@ -147,7 +147,7 @@ export async function SearchResults({ t, params, basePath, lockedCategory, saved
             {settings.paymentsEnabled && <option value="price_desc">ფასი: კლებადობით</option>}
           </select>
         </label>
-        <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
+        <div className="flex gap-2 sm:col-span-2 lg:col-span-3">
           <button type="submit" className={buttonClasses({ variant: "primary" })}>{t.search.submit}</button>
           <Link href={basePath} className={buttonClasses({ variant: "secondary" })}>გასუფთავება</Link>
         </div>
