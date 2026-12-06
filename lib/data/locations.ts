@@ -57,8 +57,8 @@ export const districtsOf = (citySlug: string) =>
   districts.filter((d) => d.citySlug === citySlug);
 
 /** "თბილისი, ვაკე" or just "ბათუმი". */
-export function formatLocation(citySlug: string, districtSlug?: string) {
+export function formatLocation(citySlug: string, districtSlug?: string, districtCustom?: string) {
   const city = getCity(citySlug)?.name ?? "";
-  const district = districtSlug ? getDistrict(districtSlug)?.name : undefined;
+  const district = (districtSlug ? getDistrict(districtSlug)?.name : undefined) ?? (districtCustom || undefined);
   return district ? `${city}, ${district}` : city;
 }

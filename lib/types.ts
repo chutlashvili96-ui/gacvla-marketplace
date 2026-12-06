@@ -56,6 +56,8 @@ export interface District {
 export interface ListingLocation {
   citySlug: string;
   districtSlug?: string;
+  /** Neighbourhood typed by the owner when it is not in the list. */
+  districtCustom?: string;
 }
 
 export interface Listing {

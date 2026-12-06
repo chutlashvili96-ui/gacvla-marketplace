@@ -88,12 +88,19 @@ export function ListingForm({ action, settings, submitLabel, listing }: ListingF
           {cities.map((city) => <option key={city.slug} value={city.slug}>{city.name}</option>)}
         </select>
       </label>
-      <label><span className={labelClass}>თბილისის უბანი</span>
-        <select className={inputClass} name="district" defaultValue={listing?.location.districtSlug ?? ""}>
-          <option value="">არ არის მითითებული</option>
-          {districts.map((district) => <option key={district.slug} value={district.slug}>{district.name}</option>)}
-        </select>
-      </label>
+      <div className="grid gap-3">
+        <label><span className={labelClass}>უბანი</span>
+          <select className={inputClass} name="district" defaultValue={listing?.location.districtCustom ? "other" : (listing?.location.districtSlug ?? "")}>
+            <option value="">არ არის მითითებული</option>
+            {districts.map((district) => <option key={district.slug} value={district.slug}>{district.name}</option>)}
+            <option value="other">სხვა — ჩავწერ თვითონ</option>
+          </select>
+        </label>
+        <label className="hidden group-has-[option[value=other]:checked]/form:block">
+          <span className={labelClass}>შენი უბანი ან უბნის სახელი</span>
+          <input className={inputClass} name="districtCustom" maxLength={60} defaultValue={listing?.location.districtCustom ?? ""} placeholder="მაგ.: ბარცხანა, ნიკეა, ძველი უბანი" />
+        </label>
+      </div>
 
       <LocationPicker initialLat={listing?.coordsEstimated ? null : listing?.lat} initialLng={listing?.coordsEstimated ? null : listing?.lng} initialCity={listing?.location.citySlug ?? "tbilisi"} />
 

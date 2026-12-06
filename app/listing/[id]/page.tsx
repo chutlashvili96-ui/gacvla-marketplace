@@ -74,7 +74,7 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
           {listing.images.length ? <ListingGallery images={listing.images} title={listing.title} /> : <ListingMedia listing={listing} alt={listing.title} className="mb-6 rounded-xl" sizes="(min-width: 1024px) 60vw, 100vw" />}
           <p className="text-sm font-semibold text-saperavi">{t.listingTypes[listing.type]} · {t.categories[listing.category]}</p>
           <h1 className="type-display mt-3 text-3xl text-ink sm:text-4xl">{listing.title}</h1>
-          <p className="mt-4 flex items-center gap-2 text-sm text-slate"><MapPin className="size-4" aria-hidden="true" />{formatLocation(listing.location.citySlug, listing.location.districtSlug)}</p>
+          <p className="mt-4 flex items-center gap-2 text-sm text-slate"><MapPin className="size-4" aria-hidden="true" />{formatLocation(listing.location.citySlug, listing.location.districtSlug, listing.location.districtCustom)}</p>
           {isLiveListing && !isOwner && user?.role !== "admin" && status === "active" && <a href="#contact" className={`${buttonClasses({ variant: "primary" })} mt-5 w-full sm:w-auto`}>{listing.type === "free" ? "დაუკავშირდი მჩუქებელს" : listing.type === "wanted" ? "მაქვს ის, რასაც ეძებ" : listing.type === "sell" ? "დაუკავშირდი გამყიდველს" : "დაუკავშირდი და შესთავაზე გაცვლა"}</a>}
           <div className="mt-7 border-t border-line pt-6">
             <h2 className="type-heading text-lg text-ink">აღწერა</h2>
