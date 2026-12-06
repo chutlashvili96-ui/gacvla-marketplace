@@ -191,8 +191,8 @@ export async function updateAvatar(formData: FormData) {
   const { data } = supabase.storage.from("avatars").getPublicUrl(path);
   const { error } = await supabase.from("profiles").update({ avatar_url: data.publicUrl }).eq("id", user.id);
   if (error) {
-    console.error("Avatar save failed:", error.code);
-    redirect("/account/edit?error=avatar");
+    console.error("Avatar save failed:", error.code, error.message);
+    redirect(`/account/edit?error=avatar&code=${encodeURIComponent(error.code ?? "")}`);
   }
   revalidatePath(routes.account);
   revalidatePath(`/u/${user.id}`);

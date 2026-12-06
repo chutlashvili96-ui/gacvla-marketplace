@@ -38,7 +38,8 @@ export default function EditProfilePage({ searchParams }: PageProps<"/account/ed
 async function EditProfile({ searchParams }: { searchParams: PageProps<"/account/edit">["searchParams"] }) {
   const [user, query] = await Promise.all([getCurrentUser(), searchParams]);
   if (!user) return null;
-  const error = typeof query.error === "string" ? errors[query.error] : undefined;
+  const errorCode = typeof query.code === "string" ? query.code.slice(0, 12) : "";
+  const error = typeof query.error === "string" ? errors[query.error] + (errorCode ? ` (კოდი: ${errorCode})` : "") : undefined;
   return (
     <Container className="py-8 sm:py-10">
       <BackButton fallbackHref={routes.account} />
