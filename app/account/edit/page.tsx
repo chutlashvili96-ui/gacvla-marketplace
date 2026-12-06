@@ -8,9 +8,8 @@ import { Container } from "@/components/ui/Container";
 import { getCurrentUser } from "@/lib/auth/session";
 import { cities } from "@/lib/data/locations";
 import { routes } from "@/lib/routes";
-import { AvatarInput } from "@/components/account/AvatarInput";
-import { Avatar } from "@/components/ui/Avatar";
-import { updateAvatar, updateProfile } from "../actions";
+import { AvatarForm } from "@/components/account/AvatarForm";
+import { updateProfile } from "../actions";
 
 export const metadata: Metadata = { title: "პროფილის რედაქტირება", robots: { index: false } };
 
@@ -46,17 +45,7 @@ async function EditProfile({ searchParams }: { searchParams: PageProps<"/account
       <h1 className="type-display mt-5 text-3xl text-ink sm:text-4xl">პროფილის რედაქტირება</h1>
       {error && <div className="mt-5 max-w-xl"><FormMessage tone="error">{error}</FormMessage></div>}
       {query.avatar === "saved" && <div className="mt-5 max-w-xl"><FormMessage tone="success">სურათი განახლდა.</FormMessage></div>}
-      <form action={updateAvatar} className="mt-6 flex max-w-xl flex-wrap items-center gap-4 rounded-2xl p-5 ring-1 ring-line sm:p-7">
-        <Avatar name={user.fullName || user.email} url={user.avatarUrl} className="size-20 text-3xl" />
-        <div className="grid min-w-0 flex-1 gap-2">
-          <AvatarInput />
-          <p className="text-[12.5px] text-muted">JPG, PNG ან WebP, მაქსიმუმ 2 მბ.</p>
-          <div className="flex flex-wrap gap-3">
-            <button type="submit" className={buttonClasses({ variant: "secondary", size: "sm" })}>სურათის ატვირთვა</button>
-            {user.avatarUrl && <button type="submit" name="remove" value="1" className="text-sm font-semibold text-slate underline underline-offset-4">წაშლა</button>}
-          </div>
-        </div>
-      </form>
+      <AvatarForm name={user.fullName || user.email} url={user.avatarUrl} />
       <form action={updateProfile} className="mt-6 grid max-w-xl gap-5 rounded-2xl p-5 ring-1 ring-line sm:p-7">
         <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">სახელი და გვარი</span>
           <input className={inputClass} name="fullName" required minLength={2} maxLength={100} defaultValue={user.fullName} />
