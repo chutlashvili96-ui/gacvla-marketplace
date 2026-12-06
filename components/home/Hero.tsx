@@ -44,7 +44,7 @@ export function Hero({ t, swap, shortcuts }: HeroProps) {
                 <li key={slug}>
                   <Link
                     href={routes.category(slug)}
-                    className="flex h-9 items-center gap-2 rounded-full bg-paper pl-1.5 pr-3.5 text-[13.5px] font-medium text-ink-soft ring-1 ring-line transition-colors hover:text-ink hover:ring-line-strong"
+                    className="flex h-9 items-center gap-2 rounded-full bg-mist pl-1.5 pr-3.5 text-[13.5px] font-medium text-ink-soft transition-colors hover:text-ink hover:ring-line-strong"
                   >
                     <span
                       className="grid size-6 place-items-center rounded-full"

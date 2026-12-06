@@ -3,7 +3,7 @@
 /*
  * გაცვლა-გამოცვლა — design tokens
  *
- * Palette: white paper, cool slate ink, and one brand accent — "saperavi",
+ * Palette: white paper, neutral ink, and one brand accent — "saperavi",
  * the deep wine red of Kakhetian grapes. Each listing type owns one colour
  * that is used consistently (badges, filters, price text).
  */
@@ -12,22 +12,22 @@
   --font-display: "Noto Sans Georgian Variable", "Manrope Variable", ui-sans-serif, sans-serif;
 
   --color-paper: #ffffff;
-  --color-mist: #f4f5f7;
-  --color-cloud: #eceef2;
-  --color-line: #e3e6eb;
-  --color-line-strong: #cfd4dc;
-  --color-ink: #1c2230;
-  --color-ink-soft: #3a4252;
-  --color-slate: #5d6677;
-  --color-muted: #8a92a1;
+  --color-mist: #f6f6f7;
+  --color-cloud: #eeeff1;
+  --color-line: #e9eaec;
+  --color-line-strong: #d3d5d9;
+  --color-ink: #15161a;
+  --color-ink-soft: #3b3d46;
+  --color-slate: #62656f;
+  --color-muted: #8d9099;
 
-  --color-saperavi: #8e1f3f;
-  --color-saperavi-deep: #6f1631;
-  --color-saperavi-tint: #f7e9ee;
+  --color-saperavi: #e0364a;
+  --color-saperavi-deep: #bc2538;
+  --color-saperavi-tint: #fdeced;
 
   /* Listing types */
-  --color-sell: #8e1f3f;
-  --color-sell-tint: #f7e9ee;
+  --color-sell: #e0364a;
+  --color-sell-tint: #fdeced;
   --color-exchange: #2b56c7;
   --color-exchange-tint: #e8eefb;
   --color-free: #157a55;
@@ -35,13 +35,13 @@
   --color-wanted: #a5610b;
   --color-wanted-tint: #fbf0de;
 
-  --radius-card: 14px;
-  --radius-media: 10px;
-  --radius-control: 10px;
+  --radius-card: 20px;
+  --radius-media: 16px;
+  --radius-control: 14px;
 
-  --shadow-soft: 0 1px 2px rgb(28 34 48 / 0.05), 0 2px 8px -2px rgb(28 34 48 / 0.06);
-  --shadow-lift: 0 1px 2px rgb(28 34 48 / 0.06), 0 12px 32px -12px rgb(28 34 48 / 0.22);
-  --shadow-search: 0 1px 2px rgb(28 34 48 / 0.06), 0 10px 30px -14px rgb(28 34 48 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(21 22 26 / 0.05), 0 2px 8px -2px rgb(21 22 26 / 0.06);
+  --shadow-lift: 0 1px 2px rgb(21 22 26 / 0.06), 0 12px 32px -12px rgb(21 22 26 / 0.22);
+  --shadow-search: 0 1px 2px rgb(21 22 26 / 0.06), 0 10px 30px -14px rgb(21 22 26 / 0.28);
 
   --breakpoint-xs: 26rem;
 }
@@ -63,7 +63,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-exchange);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
     border-radius: 6px;
   }
