@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -10,6 +11,9 @@ export async function POST(request: Request) {
   }
   const supabase = await createSupabaseServerClient();
   // Best effort: the function ignores owners' own views and non-active listings.
-  if (supabase) await supabase.rpc("increment_listing_view", { p_listing_id: body.listingId });
+  // Visitors are told apart by a hash (never the raw address); signed-in users by their account (in the database).
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  const viewer = createHash("sha256").update(`${ip}|${request.headers.get("user-agent") ?? ""}`).digest("hex").slice(0, 32);
+  if (supabase) await supabase.rpc("increment_listing_view", { p_listing_id: body.listingId, p_viewer: viewer });
   return new NextResponse(null, { status: 204 });
 }
