@@ -5,7 +5,7 @@ import { SearchX } from "lucide-react";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ListingGrid } from "@/components/listings/ListingGrid";
 import { buttonClasses } from "@/components/ui/Button";
-import { cities } from "@/lib/data/locations";
+import { cities, districts, districtsOf } from "@/lib/data/locations";
 import { SEARCH_PAGE_SIZE, searchListings, type SearchParams } from "@/lib/data/listings";
 import { listingNow } from "@/lib/data/sample-listings";
 import type { Dictionary } from "@/lib/i18n";
@@ -15,7 +15,10 @@ import type { CategorySlug, ListingType } from "@/lib/types";
 const inputClass = "h-10 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink";
 
 const cityNames = new Set(cities.map((c) => c.slug));
-const sorts = ["relevance", "new", "popular"] as const;
+const sorts = ["relevance", "new", "old", "popular", "price_asc", "price_desc"] as const;
+const conditions = [["new", "ახალი"], ["like-new", "თითქმის ახალი"], ["used", "მეორადი"]] as const;
+const sinces = [["day", "ბოლო 24 საათი"], ["week", "ბოლო 7 დღე"], ["month", "ბოლო 30 დღე"]] as const;
+const price = (v: string) => (/^\d{1,7}$/.test(v) ? parseInt(v, 10) : undefined);
 
 /** Reads the raw URL query into safe, typed search params. */
 export async function parseSearchQuery(
@@ -28,9 +31,16 @@ export async function parseSearchQuery(
   const type = settings.enabledListingTypes.find((t) => t === one("type"));
   const city = cityNames.has(one("city")) ? one("city") : undefined;
   const q = one("q").slice(0, 80);
-  const sort = sorts.find((s) => s === one("sort")) ?? (q ? "relevance" : "new");
+  const district = districts.some((d) => d.slug === one("district")) ? one("district") : undefined;
+  const condition = conditions.find(([v]) => v === one("condition"))?.[0];
+  const since = sinces.find(([v]) => v === one("since"))?.[0];
+  // Prices are hidden while paid selling is off, so the price filter/sorts only exist when payments are on.
+  const minPrice = settings.paymentsEnabled ? price(one("min")) : undefined;
+  const maxPrice = settings.paymentsEnabled ? price(one("max")) : undefined;
+  const sortOk = (s: string) => settings.paymentsEnabled || !s.startsWith("price");
+  const sort = sorts.find((s) => s === one("sort") && sortOk(s)) ?? (q ? "relevance" : "new");
   const page = Math.min(500, Math.max(1, parseInt(one("page"), 10) || 1));
-  return { q, category, type, city, sort, page };
+  return { q, category, type, city, district, condition, since, minPrice, maxPrice, sort, page };
 }
 
 interface SearchResultsProps {
@@ -50,6 +60,11 @@ function pageHref(basePath: string, params: SearchParams, page: number) {
   if (params.city) search.set("city", params.city);
   if (params.category && !basePath.startsWith("/c/")) search.set("category", params.category);
   if (params.type) search.set("type", params.type);
+  if (params.district) search.set("district", params.district);
+  if (params.condition) search.set("condition", params.condition);
+  if (params.since) search.set("since", params.since);
+  if (params.minPrice != null) search.set("min", String(params.minPrice));
+  if (params.maxPrice != null) search.set("max", String(params.maxPrice));
   if (params.sort && params.sort !== (params.q ? "relevance" : "new")) search.set("sort", params.sort);
   if (page > 1) search.set("page", String(page));
   const qs = search.toString();
@@ -66,8 +81,8 @@ export async function SearchResults({ t, params, basePath, lockedCategory, saved
 
   return (
     <div>
-      <form action={basePath} method="get" className="grid gap-3 rounded-2xl p-4 ring-1 ring-line sm:grid-cols-2 lg:grid-cols-6">
-        <label className="sm:col-span-2 lg:col-span-2">
+      <form action={basePath} method="get" className="grid gap-3 rounded-2xl p-4 ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
+        <label className="sm:col-span-2">
           <span className="sr-only">{t.search.queryLabel}</span>
           <input className={inputClass} type="search" name="q" defaultValue={params.q} placeholder={t.search.placeholder} maxLength={80} />
         </label>
@@ -95,14 +110,44 @@ export async function SearchResults({ t, params, basePath, lockedCategory, saved
           </select>
         </label>
         <label>
+          <span className="sr-only">რაიონი</span>
+          <select className={inputClass} name="district" defaultValue={params.district ?? ""}>
+            <option value="">ყველა რაიონი</option>
+            {(params.city ? districtsOf(params.city) : districts).map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}
+          </select>
+        </label>
+        <label>
+          <span className="sr-only">მდგომარეობა</span>
+          <select className={inputClass} name="condition" defaultValue={params.condition ?? ""}>
+            <option value="">ნებისმიერი მდგომარეობა</option>
+            {conditions.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
+          </select>
+        </label>
+        <label>
+          <span className="sr-only">გამოქვეყნების თარიღი</span>
+          <select className={inputClass} name="since" defaultValue={params.since ?? ""}>
+            <option value="">ნებისმიერი თარიღი</option>
+            {sinces.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
+          </select>
+        </label>
+        {settings.paymentsEnabled && (
+          <div className="flex gap-2">
+            <input className={inputClass} type="number" name="min" min={0} inputMode="numeric" defaultValue={params.minPrice} placeholder="ფასი: მინ ₾" aria-label="მინიმალური ფასი" />
+            <input className={inputClass} type="number" name="max" min={0} inputMode="numeric" defaultValue={params.maxPrice} placeholder="მაქს ₾" aria-label="მაქსიმალური ფასი" />
+          </div>
+        )}
+        <label>
           <span className="sr-only">დალაგება</span>
           <select className={inputClass} name="sort" defaultValue={params.sort ?? "new"}>
             <option value="relevance">ყველაზე შესაბამისი</option>
             <option value="new">ახალი პირველი</option>
+            <option value="old">ძველი პირველი</option>
             <option value="popular">პოპულარული პირველი</option>
+            {settings.paymentsEnabled && <option value="price_asc">ფასი: ზრდადობით</option>}
+            {settings.paymentsEnabled && <option value="price_desc">ფასი: კლებადობით</option>}
           </select>
         </label>
-        <div className="flex gap-2 sm:col-span-2 lg:col-span-6">
+        <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
           <button type="submit" className={buttonClasses({ variant: "primary" })}>{t.search.submit}</button>
           <Link href={basePath} className={buttonClasses({ variant: "secondary" })}>გასუფთავება</Link>
         </div>
