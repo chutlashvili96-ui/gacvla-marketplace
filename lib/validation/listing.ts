@@ -22,6 +22,7 @@ export interface ListingInput {
   condition: Condition | null;
   city_slug: string;
   district_slug: string | null;
+  district_custom: string | null;
   lat: number | null;
   lng: number | null;
 }
@@ -47,7 +48,10 @@ export function parseListingForm(formData: FormData, rules: ListingRules):
   const title = text(formData, "title");
   const description = text(formData, "description");
   const citySlug = text(formData, "city");
-  const districtSlug = text(formData, "district") || null;
+  const districtChoice = text(formData, "district");
+  const customDistrict = text(formData, "districtCustom").replace(/\s+/g, " ");
+  const districtSlug = districtChoice && districtChoice !== "other" ? districtChoice : null;
+  const districtCustom = districtChoice === "other" && customDistrict ? customDistrict : null;
   const condition = (text(formData, "condition") || null) as Condition | null;
   const exchangeFor = text(formData, "exchangeFor") || null;
   const priceUnit = (text(formData, "priceUnit") || "item") as PriceUnit;
@@ -59,6 +63,7 @@ export function parseListingForm(formData: FormData, rules: ListingRules):
   if (title.length < 5 || title.length > 120) return { ok: false, field: "title" };
   if (description.length > 5000) return { ok: false, field: "description" };
   if (!cities.some((city) => city.slug === citySlug)) return { ok: false, field: "city" };
+  if (districtChoice === "other" && (customDistrict.length < 2 || customDistrict.length > 60)) return { ok: false, field: "district" };
   if (districtSlug && getDistrict(districtSlug)?.citySlug !== citySlug) return { ok: false, field: "district" };
   if (condition && !conditions.includes(condition)) return { ok: false, field: "condition" };
   if (!priceUnits.includes(priceUnit)) return { ok: false, field: "priceUnit" };
@@ -95,6 +100,7 @@ export function parseListingForm(formData: FormData, rules: ListingRules):
       condition,
       city_slug: citySlug,
       district_slug: districtSlug,
+      district_custom: districtCustom,
       lat,
       lng,
     },
@@ -108,7 +114,7 @@ export const listingFieldMessage: Record<ListingFieldError, string> = {
   title: "სათაური უნდა იყოს 5–120 სიმბოლო.",
   description: "აღწერა არ უნდა აღემატებოდეს 5000 სიმბოლოს.",
   city: "აირჩიე ქალაქი.",
-  district: "არჩეული უბანი ამ ქალაქს არ ეკუთვნის.",
+  district: "უბანი: აირჩიე სიიდან ან ჩაწერე საკუთარი სახელი (2–60 სიმბოლო).",
   condition: "აირჩიე ნივთის მდგომარეობა.",
   priceUnit: "აირჩიე ფასის ერთეული.",
   price: "მიუთითე სწორი ფასი.",

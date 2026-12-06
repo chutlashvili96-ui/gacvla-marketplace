@@ -32,4 +32,12 @@ describe("parseListingForm in launch mode", () => {
     const result = parseListingForm(form({ ...valid, price: "10" }), launch);
     expect(result.ok && result.value.price_gel).toBe(null);
   });
+  it("accepts a district typed by the user", () => {
+    const r = parseListingForm(form({ ...valid, city: "batumi", district: "other", districtCustom: "  ბარცხანა " }), launch);
+    expect(r.ok && r.value.district_custom).toBe("ბარცხანა");
+    expect(r.ok && r.value.district_slug).toBeNull();
+    expect(parseListingForm(form({ ...valid, district: "other", districtCustom: "ა" }), launch)).toEqual({ ok: false, field: "district" });
+    const listed = parseListingForm(form({ ...valid, district: "vake", districtCustom: "ignored" }), launch);
+    expect(listed.ok && listed.value.district_custom).toBeNull();
+  });
 });

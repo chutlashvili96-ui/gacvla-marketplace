@@ -46,6 +46,7 @@ interface ListingRow {
   condition: Listing["condition"];
   city_slug: string;
   district_slug: string | null;
+  district_custom?: string | null;
   lat?: number | null;
   lng?: number | null;
   coords_estimated?: boolean | null;
@@ -76,7 +77,7 @@ function toListing(row: ListingRow): Listing {
     negotiable: row.negotiable,
     exchangeFor: row.exchange_for ?? undefined,
     condition: row.condition ?? undefined,
-    location: { citySlug: row.city_slug, districtSlug: row.district_slug ?? undefined },
+    location: { citySlug: row.city_slug, districtSlug: row.district_slug ?? undefined, districtCustom: row.district_custom ?? undefined },
     lat: row.lat ?? undefined,
     lng: row.lng ?? undefined,
     coordsEstimated: row.coords_estimated ?? false,

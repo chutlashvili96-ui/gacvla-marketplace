@@ -25,10 +25,10 @@ interface ListingCardProps {
 }
 
 export function ListingCard({ listing, t, now, className }: ListingCardProps) {
-  const location = formatLocation(listing.location.citySlug, listing.location.districtSlug);
+  const location = formatLocation(listing.location.citySlug, listing.location.districtSlug, listing.location.districtCustom);
   // Phones show the most specific place only ("ვაკე" instead of "თბილისი, ვაკე").
   const shortLocation =
-    (listing.location.districtSlug && getDistrict(listing.location.districtSlug)?.name) || location;
+    (listing.location.districtSlug && getDistrict(listing.location.districtSlug)?.name) || listing.location.districtCustom || location;
   const published = formatPublished(listing.createdAt, now, t);
 
   return (
