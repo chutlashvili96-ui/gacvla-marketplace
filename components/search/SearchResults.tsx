@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { SaveSearch } from "@/components/search/SaveSearch";
 import Link from "next/link";
-import { SearchX } from "lucide-react";
+import { ChevronDown, Search, SearchX } from "lucide-react";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ListingGrid } from "@/components/listings/ListingGrid";
 import { buttonClasses } from "@/components/ui/Button";
@@ -12,7 +12,6 @@ import type { Dictionary } from "@/lib/i18n";
 import { getPlatformSettings, visibleCategories } from "@/lib/platform-settings";
 import type { CategorySlug, ListingType } from "@/lib/types";
 
-const inputClass = "h-10 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink";
 
 const cityNames = new Set(cities.map((c) => c.slug));
 const sorts = ["relevance", "new", "old", "popular", "price_asc", "price_desc"] as const;
@@ -21,6 +20,20 @@ const sinces = [["day", "ბოლო 24 საათი"], ["week", "ბოლ�
 const price = (v: string) => (/^\d{1,7}$/.test(v) ? parseInt(v, 10) : undefined);
 
 /** Reads the raw URL query into safe, typed search params. */
+/** A pill-shaped select with its label inside; highlighted while a value is applied. */
+function FilterSelect({ label, name, value, always, children }: { label: string; name: string; value?: string; always?: boolean; children: React.ReactNode }) {
+  const active = !always && Boolean(value);
+  return (
+    <label className={`relative flex min-w-[9.5rem] shrink-0 flex-col rounded-2xl px-4 py-2 transition-colors ${active ? "bg-saperavi-tint ring-1 ring-saperavi/40" : "bg-mist ring-1 ring-transparent hover:ring-line-strong"} focus-within:ring-2 focus-within:ring-saperavi`}>
+      <span className={`text-[11px] font-medium ${active ? "text-saperavi" : "text-muted"}`}>{label}</span>
+      <select name={name} defaultValue={value ?? ""} className="w-full cursor-pointer appearance-none bg-transparent pr-6 text-[14px] font-semibold text-ink outline-none">
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+    </label>
+  );
+}
+
 export async function parseSearchQuery(
   query: Record<string, string | string[] | undefined>,
   fixedCategory?: CategorySlug,
@@ -81,75 +94,64 @@ export async function SearchResults({ t, params, basePath, lockedCategory, saved
 
   return (
     <div>
-      <form action={basePath} method="get" className="grid gap-3 rounded-2xl p-4 ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
-        <label className="sm:col-span-2">
-          <span className="sr-only">{t.search.queryLabel}</span>
-          <input className={inputClass} type="search" name="q" defaultValue={params.q} placeholder={t.search.placeholder} maxLength={80} />
-        </label>
-        {!lockedCategory && (
-          <label>
-            <span className="sr-only">კატეგორია</span>
-            <select className={inputClass} name="category" defaultValue={params.category ?? ""}>
-              <option value="">ყველა კატეგორია</option>
-              {categoryOptions.map(({ slug }) => <option key={slug} value={slug}>{t.categories[slug]}</option>)}
-            </select>
+      <form action={basePath} method="get" className="space-y-4">
+        <div className="flex items-center gap-2 rounded-full bg-paper p-1.5 pl-5 shadow-search ring-1 ring-line focus-within:ring-2 focus-within:ring-saperavi">
+          <Search className="size-5 shrink-0 text-muted" aria-hidden="true" />
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">{t.search.queryLabel}</span>
+            <input className="h-11 w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-muted" type="search" name="q" defaultValue={params.q} placeholder={t.search.placeholder} maxLength={80} />
           </label>
-        )}
-        <label>
-          <span className="sr-only">{t.hero.typeFilterLabel}</span>
-          <select className={inputClass} name="type" defaultValue={params.type ?? ""}>
+          <button type="submit" className={buttonClasses({ variant: "primary", className: "h-11 rounded-full px-6" })}>{t.search.submit}</button>
+        </div>
+
+        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+          {!lockedCategory && (
+            <FilterSelect label="კატეგორია" name="category" value={params.category}>
+              <option value="">ყველა</option>
+              {categoryOptions.map(({ slug }) => <option key={slug} value={slug}>{t.categories[slug]}</option>)}
+            </FilterSelect>
+          )}
+          <FilterSelect label={t.hero.typeFilterLabel} name="type" value={params.type}>
             <option value="">{t.hero.anyType}</option>
             {settings.enabledListingTypes.map((type: ListingType) => <option key={type} value={type}>{t.listingTypes[type]}</option>)}
-          </select>
-        </label>
-        <label>
-          <span className="sr-only">{t.search.cityLabel}</span>
-          <select className={inputClass} name="city" defaultValue={params.city ?? ""}>
+          </FilterSelect>
+          <FilterSelect label={t.search.cityLabel} name="city" value={params.city}>
             <option value="">{t.search.allGeorgia}</option>
             {cities.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-          </select>
-        </label>
-        <label>
-          <span className="sr-only">რაიონი</span>
-          <select className={inputClass} name="district" defaultValue={params.district ?? ""}>
-            <option value="">ყველა რაიონი</option>
+          </FilterSelect>
+          <FilterSelect label="რაიონი" name="district" value={params.district}>
+            <option value="">ყველა</option>
             {(params.city ? districtsOf(params.city) : districts).map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}
-          </select>
-        </label>
-        <label>
-          <span className="sr-only">მდგომარეობა</span>
-          <select className={inputClass} name="condition" defaultValue={params.condition ?? ""}>
-            <option value="">ნებისმიერი მდგომარეობა</option>
+          </FilterSelect>
+          <FilterSelect label="მდგომარეობა" name="condition" value={params.condition}>
+            <option value="">ნებისმიერი</option>
             {conditions.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
-          </select>
-        </label>
-        <label>
-          <span className="sr-only">გამოქვეყნების თარიღი</span>
-          <select className={inputClass} name="since" defaultValue={params.since ?? ""}>
-            <option value="">ნებისმიერი თარიღი</option>
+          </FilterSelect>
+          <FilterSelect label="გამოქვეყნდა" name="since" value={params.since}>
+            <option value="">ნებისმიერ დროს</option>
             {sinces.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
-          </select>
-        </label>
-        {settings.paymentsEnabled && (
-          <div className="flex gap-2">
-            <input className={inputClass} type="number" name="min" min={0} inputMode="numeric" defaultValue={params.minPrice} placeholder="ფასი: მინ ₾" aria-label="მინიმალური ფასი" />
-            <input className={inputClass} type="number" name="max" min={0} inputMode="numeric" defaultValue={params.maxPrice} placeholder="მაქს ₾" aria-label="მაქსიმალური ფასი" />
-          </div>
-        )}
-        <label>
-          <span className="sr-only">დალაგება</span>
-          <select className={inputClass} name="sort" defaultValue={params.sort ?? "new"}>
+          </FilterSelect>
+          {settings.paymentsEnabled && (
+            <div className="flex items-center gap-2 rounded-2xl bg-mist px-4 py-2 ring-1 ring-transparent">
+              <span className="text-[11px] font-medium text-muted">ფასი ₾</span>
+              <input className="w-16 bg-transparent text-[14px] font-medium text-ink outline-none placeholder:text-muted" type="number" name="min" min={0} inputMode="numeric" defaultValue={params.minPrice} placeholder="მინ" aria-label="მინიმალური ფასი" />
+              <span className="text-muted" aria-hidden="true">–</span>
+              <input className="w-16 bg-transparent text-[14px] font-medium text-ink outline-none placeholder:text-muted" type="number" name="max" min={0} inputMode="numeric" defaultValue={params.maxPrice} placeholder="მაქს" aria-label="მაქსიმალური ფასი" />
+            </div>
+          )}
+          <FilterSelect label="დალაგება" name="sort" value={params.sort} always>
             <option value="relevance">ყველაზე შესაბამისი</option>
             <option value="new">ახალი პირველი</option>
             <option value="old">ძველი პირველი</option>
             <option value="popular">პოპულარული პირველი</option>
             {settings.paymentsEnabled && <option value="price_asc">ფასი: ზრდადობით</option>}
             {settings.paymentsEnabled && <option value="price_desc">ფასი: კლებადობით</option>}
-          </select>
-        </label>
-        <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
-          <button type="submit" className={buttonClasses({ variant: "primary" })}>{t.search.submit}</button>
-          <Link href={basePath} className={buttonClasses({ variant: "secondary" })}>გასუფთავება</Link>
+          </FilterSelect>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <button type="submit" className={buttonClasses({ variant: "secondary", className: "rounded-full" })}>ფილტრების გამოყენება</button>
+          <Link href={basePath} className="text-[14px] font-medium text-slate underline-offset-4 hover:text-ink hover:underline">გასუფთავება</Link>
         </div>
       </form>
 
