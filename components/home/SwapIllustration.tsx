@@ -23,7 +23,7 @@ export function SwapIllustration({
       <div className="relative h-[380px]">
         <MiniCard t={t} listing={give} className="absolute left-0 top-4 w-[58%] " />
         <MiniCard t={t} listing={get} className="absolute bottom-2 right-0 w-[58%] " />
-        <span className="absolute left-1/2 top-1/2 z-10 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-exchange text-white shadow-[0_10px_30px_-8px_rgb(43_86_199/0.6)] ring-[6px] ring-mist">
+        <span className="absolute left-1/2 top-1/2 z-10 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-exchange text-white shadow-[0_10px_30px_-8px_rgb(8_127_91/0.5)] ring-[6px] ring-paper">
           <ArrowLeftRight className="size-7" strokeWidth={2.2} aria-hidden="true" />
         </span>
       </div>

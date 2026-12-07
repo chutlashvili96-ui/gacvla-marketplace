@@ -122,6 +122,15 @@ export async function getPopularListings(limit = 10): Promise<Listing[]> {
   return (await applySettings([...sampleListings])).sort((a, b) => b.views - a.views).slice(0, limit);
 }
 
+export async function getExchangeListings(limit = 8): Promise<Listing[]> {
+  const rows = await queryListings({ limit, type: "exchange" });
+  if (rows) return rows;
+  return (await applySettings(sampleListings))
+    .filter((l) => l.type === "exchange")
+    .sort(byNewest)
+    .slice(0, limit);
+}
+
 export async function getFreeListings(limit = 8): Promise<Listing[]> {
   const rows = await queryListings({ limit, type: "free" });
   if (rows) return rows;
