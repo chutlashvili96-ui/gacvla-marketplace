@@ -64,7 +64,7 @@ export function Hero({ t, swap, shortcuts }: HeroProps) {
           </div>
         </div>
 
-        <div className="hidden lg:block">
+        <div className="hidden rounded-[32px] bg-graphite p-8 ring-1 ring-black/10 lg:block xl:p-10">
           <SwapIllustration t={t} give={swap[0]} get={swap[1]} />
         </div>
       </Container>

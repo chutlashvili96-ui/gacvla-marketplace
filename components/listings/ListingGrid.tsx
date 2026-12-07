@@ -6,7 +6,7 @@ export function ListingGrid({ children, className }: { children: ReactNode; clas
   return (
     <div
       className={clsx(
-        "grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5",
+        "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4",
         className,
       )}
     >

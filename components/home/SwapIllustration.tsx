@@ -27,7 +27,7 @@ export function SwapIllustration({
           <ArrowLeftRight className="size-7" strokeWidth={2.2} aria-hidden="true" />
         </span>
       </div>
-      <figcaption className="mt-4 text-center text-[13.5px] text-slate">
+      <figcaption className="mt-4 text-center text-[13.5px] text-white/60">
         {t.hero.swapCaption}
       </figcaption>
     </figure>

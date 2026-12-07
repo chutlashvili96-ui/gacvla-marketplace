@@ -1,9 +1,9 @@
 import clsx from "clsx";
 import Link from "next/link";
-import { Camera, MapPin } from "lucide-react";
+import { ArrowRight, Camera, MapPin } from "lucide-react";
 import { FavoriteButton } from "./FavoriteButton";
 import { ListingMedia } from "./ListingMedia";
-import { ListingTypeBadge } from "./ListingTypeBadge";
+import { ListingTypeBadge, listingTypeStyles } from "./ListingTypeBadge";
 import { formatListingPrice, formatPublished } from "@/lib/format";
 import { formatLocation, getDistrict } from "@/lib/data/locations";
 import { routes } from "@/lib/routes";
@@ -32,25 +32,22 @@ export function ListingCard({ listing, t, now, className }: ListingCardProps) {
   const published = formatPublished(listing.createdAt, now, t);
 
   return (
-    <article className={clsx("group relative", className)}>
-      <Link
-        href={routes.listing(listing.id)}
-        className="block rounded-[var(--radius-card)] focus-visible:outline-offset-4"
-      >
-        <div className="relative overflow-hidden rounded-[var(--radius-media)] ring-1 ring-inset ring-black/[0.04]">
+    <article className={clsx("group relative overflow-hidden rounded-[24px] border border-line bg-paper transition-shadow duration-300 hover:shadow-lift", className)}>
+      <Link href={routes.listing(listing.id)} className="block focus-visible:outline-offset-[-3px]">
+        <div className="relative overflow-hidden">
           <ListingMedia
             listing={listing}
             alt={listing.title}
-            className="transition-transform duration-300 ease-out group-hover:scale-[1.025]"
+            className="rounded-none transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
           <ListingTypeBadge
             type={listing.type}
             label={t.listingTypes[listing.type]}
             variant="overlay"
-            className="absolute left-2.5 top-2.5"
+            className="absolute left-3 top-3"
           />
           {listing.imageCount > 1 && (
-            <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-md bg-ink/70 px-1.5 py-0.5 text-[11px] font-semibold text-white tabular backdrop-blur">
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-md bg-ink/70 px-1.5 py-0.5 text-[11px] font-semibold text-white tabular backdrop-blur">
               <Camera className="size-3" aria-hidden="true" />
               {listing.imageCount}
               <span className="sr-only">{t.listing.photos}</span>
@@ -58,32 +55,31 @@ export function ListingCard({ listing, t, now, className }: ListingCardProps) {
           )}
         </div>
 
-        <div className="px-0.5 pt-3">
-          <p
-            className={clsx(
-              "tabular text-[16.5px] font-bold leading-tight tracking-[-0.01em]",
-              priceColor[listing.type],
-            )}
-          >
-            {formatListingPrice(listing, t)}
-            {listing.negotiable && listing.type === "sell" && (
-              <span className="ml-1.5 hidden align-middle text-[11.5px] sm:inline font-medium tracking-normal text-muted">
-                {t.listing.negotiable}
-              </span>
-            )}
-          </p>
-          <h3 className="mt-1 line-clamp-2 min-h-[2.7em] text-[14px] font-medium leading-[1.35] text-ink-soft group-hover:text-ink">
+        <div>
+          <h3 className="type-heading line-clamp-2 min-h-[2.5em] px-4 pt-4 text-[16px] font-semibold leading-[1.25] text-ink sm:px-5 sm:text-[17px]">
             {listing.title}
           </h3>
-          <div className="mt-2 flex items-center justify-between gap-2 text-[12.5px] text-muted">
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-[13px] sm:px-5">
+            <span className="truncate font-semibold text-ink">{t.categories[listing.category]}</span>
+            <span className={clsx("tabular font-medium", priceColor[listing.type])}>
+              {formatListingPrice(listing, t)}
+              {listing.negotiable && listing.type === "sell" && (
+                <span className="ml-1.5 hidden text-[11.5px] font-medium text-muted sm:inline">{t.listing.negotiable}</span>
+              )}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-[12.5px] text-slate sm:px-5">
             <span className="flex min-w-0 items-center gap-1">
               <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate sm:hidden">{shortLocation}</span>
-              <span className="hidden truncate sm:inline">{location}</span>
+              <span className="truncate">{shortLocation}</span>
             </span>
             <time dateTime={listing.createdAt} className="shrink-0 tabular">
               {published}
             </time>
+          </div>
+          <div className="flex items-center justify-between px-4 pb-4 pt-1 sm:px-5">
+            <span className={clsx("h-[3px] w-10 rounded-full", listingTypeStyles[listing.type].dot)} aria-hidden="true" />
+            <ArrowRight className="size-4 text-ink transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
           </div>
         </div>
       </Link>
@@ -92,7 +88,7 @@ export function ListingCard({ listing, t, now, className }: ListingCardProps) {
         listingId={listing.id}
         addLabel={t.listing.addFavorite}
         removeLabel={t.listing.removeFavorite}
-        className="absolute right-2.5 top-2.5"
+        className="absolute right-3 top-3"
       />
     </article>
   );
