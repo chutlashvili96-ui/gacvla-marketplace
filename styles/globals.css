@@ -133,3 +133,25 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Soft colour wash behind the hero: slow drift, static when motion is reduced. */
+@layer components {
+  .hero-wash {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 70% at 85% 10%, rgb(18 184 134 / 0.34), transparent 60%),
+      radial-gradient(50% 60% at 60% 90%, rgb(255 196 87 / 0.36), transparent 62%),
+      radial-gradient(45% 55% at 100% 70%, rgb(124 108 255 / 0.20), transparent 60%),
+      radial-gradient(40% 50% at 0% 100%, rgb(18 184 134 / 0.12), transparent 60%);
+    background-size: 140% 140%;
+    animation: wash-drift 18s ease-in-out infinite alternate;
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  }
+}
+@keyframes wash-drift {
+  from { background-position: 0% 0%; }
+  to { background-position: 30% 20%; }
+}

@@ -18,12 +18,13 @@ interface HeroProps {
 
 export function Hero({ t, swap, shortcuts }: HeroProps) {
   return (
-    <section aria-labelledby="hero-title" className="border-b border-line bg-gradient-to-b from-saperavi-tint/60 to-paper">
+    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden border-b border-line">
+      <div className="hero-wash -z-10" aria-hidden="true" />
       <Container className="grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14 lg:py-16 xl:py-20">
         <div className="min-w-0">
           <h1
             id="hero-title"
-            className="type-display max-w-[14ch] text-[2.6rem] text-ink sm:text-[3.2rem] lg:text-[3.6rem] xl:text-[4rem]"
+            className="type-display max-w-[13ch] text-[2.6rem] text-ink sm:text-[3.2rem] lg:text-[3.6rem] xl:text-[4rem]"
           >
             {t.hero.title}
           </h1>

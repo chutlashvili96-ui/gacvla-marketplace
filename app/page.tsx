@@ -5,7 +5,7 @@ import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { SectionHeader } from "@/components/home/SectionHeader";
 import { NearbyListings } from "@/components/home/NearbyListings";
 import { PostAdBanner } from "@/components/home/PostAdBanner";
-import { TrustSection } from "@/components/home/TrustSection";
+import { HowItWorks } from "@/components/home/HowItWorks";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ListingGrid } from "@/components/listings/ListingGrid";
 import { ListingRail } from "@/components/listings/ListingRail";
@@ -74,6 +74,8 @@ async function HomeContent() {
   return (
     <>
       <Hero t={t} swap={[swapGive, swapGet]} shortcuts={heroShortcuts.filter((slug) => isCategoryEnabled(settings, slug))} />
+
+      <HowItWorks />
 
       <CategoryGrid t={t} categories={visibleCategories(settings)} />
 
@@ -182,8 +184,6 @@ async function HomeContent() {
           </ListingRail>
         </Container>
       </section>
-
-      <TrustSection />
 
       <PostAdBanner t={t} />
     </>
