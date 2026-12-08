@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 
 export interface WizardStep {
@@ -24,6 +24,7 @@ export function ListingWizard({ steps, submitLabel, footnote }: { steps: WizardS
   const [step, setStep] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const panels = useRef<(HTMLDivElement | null)[]>([]);
+  const stepChangedAt = useRef(0);
   const last = steps.length - 1;
 
   function valid(i: number) {
@@ -35,6 +36,7 @@ export function ListingWizard({ steps, submitLabel, footnote }: { steps: WizardS
   }
 
   function go(to: number) {
+    stepChangedAt.current = Date.now();
     setStep(to);
     requestAnimationFrame(() => {
       // Leaflet needs to re-measure its box after the step becomes visible.
@@ -47,11 +49,18 @@ export function ListingWizard({ steps, submitLabel, footnote }: { steps: WizardS
   function next() { if (valid(step)) go(Math.min(step + 1, last)); }
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    if (!enhanced || step === last || e.key !== "Enter") return;
+    if (!enhanced || e.key !== "Enter") return;
     const el = e.target as HTMLElement;
     if (el.tagName === "TEXTAREA" || el.tagName === "BUTTON") return;
+    // Enter in a field moves on; it never publishes by accident.
     e.preventDefault();
-    next();
+    if (step < last) next();
+  }
+
+  function publish(e: MouseEvent<HTMLButtonElement>) {
+    // A tap that moved us to this step must not also press "publish" (the buttons share a spot).
+    if (Date.now() - stepChangedAt.current < 700) return;
+    e.currentTarget.form?.requestSubmit();
   }
 
   return (
@@ -90,11 +99,11 @@ export function ListingWizard({ steps, submitLabel, footnote }: { steps: WizardS
           </button>
         )}
         {enhanced && step < last ? (
-          <button type="button" onClick={next} className={clsx(buttonClasses({ variant: "primary" }), "ml-auto")}>
+          <button key="next" type="button" onClick={next} className={clsx(buttonClasses({ variant: "primary" }), "ml-auto")}>
             შემდეგი <ArrowRight className="size-4" aria-hidden="true" />
           </button>
         ) : (
-          <button type="submit" className={clsx(buttonClasses({ variant: "primary" }), "ml-auto")}>{submitLabel}</button>
+          <button key="publish" type={enhanced ? "button" : "submit"} onClick={enhanced ? publish : undefined} className={clsx(buttonClasses({ variant: "primary" }), "ml-auto")}>{submitLabel}</button>
         )}
       </div>
       {footnote && (!enhanced || step === last) && <div className="mt-4 text-[12.5px] text-muted">{footnote}</div>}
