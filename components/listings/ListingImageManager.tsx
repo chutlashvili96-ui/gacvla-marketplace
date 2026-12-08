@@ -3,12 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
-import { resizeImage } from "@/lib/image-resize";
+import { MAX_PHOTOS, photoSelectionError, uploadListingPhoto } from "@/lib/listing-photos";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-
-const MAX_PHOTOS = 6;
-const MAX_FILE_SIZE = 30 * 1024 * 1024; // originals are shrunk in the browser before upload
-const ACCEPTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 interface ListingPhoto {
   id: string;
@@ -54,13 +50,9 @@ export function ListingImageManager({ listingId }: { listingId: string }) {
     if (!files?.length) return;
     setMessage("");
     const selected = Array.from(files);
-    if (photos.length + selected.length > MAX_PHOTOS) {
-      setMessage(`ერთ განცხადებაზე მაქსიმუმ ${MAX_PHOTOS} ფოტოს დამატება შეიძლება.`);
-      return;
-    }
-    const invalid = selected.find((file) => !ACCEPTED_TYPES.has(file.type) || file.size > MAX_FILE_SIZE);
-    if (invalid) {
-      setMessage("აირჩიე JPG, PNG ან WebP ფოტო; თითოეული მაქსიმუმ 30 MB.");
+    const problem = photoSelectionError(photos.length, selected);
+    if (problem) {
+      setMessage(problem);
       return;
     }
     const supabase = createSupabaseBrowserClient();
@@ -73,27 +65,9 @@ export function ListingImageManager({ listingId }: { listingId: string }) {
     try {
       let nextPosition = photos.length;
       for (const original of selected) {
-        const file = await resizeImage(original);
-        const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
-        const path = `${listingId}/${crypto.randomUUID()}.${extension}`;
-        const { error: uploadError } = await supabase.storage.from("listing-images").upload(path, file, {
-          cacheControl: "31536000",
-          contentType: file.type,
-          upsert: false,
-        });
-        if (uploadError) throw uploadError;
-
-        const { data, error: rowError } = await supabase.from("listing_images").insert({
-          listing_id: listingId,
-          storage_path: path,
-          position: nextPosition++,
-        }).select("id").single();
-        if (rowError || !data) {
-          await supabase.storage.from("listing-images").remove([path]);
-          throw rowError ?? new Error("Photo record could not be saved");
-        }
+        const { id, path } = await uploadListingPhoto(supabase, listingId, original, nextPosition++);
         setPhotos((current) => [...current, {
-          id: data.id,
+          id,
           path,
           url: supabase.storage.from("listing-images").getPublicUrl(path).data.publicUrl,
         }]);

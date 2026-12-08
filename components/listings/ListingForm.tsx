@@ -22,6 +22,8 @@ interface ListingFormProps {
   action: (formData: FormData) => Promise<void>;
   settings: PlatformSettings;
   submitLabel: string;
+  /** Step-by-step create flow with a photo step; omitted when editing. */
+  createWithPhotos?: (formData: FormData) => Promise<{ ok: true; id: string } | { ok: false; message: string }>;
   /** Existing listing when editing. */
   listing?: Listing;
 }
@@ -31,7 +33,7 @@ interface ListingFormProps {
  * enabled in platform settings, and price fields only while payments are on.
  * Type-dependent fields are toggled with CSS :has(), so the form works without JavaScript.
  */
-export function ListingForm({ action, settings, submitLabel, listing }: ListingFormProps) {
+export function ListingForm({ action, settings, submitLabel, listing, createWithPhotos }: ListingFormProps) {
   const types = typeOrder.filter((type) => settings.enabledListingTypes.includes(type));
   const currentType = listing && types.includes(listing.type) ? listing.type : types[0];
   const priced = settings.paymentsEnabled;
@@ -132,7 +134,7 @@ export function ListingForm({ action, settings, submitLabel, listing }: ListingF
       {listing && <input type="hidden" name="listingId" value={listing.id} />}
       <ListingWizard
         submitLabel={submitLabel}
-        footnote={listing ? undefined : "ფოტოების დამატება (მაქსიმუმ 6) გამოქვეყნების შემდეგ შეგეძლება."}
+        createWithPhotos={createWithPhotos}
         steps={[
           { short: "ტიპი", title: "რას აქვეყნებ?", lead: "აირჩიე, რისთვის დებ განცხადებას, და კატეგორია.", node: stepType },
           { short: "დეტალები", title: "აღწერე ნივთი", lead: "კარგი სათაური და აღწერა უფრო სწრაფად პოულობს მსურველს.", node: stepDetails },
