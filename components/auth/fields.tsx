@@ -80,7 +80,7 @@ export function SubmitButton({ children, pendingLabel }: { children: ReactNode; 
       type="submit"
       disabled={pending}
       aria-disabled={pending}
-      className="inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-control)] bg-saperavi text-[15px] font-semibold text-white transition-colors hover:bg-saperavi-deep disabled:cursor-wait disabled:opacity-70"
+      className="inline-flex h-12 w-full items-center justify-center rounded-full bg-saperavi text-[15px] font-semibold text-white transition-colors hover:bg-saperavi-deep disabled:cursor-wait disabled:opacity-70"
     >
       {pending ? pendingLabel : children}
     </button>

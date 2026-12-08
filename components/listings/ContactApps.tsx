@@ -15,7 +15,7 @@ export async function ContactApps({ listingId, title }: { listingId: string; tit
   const wa = whatsappLink(row.whatsapp_phone, `გამარჯობა! გაცვლა-გამოცვლაზე შენი განცხადება მაინტერესებს: ${title}`);
   const tg = telegramLink(row.telegram_username, row.telegram_phone);
   if (!wa && !tg) return null;
-  const btn = "inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-paper px-4 text-sm font-semibold text-ink ring-1 ring-line-strong hover:bg-mist";
+  const btn = "inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-paper px-4 text-sm font-semibold text-ink ring-1 ring-line-strong hover:bg-mist";
   return (
     <div className="mt-4">
       <p className="mb-2 text-[13px] font-semibold text-slate">ან დაუკავშირდი პირდაპირ:</p>

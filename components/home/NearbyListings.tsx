@@ -31,7 +31,7 @@ export function NearbyListings({ districts, items, allLabel, emptyLabel, filterL
   const chip = (active: boolean) =>
     clsx(
       "h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-medium transition-colors",
-      active ? "bg-ink text-white" : "bg-mist text-ink-soft hover:bg-cloud hover:text-ink",
+      active ? "bg-ink text-white ring-1 ring-ink" : "bg-paper text-ink-soft ring-1 ring-line hover:text-ink hover:ring-line-strong",
     );
 
   return (
@@ -64,9 +64,9 @@ export function NearbyListings({ districts, items, allLabel, emptyLabel, filterL
           ))}
         </div>
       ) : (
-        <p className="rounded-[var(--radius-card)] bg-mist px-6 py-10 text-center text-[14.5px] text-slate">
-          {emptyLabel}
-        </p>
+        <div className="flex min-h-40 items-center justify-center rounded-[var(--radius-card)] border border-dashed border-line-strong px-6 py-12 text-center">
+          <p className="max-w-[44ch] text-[14.5px] leading-relaxed text-slate">{emptyLabel}</p>
+        </div>
       )}
     </div>
   );

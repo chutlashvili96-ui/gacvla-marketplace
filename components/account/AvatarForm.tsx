@@ -5,7 +5,7 @@ import { updateAvatar } from "@/app/account/actions";
 import { Avatar } from "@/components/ui/Avatar";
 import { resizeImage } from "@/lib/image-resize";
 
-const button = "inline-flex h-9 items-center justify-center rounded-[var(--radius-control)] px-4 text-[13px] font-semibold text-ink ring-1 ring-line-strong hover:bg-mist disabled:opacity-60";
+const button = "inline-flex h-9 items-center justify-center rounded-full px-4 text-[13px] font-semibold text-ink ring-1 ring-line-strong hover:bg-mist disabled:opacity-60";
 
 /**
  * Profile picture form. The photo is shrunk to a 512 px JPEG in the browser when the button is pressed

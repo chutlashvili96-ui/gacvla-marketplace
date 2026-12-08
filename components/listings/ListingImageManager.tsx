@@ -155,7 +155,7 @@ export function ListingImageManager({ listingId }: { listingId: string }) {
           <h2 id="listing-photos-title" className="type-heading text-xl text-ink">განცხადების ფოტოები</h2>
           <p className="mt-1 text-sm text-slate">JPG, PNG ან WebP · ფოტო ავტომატურად დაპატარავდება · სულ 6 ფოტო · პირველი ფოტო მთავარია</p>
         </div>
-        <label className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] bg-saperavi px-4 text-sm font-semibold text-white hover:bg-saperavi-deep ${busy || loading || photos.length >= MAX_PHOTOS ? "pointer-events-none opacity-50" : ""}`}>
+        <label className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-saperavi px-4 text-sm font-semibold text-white hover:bg-saperavi-deep ${busy || loading || photos.length >= MAX_PHOTOS ? "pointer-events-none opacity-50" : ""}`}>
           {busy ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <ImagePlus className="size-4" aria-hidden="true" />}
           ფოტოს დამატება
           <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={busy || loading || photos.length >= MAX_PHOTOS} onChange={(event) => { void uploadPhotos(event.currentTarget.files); event.currentTarget.value = ""; }} />

@@ -27,15 +27,15 @@ export function NearMe({ initialRadius = 5, compact = false }: { initialRadius?:
   }
 
   return (
-    <div className={compact ? "" : "rounded-2xl bg-mist p-5"}>
+    <div className={compact ? "" : "rounded-[var(--radius-card)] bg-paper p-5 ring-1 ring-line sm:p-6"}>
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1.5">
           <span className="text-[13px] font-semibold text-ink-soft">რადიუსი</span>
-          <select value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="h-11 rounded-[var(--radius-control)] bg-paper px-3 text-sm ring-1 ring-line-strong">
+          <select value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="h-11 cursor-pointer rounded-full bg-paper px-4 text-sm font-medium text-ink outline-none ring-1 ring-line transition-shadow hover:ring-line-strong focus:ring-2 focus:ring-saperavi">
             {nearbyRadii.map((r) => <option key={r} value={r}>{r} კმ</option>)}
           </select>
         </label>
-        <button type="button" onClick={go} disabled={state === "locating"} className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] bg-ink px-5 text-sm font-semibold text-paper disabled:opacity-60">
+        <button type="button" onClick={go} disabled={state === "locating"} className="inline-flex h-11 items-center gap-2 rounded-full bg-saperavi px-5 text-sm font-semibold text-white transition-colors hover:bg-saperavi-deep disabled:opacity-60">
           <LocateFixed className="size-4" aria-hidden="true" /> {state === "locating" ? "მდებარეობა მოწმდება…" : "მაჩვენე ჩემ გარშემო"}
         </button>
       </div>
