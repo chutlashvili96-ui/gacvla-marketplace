@@ -37,7 +37,7 @@ async function NewListingContent({ searchParams }: { searchParams: PageProps<"/l
         </p>
         {message && <div className="mt-5 max-w-3xl"><FormMessage tone="error">{message}</FormMessage></div>}
         <ListingForm action={createListing} settings={settings} submitLabel="განცხადების გამოქვეყნება" />
-        <p className="mt-4 max-w-3xl text-[12.5px] text-muted">ავტომობილები და უძრავი ქონება აქ არ განთავსდება. გამოქვეყნების შემდეგ შეძლებ ფოტოების დამატებას (მაქსიმუმ 6).</p>
+        <p className="mt-4 max-w-3xl text-[12.5px] text-muted">ავტომობილები და უძრავი ქონება აქ არ განთავსდება.</p>
       </Container>
     </RequireUser>
   );
