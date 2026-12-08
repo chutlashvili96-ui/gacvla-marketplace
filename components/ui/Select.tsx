@@ -10,11 +10,13 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 
 interface Opt { value: string; label: string; disabled: boolean }
 
@@ -57,6 +59,9 @@ export function Select({ name, children, defaultValue = "", required, id, classN
   const uid = useId();
   const nativeRef = useRef<HTMLSelectElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<CSSProperties | null>(null);
   const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -66,9 +71,35 @@ export function Select({ name, children, defaultValue = "", required, id, classN
 
   useEffect(() => {
     if (!open) return;
-    const close = (e: globalThis.MouseEvent) => { if (!rootRef.current?.contains(e.target as Node)) setOpen(false); };
+    const close = (e: globalThis.MouseEvent) => {
+      const t = e.target as Node;
+      if (!rootRef.current?.contains(t) && !panelRef.current?.contains(t)) setOpen(false);
+    };
+    // The panel is drawn in <body> so no parent (map, card, overflow) can hide it.
+    const place = () => {
+      const r = btnRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const below = window.innerHeight - r.bottom - 16;
+      const above = r.top - 16;
+      const up = below < 200 && above > below;
+      const maxHeight = Math.max(120, Math.min(256, up ? above : below));
+      setPos({
+        position: "fixed",
+        left: Math.max(8, Math.min(r.left, window.innerWidth - 8 - Math.max(r.width, 160))),
+        minWidth: r.width,
+        maxHeight,
+        ...(up ? { bottom: window.innerHeight - r.top + 8 } : { top: r.bottom + 8 }),
+      });
+    };
+    place();
     document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
   }, [open]);
 
   function choose(v: string) {
@@ -120,6 +151,7 @@ export function Select({ name, children, defaultValue = "", required, id, classN
   return (
     <div ref={rootRef} className="relative h-full w-full">
       <button
+        ref={btnRef}
         type="button"
         id={id}
         role="combobox"
@@ -155,13 +187,15 @@ export function Select({ name, children, defaultValue = "", required, id, classN
         {children}
       </select>
 
-      {open && (
+      {open && pos && createPortal(
         <div
+          ref={panelRef}
+          style={pos}
           id={`${uid}-list`}
           role="listbox"
           onMouseDown={(e) => e.preventDefault()}
           className={clsx(
-            "absolute left-0 top-full z-[2000] mt-2 max-h-64 min-w-full w-max max-w-[min(22rem,85vw)] overflow-y-auto rounded-2xl bg-paper p-1.5 shadow-[0_12px_40px_-8px_rgba(16,27,25,0.22)] ring-1 ring-line",
+            "z-[2000] w-max max-w-[min(22rem,85vw)] overflow-y-auto rounded-2xl bg-paper p-1.5 shadow-[0_12px_40px_-8px_rgba(16,27,25,0.22)] ring-1 ring-line",
             panelClassName,
           )}
         >
@@ -183,7 +217,8 @@ export function Select({ name, children, defaultValue = "", required, id, classN
               {o.value === value && !o.disabled && <Check className="size-4 shrink-0 text-saperavi" aria-hidden="true" />}
             </div>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );
