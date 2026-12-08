@@ -1,9 +1,14 @@
 "use client";
 
 import clsx from "clsx";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, Check, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/Button";
+import { resizeImage } from "@/lib/image-resize";
+import { MAX_PHOTOS, photoSelectionError, uploadListingPhoto } from "@/lib/listing-photos";
+import { routes } from "@/lib/routes";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export interface WizardStep {
   title: string;
@@ -13,24 +18,52 @@ export interface WizardStep {
   node: ReactNode;
 }
 
+interface PickedPhoto { key: string; file: File; url: string }
+
+type CreateWithPhotos = (formData: FormData) => Promise<{ ok: true; id: string } | { ok: false; message: string }>;
+
+interface ListingWizardProps {
+  steps: WizardStep[];
+  submitLabel: string;
+  /** When set, a final photo step is added and the listing is created through this action. */
+  createWithPhotos?: CreateWithPhotos;
+}
+
 /**
  * Shows the form's parts one step at a time. Every step stays in the page (only hidden),
  * so all fields are submitted together. Before JavaScript loads, all steps are visible
- * one under another, so the form still works.
+ * one under another and the form posts normally.
  */
-export function ListingWizard({ steps, submitLabel, footnote }: { steps: WizardStep[]; submitLabel: string; footnote?: ReactNode }) {
+export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingWizardProps) {
+  const router = useRouter();
   // false while the server renders and during hydration, true afterwards.
   const enhanced = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [step, setStep] = useState(0);
+  const [photos, setPhotos] = useState<PickedPhoto[]>([]);
+  const [photoNote, setPhotoNote] = useState("");
+  const [picking, setPicking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [error, setError] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
   const panels = useRef<(HTMLDivElement | null)[]>([]);
   const stepChangedAt = useRef(0);
-  const last = steps.length - 1;
+  const photosRef = useRef<PickedPhoto[]>([]);
 
-  function valid(i: number) {
+  const withPhotos = Boolean(createWithPhotos) && enhanced;
+  const total = steps.length + (withPhotos ? 1 : 0);
+  const last = total - 1;
+  const names = [...steps.map((s) => s.short), ...(withPhotos ? ["ფოტოები"] : [])];
+
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
+  useEffect(() => () => { photosRef.current.forEach((p) => URL.revokeObjectURL(p.url)); }, []);
+
+  function valid(i: number, report = true) {
     const fields = panels.current[i]?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea") ?? [];
     for (const f of Array.from(fields)) {
-      if (!f.checkValidity()) { f.reportValidity(); return false; }
+      if (!f.checkValidity()) { if (report) f.reportValidity(); return false; }
     }
     return true;
   }
@@ -46,7 +79,7 @@ export function ListingWizard({ steps, submitLabel, footnote }: { steps: WizardS
     });
   }
 
-  function next() { if (valid(step)) go(Math.min(step + 1, last)); }
+  function next() { if (step >= steps.length || valid(step)) go(Math.min(step + 1, last)); }
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (!enhanced || e.key !== "Enter") return;
@@ -57,26 +90,87 @@ export function ListingWizard({ steps, submitLabel, footnote }: { steps: WizardS
     if (step < last) next();
   }
 
-  function publish(e: MouseEvent<HTMLButtonElement>) {
+  async function pick(files: FileList | null) {
+    if (!files?.length) return;
+    setPhotoNote("");
+    const chosen = Array.from(files);
+    const problem = photoSelectionError(photos.length, chosen);
+    if (problem) { setPhotoNote(problem); return; }
+    setPicking(true);
+    const added: PickedPhoto[] = [];
+    for (const original of chosen) {
+      const file = await resizeImage(original);
+      added.push({ key: crypto.randomUUID(), file, url: URL.createObjectURL(file) });
+    }
+    setPhotos((cur) => [...cur, ...added]);
+    setPicking(false);
+  }
+
+  function removePhoto(key: string) {
+    setPhotos((cur) => {
+      cur.filter((p) => p.key === key).forEach((p) => URL.revokeObjectURL(p.url));
+      return cur.filter((p) => p.key !== key);
+    });
+  }
+
+  function makeMain(key: string) {
+    setPhotos((cur) => {
+      const chosen = cur.find((p) => p.key === key);
+      return chosen ? [chosen, ...cur.filter((p) => p.key !== key)] : cur;
+    });
+  }
+
+  async function publish(e: MouseEvent<HTMLButtonElement>) {
     // A tap that moved us to this step must not also press "publish" (the buttons share a spot).
-    if (Date.now() - stepChangedAt.current < 700) return;
-    e.currentTarget.form?.requestSubmit();
+    if (Date.now() - stepChangedAt.current < 700 || busy) return;
+    const form = e.currentTarget.form;
+    if (!form) return;
+
+    if (!createWithPhotos) { form.requestSubmit(); return; }
+
+    const bad = steps.findIndex((_, i) => !valid(i, false));
+    if (bad >= 0) { go(bad); requestAnimationFrame(() => valid(bad)); return; }
+
+    setBusy(true);
+    setError("");
+    setProgress("განცხადება ქვეყნდება…");
+    const result = await createWithPhotos(new FormData(form));
+    if (!result.ok) { setBusy(false); setProgress(""); setError(result.message); return; }
+
+    let failed = false;
+    if (photos.length) {
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) failed = true;
+      else {
+        for (let i = 0; i < photos.length; i++) {
+          setProgress(`ფოტო იტვირთება: ${i + 1} / ${photos.length}`);
+          try { await uploadListingPhoto(supabase, result.id, photos[i].file, i); }
+          catch (err) { console.error("Photo upload failed:", err instanceof Error ? err.message : "unknown"); failed = true; break; }
+        }
+      }
+    }
+    router.push(failed ? `${routes.editListing(result.id)}?created=1&photos=failed` : routes.listing(result.id));
   }
 
   return (
     <div ref={rootRef} onKeyDown={onKeyDown} className="scroll-mt-40 sm:col-span-2">
       {enhanced && (
-        <ol className="mb-8 grid grid-cols-3 gap-2" aria-label="ნაბიჯები">
-          {steps.map((s, i) => (
-            <li key={s.short} aria-current={i === step ? "step" : undefined}>
+        <ol className="mb-8 grid gap-2" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }} aria-label="ნაბიჯები">
+          {names.map((name, i) => (
+            <li key={name} aria-current={i === step ? "step" : undefined}>
               <div className={clsx("h-1.5 rounded-full transition-colors", i <= step ? "bg-saperavi" : "bg-line")} />
-              <div className={clsx("mt-2 flex items-center gap-1.5 text-[13px] font-semibold", i === step ? "text-ink" : "text-muted")}>
+              <div className={clsx("mt-2 hidden items-center gap-1.5 text-[13px] font-semibold sm:flex", i === step ? "text-ink" : "text-muted")}>
                 {i < step ? <Check className="size-3.5 text-saperavi" aria-hidden="true" /> : <span className="tabular-nums">{i + 1}</span>}
-                <span className="truncate">{s.short}</span>
+                <span className="truncate">{name}</span>
               </div>
             </li>
           ))}
         </ol>
+      )}
+      {enhanced && (
+        <p className="-mt-5 mb-8 text-[13px] font-semibold text-ink sm:hidden">
+          <span className="tabular-nums text-slate">{step + 1} / {total}</span> · {names[step]}
+        </p>
       )}
 
       {steps.map((s, i) => (
@@ -92,21 +186,66 @@ export function ListingWizard({ steps, submitLabel, footnote }: { steps: WizardS
         </div>
       ))}
 
+      {withPhotos && (
+        <div hidden={step !== steps.length}>
+          <h2 className="type-heading text-xl text-ink sm:text-2xl">დაამატე ფოტოები</h2>
+          <p className="mt-1.5 text-[14.5px] leading-relaxed text-slate">ფოტოიანი განცხადება ბევრად უფრო ხშირად იპოვნება. შეგიძლია გამოტოვო და მოგვიანებით დაამატო.</p>
+
+          <div className="mt-6">
+            {photos.length > 0 && (
+              <ul className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {photos.map((p, i) => (
+                  <li key={p.key} className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-media)] bg-mist ring-1 ring-line">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.url} alt={`არჩეული ფოტო ${i + 1}`} className="size-full object-cover" />
+                    {i === 0
+                      ? <span className="absolute left-2 top-2 rounded-full bg-saperavi px-2.5 py-1 text-xs font-semibold text-white">მთავარი</span>
+                      : <button type="button" disabled={busy} onClick={() => makeMain(p.key)} className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-ink shadow hover:bg-white disabled:opacity-50">მთავარად არჩევა</button>}
+                    <button type="button" disabled={busy} onClick={() => removePhoto(p.key)} aria-label="ფოტოს წაშლა" className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-white/95 text-sell shadow hover:bg-white disabled:opacity-50">
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {photos.length < MAX_PHOTOS && (
+              <label className={clsx(
+                "flex cursor-pointer flex-col items-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line-strong px-6 text-center transition-colors hover:border-saperavi hover:bg-saperavi-tint/50 focus-within:border-saperavi",
+                photos.length ? "py-6" : "py-12",
+                (busy || picking) && "pointer-events-none opacity-60",
+              )}>
+                {picking ? <LoaderCircle className="size-7 animate-spin text-saperavi" aria-hidden="true" /> : <ImagePlus className="size-7 text-saperavi" aria-hidden="true" />}
+                <span className="text-[15px] font-semibold text-ink">{photos.length ? "კიდევ ფოტოს დამატება" : "აირჩიე ფოტოები"}</span>
+                <span className="text-[13px] text-slate">JPG, PNG ან WebP · მაქსიმუმ {MAX_PHOTOS} ფოტო · პირველი ფოტო მთავარია</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={busy || picking} onChange={(e) => { void pick(e.currentTarget.files); e.currentTarget.value = ""; }} />
+              </label>
+            )}
+            {photoNote && <p className="mt-3 rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft" role="status">{photoNote}</p>}
+          </div>
+        </div>
+      )}
+
+      {error && <p className="mt-6 rounded-xl bg-sell/10 px-4 py-3 text-sm text-sell" role="alert">{error}</p>}
+      {busy && <p className="mt-6 text-sm text-slate" role="status">{progress}</p>}
+
       <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-6">
         {enhanced && step > 0 && (
-          <button type="button" onClick={() => go(step - 1)} className={buttonClasses({ variant: "secondary" })}>
+          <button type="button" disabled={busy} onClick={() => go(step - 1)} className={buttonClasses({ variant: "secondary" })}>
             <ArrowLeft className="size-4" aria-hidden="true" /> უკან
           </button>
         )}
         {enhanced && step < last ? (
           <button key="next" type="button" onClick={next} className={clsx(buttonClasses({ variant: "primary" }), "ml-auto")}>
-            შემდეგი <ArrowRight className="size-4" aria-hidden="true" />
+            {step === steps.length - 1 && withPhotos ? "ფოტოების დამატება" : "შემდეგი"} <ArrowRight className="size-4" aria-hidden="true" />
           </button>
         ) : (
-          <button key="publish" type={enhanced ? "button" : "submit"} onClick={enhanced ? publish : undefined} className={clsx(buttonClasses({ variant: "primary" }), "ml-auto")}>{submitLabel}</button>
+          <button key="publish" type={enhanced ? "button" : "submit"} disabled={busy} onClick={enhanced ? publish : undefined} className={clsx(buttonClasses({ variant: "primary" }), "ml-auto disabled:opacity-70")}>
+            {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
+            {busy ? "ქვეყნდება…" : photos.length === 0 && withPhotos ? "გამოქვეყნება ფოტოს გარეშე" : submitLabel}
+          </button>
         )}
       </div>
-      {footnote && (!enhanced || step === last) && <div className="mt-4 text-[12.5px] text-muted">{footnote}</div>}
     </div>
   );
 }

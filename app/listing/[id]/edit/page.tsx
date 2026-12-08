@@ -46,6 +46,7 @@ async function EditListingContent({ params, searchParams }: {
       <BackButton fallbackHref={`/listing/${listing.id}`} label="განცხადებაზე დაბრუნება" />
       <h1 className="type-display mt-6 text-3xl text-ink sm:text-4xl">განცხადების რედაქტირება</h1>
       {query.created === "1" && <div className="mt-5 max-w-3xl"><FormMessage tone="success">განცხადება შეიქმნა და უკვე ჩანს საიტზე. ქვემოთ დაამატე ფოტოები — ფოტოიანი განცხადება ბევრად უფრო ხშირად იპოვნება.</FormMessage></div>}
+      {query.photos === "failed" && <div className="mt-5 max-w-3xl"><FormMessage tone="error">განცხადება შეიქმნა, მაგრამ ფოტოები ვერ აიტვირთა. ქვემოთ სცადე ისევ.</FormMessage></div>}
       {isAdmin && !isOwner && <p className="mt-2 text-sm text-slate">ადმინისტრატორის რედაქტირების რეჟიმი</p>}
       {error && <div className="mt-5 max-w-3xl"><FormMessage tone="error">{error === "invalid" ? ((field && listingFieldMessage[field]) || "შეამოწმე სავალდებულო ველები.") : error === "blocked" ? "ეს განცხადება ვერ შეინახა: ავტომობილები, უძრავი ქონება და აკრძალული ნივთები ამ საიტზე არ გამოიქვეყნება." : error === "locked" ? "დაჯავშნილი, დასრულებული ან წაშლილი განცხადების რედაქტირება შეუძლებელია." : "ცვლილებები ვერ შეინახა. სცადე თავიდან."}</FormMessage></div>}
       <div className="mt-7 max-w-3xl"><ListingImageManager listingId={listing.id} /></div>
