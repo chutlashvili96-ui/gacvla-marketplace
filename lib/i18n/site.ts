@@ -17,8 +17,8 @@ export function getSiteDictionary(settings: CopySettings, locale: Locale = defau
     brand: { ...t.brand, tagline: ["გაცვალე", "გააჩუქე"] },
     hero: {
       ...t.hero,
-      title: "გაცვალე, გააჩუქე, იპოვე",
-      lead: "ნივთები, რომლებიც აღარ გჭირდება, ვიღაცას ზუსტად სჭირდება. აჩუქე ან გაცვალე — შენს ქალაქში, შენს უბანში.",
+      title: "იპოვე. გაცვალე. გააჩუქე.",
+      lead: "აღმოაჩინე საინტერესო ნივთები, გაცვალე ის, რაც აღარ გჭირდება, და მიეცი ნივთებს ახალი სიცოცხლე.",
     },
     sections: {
       ...t.sections,

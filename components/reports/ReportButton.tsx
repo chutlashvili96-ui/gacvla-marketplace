@@ -1,5 +1,6 @@
 import { Flag } from "lucide-react";
 import { reportContent } from "@/app/reports/actions";
+import { Select } from "@/components/ui/Select";
 
 const reasons: Array<[string, string]> = [
   ["prohibited", "აკრძალული ნივთი ან კატეგორია"],
@@ -33,15 +34,15 @@ export function ReportButton({ listingId, userId, returnTo, status }: { listingI
           {userId && <input type="hidden" name="userId" value={userId} />}
           <input type="hidden" name="returnTo" value={returnTo} />
           <label className="grid gap-1.5"><span className="text-[13px] font-semibold text-ink-soft">რა პრობლემაა?</span>
-            <select name="reason" required defaultValue="" className="h-10 rounded-[var(--radius-control)] bg-paper px-2 text-sm ring-1 ring-line-strong">
+            <Select name="reason" required defaultValue="" className="h-10 w-full rounded-[var(--radius-control)] bg-paper px-3 text-left text-sm text-ink ring-1 ring-line hover:ring-line-strong">
               <option value="" disabled>აირჩიე…</option>
               {reasons.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="grid gap-1.5"><span className="text-[13px] font-semibold text-ink-soft">დეტალები (არასავალდებულო)</span>
             <textarea name="details" maxLength={1000} className="h-20 rounded-[var(--radius-control)] bg-paper p-2 text-sm ring-1 ring-line-strong" />
           </label>
-          <button type="submit" className="h-10 rounded-[var(--radius-control)] bg-ink px-4 text-sm font-semibold text-paper">გაგზავნა</button>
+          <button type="submit" className="h-10 rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-colors hover:bg-graphite">გაგზავნა</button>
         </form>
       </details>
     </div>

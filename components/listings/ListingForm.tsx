@@ -4,9 +4,10 @@ import { visibleCategories, type PlatformSettings } from "@/lib/platform-setting
 import { LocationPicker } from "@/components/map/LocationPicker";
 import { buttonClasses } from "@/components/ui/Button";
 import type { Listing, ListingType } from "@/lib/types";
+import { Select } from "@/components/ui/Select";
 
 const t = getDictionary(defaultLocale);
-const inputClass = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink";
+const inputClass = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line hover:ring-line-strong focus:ring-2 focus:ring-saperavi";
 const labelClass = "mb-1.5 block text-[13px] font-semibold text-ink-soft";
 
 const typeOptions: Record<ListingType, { label: string; hint: string }> = {
@@ -54,18 +55,18 @@ export function ListingForm({ action, settings, submitLabel, listing }: ListingF
       </fieldset>
 
       <label><span className={labelClass}>კატეგორია</span>
-        <select className={inputClass} name="category" required defaultValue={listing?.category ?? ""}>
+        <Select className={inputClass} name="category" required defaultValue={listing?.category ?? ""}>
           <option value="" disabled>აირჩიე კატეგორია</option>
           {categoryOptions.map(({ slug }) => <option key={slug} value={slug}>{t.categories[slug]}</option>)}
-        </select>
+        </Select>
       </label>
       <label><span className={labelClass}>მდგომარეობა</span>
-        <select className={inputClass} name="condition" defaultValue={listing?.condition ?? ""}>
+        <Select className={inputClass} name="condition" defaultValue={listing?.condition ?? ""}>
           <option value="">არ არის მითითებული</option>
           <option value="new">ახალი</option>
           <option value="like-new">როგორც ახალი</option>
           <option value="used">მეორადი</option>
-        </select>
+        </Select>
       </label>
 
       <label className="sm:col-span-2"><span className={labelClass}>სათაური</span>
@@ -84,17 +85,17 @@ export function ListingForm({ action, settings, submitLabel, listing }: ListingF
       )}
 
       <label><span className={labelClass}>ქალაქი</span>
-        <select className={inputClass} name="city" defaultValue={listing?.location.citySlug ?? "tbilisi"} required>
+        <Select className={inputClass} name="city" defaultValue={listing?.location.citySlug ?? "tbilisi"} required>
           {cities.map((city) => <option key={city.slug} value={city.slug}>{city.name}</option>)}
-        </select>
+        </Select>
       </label>
       <div className="grid gap-3">
         <label><span className={labelClass}>უბანი</span>
-          <select className={inputClass} name="district" defaultValue={listing?.location.districtCustom ? "other" : (listing?.location.districtSlug ?? "")}>
+          <Select className={inputClass} name="district" defaultValue={listing?.location.districtCustom ? "other" : (listing?.location.districtSlug ?? "")}>
             <option value="">არ არის მითითებული</option>
             {districts.map((district) => <option key={district.slug} value={district.slug}>{district.name}</option>)}
             <option value="other">სხვა — ჩავწერ თვითონ</option>
-          </select>
+          </Select>
         </label>
         <label className="hidden group-has-[option[value=other]:checked]/form:block">
           <span className={labelClass}>შენი უბანი ან უბნის სახელი</span>
@@ -110,11 +111,11 @@ export function ListingForm({ action, settings, submitLabel, listing }: ListingF
             <input className={inputClass} name="price" type="number" min="0" step="1" defaultValue={listing?.price ?? ""} placeholder="მაგ.: 250" />
           </label>
           <label><span className={labelClass}>ფასის ერთეული</span>
-            <select className={inputClass} name="priceUnit" defaultValue={listing?.priceUnit ?? "item"}>
+            <Select className={inputClass} name="priceUnit" defaultValue={listing?.priceUnit ?? "item"}>
               <option value="item">ერთეული</option>
               <option value="hour">საათი</option>
               <option value="visit">გამოძახება</option>
-            </select>
+            </Select>
           </label>
           <label className="flex items-center gap-2 text-sm text-ink-soft">
             <input type="checkbox" name="negotiable" defaultChecked={listing?.negotiable} className="size-4 accent-saperavi" />ფასი შეთანხმებით

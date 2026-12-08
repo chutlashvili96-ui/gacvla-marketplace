@@ -57,7 +57,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/near">["sea
           ))}
         </ListingGrid>
       ) : (
-        <p className="mt-6 rounded-xl bg-mist p-5 text-sm text-slate">ამ რადიუსში ჯერ განცხადება არ არის. სცადე უფრო დიდი რადიუსი. განცხადებები გამოჩნდება მხოლოდ მაშინ, თუ მფლობელმა რუკაზე ადგილი მონიშნა.</p>
+        <p className="mt-6 rounded-[var(--radius-card)] border border-dashed border-line-strong px-6 py-10 text-center text-sm leading-relaxed text-slate">ამ რადიუსში ჯერ განცხადება არ არის. სცადე უფრო დიდი რადიუსი. განცხადებები გამოჩნდება მხოლოდ მაშინ, თუ მფლობელმა რუკაზე ადგილი მონიშნა.</p>
       )}
     </>
   );

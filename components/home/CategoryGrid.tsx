@@ -21,8 +21,7 @@ export function CategoryGrid({ t, categories }: { t: Dictionary; categories: Cat
                   className="group flex flex-col items-center gap-2.5 rounded-[12px] p-1 text-center"
                 >
                   <span
-                    className="grid aspect-square w-full max-w-[84px] place-items-center rounded-[18px] transition-[transform,box-shadow] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-soft"
-                    style={{ background: c.tone, color: c.ink }}
+                    className="grid aspect-square w-full max-w-[84px] place-items-center rounded-[18px] bg-mist text-ink-soft ring-1 ring-line transition-[transform,box-shadow,color,background-color] duration-200 group-hover:-translate-y-0.5 group-hover:bg-saperavi-tint group-hover:text-saperavi group-hover:shadow-soft"
                   >
                     <Icon className="size-[42%]" strokeWidth={1.6} aria-hidden="true" />
                   </span>

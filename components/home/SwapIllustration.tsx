@@ -21,13 +21,13 @@ export function SwapIllustration({
   return (
     <figure aria-label={t.hero.swapLabel} className="relative mx-auto max-w-[460px]">
       <div className="relative h-[380px]">
-        <MiniCard t={t} listing={give} className="absolute left-0 top-4 w-[58%] -rotate-[4deg]" />
-        <MiniCard t={t} listing={get} className="absolute bottom-2 right-0 w-[58%] rotate-[3deg]" />
-        <span className="absolute left-1/2 top-1/2 z-10 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-exchange text-white shadow-[0_10px_30px_-8px_rgb(43_86_199/0.6)] ring-[6px] ring-mist">
+        <MiniCard t={t} listing={give} className="absolute left-0 top-4 w-[58%] " />
+        <MiniCard t={t} listing={get} className="absolute bottom-2 right-0 w-[58%] " />
+        <span className="absolute left-1/2 top-1/2 z-10 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-exchange text-white shadow-[0_10px_30px_-8px_rgb(8_127_91/0.5)] ring-[6px] ring-paper">
           <ArrowLeftRight className="size-7" strokeWidth={2.2} aria-hidden="true" />
         </span>
       </div>
-      <figcaption className="mt-4 text-center text-[13.5px] text-slate">
+      <figcaption className="mt-4 text-center text-[13.5px] text-white/60">
         {t.hero.swapCaption}
       </figcaption>
     </figure>
@@ -36,7 +36,7 @@ export function SwapIllustration({
 
 function MiniCard({ t, listing, className }: { t: Dictionary; listing: Listing; className?: string }) {
   return (
-    <div className={`rounded-[16px] bg-paper p-2.5 shadow-lift ring-1 ring-line ${className ?? ""}`}>
+    <div className={`rounded-[24px] bg-paper p-3 shadow-lift ring-1 ring-line ${className ?? ""}`}>
       <div className="relative overflow-hidden rounded-[11px]">
         <ListingMedia listing={listing} alt="" />
         <ListingTypeBadge

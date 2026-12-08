@@ -189,8 +189,8 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
         <p className="mt-2 text-sm leading-relaxed text-slate">გაყიდვის თანხის ავტომატურად ჩასარიცხად დაამატე ქართული IBAN. მონაცემს მხოლოდ შენ და გადახდის სერვერი იყენებთ.</p>
         <form action={savePayoutAccount} className="mt-5 flex flex-col gap-3 sm:flex-row">
           <label className="sr-only" htmlFor="payout-iban">IBAN</label>
-          <input id="payout-iban" name="iban" type="text" autoComplete="off" maxLength={34} required defaultValue={payoutData?.iban ?? ""} placeholder="GE00XX0000000000000000" className="h-11 min-w-0 flex-1 rounded-[var(--radius-control)] bg-paper px-3 text-sm uppercase text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink" />
-          <button type="submit" className="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-saperavi px-4 text-sm font-semibold text-white hover:bg-saperavi-deep">ანგარიშის შენახვა</button>
+          <input id="payout-iban" name="iban" type="text" autoComplete="off" maxLength={34} required defaultValue={payoutData?.iban ?? ""} placeholder="GE00XX0000000000000000" className="h-11 min-w-0 flex-1 rounded-[var(--radius-control)] bg-paper px-3 text-sm uppercase text-ink outline-none ring-1 ring-line hover:ring-line-strong focus:ring-2 focus:ring-saperavi" />
+          <button type="submit" className="inline-flex h-11 items-center justify-center rounded-full bg-saperavi px-4 text-sm font-semibold text-white hover:bg-saperavi-deep">ანგარიშის შენახვა</button>
         </form>
       </section>}
       {settings.paymentsEnabled && <div className="lg:col-span-2">

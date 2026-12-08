@@ -48,7 +48,7 @@ export function PlatformSettingsForm({ settings }: { settings: PlatformSettings 
         <div className="sm:col-span-2">
           <ConfirmButton
             confirmMessage="შეცვლილი პარამეტრები მაშინვე გავრცელდება მთელ საიტზე. დარწმუნებული ხარ? თუ ფასიან გაყიდვას რთავ: BOG Split აქტიურია და დაბრუნების წესები შეთანხმებულია?"
-            className="inline-flex h-10 items-center justify-center rounded-[var(--radius-control)] bg-saperavi px-4 text-sm font-semibold text-white hover:bg-saperavi-deep"
+            className="inline-flex h-10 items-center justify-center rounded-full bg-saperavi px-4 text-sm font-semibold text-white hover:bg-saperavi-deep"
           >
             პარამეტრების შენახვა
           </ConfirmButton>

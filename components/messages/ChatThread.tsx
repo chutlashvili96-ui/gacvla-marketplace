@@ -63,7 +63,7 @@ export function ChatThread({ conversationId, listingId, returnTo, messages, heig
           id="chat-body" name="body" rows={1} maxLength={4000} required value={text}
           onChange={(e) => setText(e.target.value)} onKeyDown={onKeyDown}
           placeholder="დაწერე შეტყობინება…"
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-xl bg-mist px-3 py-2.5 text-sm text-ink outline-none ring-1 ring-line focus:ring-2 focus:ring-ink"
+          className="max-h-32 min-h-11 flex-1 resize-none rounded-xl bg-mist px-3 py-2.5 text-sm text-ink outline-none ring-1 ring-line focus:ring-2 focus:ring-saperavi"
         />
         <button type="submit" aria-label="გაგზავნა" className="grid size-11 shrink-0 place-items-center rounded-xl bg-saperavi text-white hover:bg-saperavi-deep">
           <Send className="size-5" aria-hidden="true" />

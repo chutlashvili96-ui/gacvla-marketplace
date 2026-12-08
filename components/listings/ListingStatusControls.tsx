@@ -47,7 +47,7 @@ function StatusButton({ listingId, status, returnTo, asAdmin, label, tone, confi
       {asAdmin && <input type="hidden" name="asAdmin" value="1" />}
       <ConfirmButton
         confirmMessage={confirm}
-        className={`inline-flex h-9 items-center justify-center rounded-[var(--radius-control)] px-3 text-[13px] font-semibold transition-colors ${toneClass}`}
+        className={`inline-flex h-9 items-center justify-center rounded-full px-3 text-[13px] font-semibold transition-colors ${toneClass}`}
       >
         {label}
       </ConfirmButton>

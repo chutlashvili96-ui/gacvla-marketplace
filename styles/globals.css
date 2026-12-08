@@ -3,8 +3,8 @@
 /*
  * გაცვლა-გამოცვლა — design tokens
  *
- * Palette: white paper, cool slate ink, and one brand accent — "saperavi",
- * the deep wine red of Kakhetian grapes. Each listing type owns one colour
+ * Palette: white paper, graphite ink and one brand accent, emerald.
+ * (Token name "saperavi" is kept for the brand colour to avoid renaming everywhere.) Each listing type owns one colour
  * that is used consistently (badges, filters, price text).
  */
 @theme {
@@ -12,36 +12,39 @@
   --font-display: "Noto Sans Georgian Variable", "Manrope Variable", ui-sans-serif, sans-serif;
 
   --color-paper: #ffffff;
-  --color-mist: #f4f5f7;
-  --color-cloud: #eceef2;
-  --color-line: #e3e6eb;
-  --color-line-strong: #cfd4dc;
-  --color-ink: #1c2230;
-  --color-ink-soft: #3a4252;
-  --color-slate: #5d6677;
-  --color-muted: #8a92a1;
+  --color-mist: #f6f6f4;
+  --color-cloud: #eef2f0;
+  --color-line: #e4eae6;
+  --color-line-strong: #cdd6d1;
+  --color-ink: #17211e;
+  --color-ink-soft: #34403c;
+  --color-slate: #737b78;
+  --color-muted: #9aa29f;
 
-  --color-saperavi: #8e1f3f;
-  --color-saperavi-deep: #6f1631;
-  --color-saperavi-tint: #f7e9ee;
+  --color-saperavi: #087f5b;
+  --color-saperavi-deep: #066649;
+  --color-saperavi-tint: #e6f7f1;
 
   /* Listing types */
-  --color-sell: #8e1f3f;
-  --color-sell-tint: #f7e9ee;
-  --color-exchange: #2b56c7;
-  --color-exchange-tint: #e8eefb;
-  --color-free: #157a55;
-  --color-free-tint: #e3f3ec;
-  --color-wanted: #a5610b;
-  --color-wanted-tint: #fbf0de;
+  --color-sell: #1c6fd1;
+  --color-sell-tint: #e7f0fc;
+  --color-exchange: #087f5b;
+  --color-exchange-tint: #e6f7f1;
+  --color-free: #b86e00;
+  --color-free-tint: #fdf1dc;
+  --color-wanted: #6741d9;
+  --color-wanted-tint: #efeafd;
 
-  --radius-card: 14px;
-  --radius-media: 10px;
-  --radius-control: 10px;
+  --radius-card: 20px;
+  --radius-media: 16px;
+  --radius-control: 14px;
 
-  --shadow-soft: 0 1px 2px rgb(28 34 48 / 0.05), 0 2px 8px -2px rgb(28 34 48 / 0.06);
-  --shadow-lift: 0 1px 2px rgb(28 34 48 / 0.06), 0 12px 32px -12px rgb(28 34 48 / 0.22);
-  --shadow-search: 0 1px 2px rgb(28 34 48 / 0.06), 0 10px 30px -14px rgb(28 34 48 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(16 27 25 / 0.05), 0 2px 8px -2px rgb(16 27 25 / 0.06);
+  --shadow-lift: 0 1px 2px rgb(16 27 25 / 0.06), 0 12px 32px -12px rgb(16 27 25 / 0.22);
+  --shadow-search: 0 1px 2px rgb(16 27 25 / 0.06), 0 10px 30px -14px rgb(16 27 25 / 0.28);
+
+  --color-emerald: #12b886;
+  --color-graphite: #101b19;
 
   --breakpoint-xs: 26rem;
 }
@@ -63,7 +66,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-exchange);
+    outline: 2px solid var(--color-emerald);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -78,17 +81,17 @@
   /* Condensed heavy Georgian display type — the identity's signature. */
   .type-display {
     font-family: var(--font-display);
-    font-stretch: 78%;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    line-height: 1.02;
+    font-stretch: 100%;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.06;
   }
 
   .type-heading {
     font-family: var(--font-display);
-    font-stretch: 86%;
-    font-weight: 750;
-    letter-spacing: -0.005em;
+    font-stretch: 100%;
+    font-weight: 600;
+    letter-spacing: -0.025em;
     line-height: 1.15;
   }
 
@@ -129,4 +132,26 @@
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Soft colour wash behind the hero: slow drift, static when motion is reduced. */
+@layer components {
+  .hero-wash {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 70% at 85% 10%, rgb(18 184 134 / 0.34), transparent 60%),
+      radial-gradient(50% 60% at 60% 90%, rgb(255 196 87 / 0.36), transparent 62%),
+      radial-gradient(45% 55% at 100% 70%, rgb(124 108 255 / 0.20), transparent 60%),
+      radial-gradient(40% 50% at 0% 100%, rgb(18 184 134 / 0.12), transparent 60%);
+    background-size: 140% 140%;
+    animation: wash-drift 18s ease-in-out infinite alternate;
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  }
+}
+@keyframes wash-drift {
+  from { background-position: 0% 0%; }
+  to { background-position: 30% 20%; }
 }

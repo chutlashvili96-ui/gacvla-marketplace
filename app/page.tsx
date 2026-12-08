@@ -5,10 +5,12 @@ import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { SectionHeader } from "@/components/home/SectionHeader";
 import { NearbyListings } from "@/components/home/NearbyListings";
 import { PostAdBanner } from "@/components/home/PostAdBanner";
+import { HowItWorks } from "@/components/home/HowItWorks";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ListingGrid } from "@/components/listings/ListingGrid";
 import { ListingRail } from "@/components/listings/ListingRail";
 import {
+  getExchangeListings,
   getFreeListings,
   getListingsInCity,
   getPopularListings,
@@ -38,9 +40,10 @@ async function HomeContent() {
   const t = getSiteDictionary(settings);
   const now = SAMPLE_NOW;
 
-  const [recent, popular, free, nearby] = await Promise.all([
+  const [recent, popular, exchange, free, nearby] = await Promise.all([
     getRecentListings(10),
     getPopularListings(10),
+    getExchangeListings(10),
     getFreeListings(8),
     getListingsInCity(HOME_CITY, 30),
   ]);
@@ -72,6 +75,8 @@ async function HomeContent() {
     <>
       <Hero t={t} swap={[swapGive, swapGet]} shortcuts={heroShortcuts.filter((slug) => isCategoryEnabled(settings, slug))} />
 
+      <HowItWorks />
+
       <CategoryGrid t={t} categories={visibleCategories(settings)} />
 
       <section aria-labelledby="recent-title" className="py-10 sm:py-12">
@@ -90,6 +95,31 @@ async function HomeContent() {
           </ListingGrid>
         </Container>
       </section>
+
+      {exchange.length > 0 && (
+        <section aria-labelledby="exchange-title" className="py-10 sm:py-14">
+          <Container>
+            <SectionHeader
+              id="exchange-title"
+              title={t.sections.exchange}
+              lead={t.sections.exchangeLead}
+              href={`${routes.search}?type=exchange`}
+              linkLabel={t.sections.showAll}
+            />
+            <ListingRail labelledBy="exchange-title" prevLabel={t.sections.scrollPrev} nextLabel={t.sections.scrollNext}>
+              {exchange.map((l) => (
+                <ListingCard
+                  key={l.id}
+                  listing={l}
+                  t={t}
+                  now={now}
+                  className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[calc((100%-3*1.25rem)/4)] xl:w-[calc((100%-4*1.25rem)/5)]"
+                />
+              ))}
+            </ListingRail>
+          </Container>
+        </section>
+      )}
 
       <section aria-labelledby="popular-title" className="border-y border-line bg-mist py-10 sm:py-14">
         <Container>
