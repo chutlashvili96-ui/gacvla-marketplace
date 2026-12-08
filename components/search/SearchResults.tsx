@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { FilterSheet } from "@/components/search/FilterSheet";
 import { SaveSearch } from "@/components/search/SaveSearch";
 import Link from "next/link";
 import { Search, SearchX } from "lucide-react";
@@ -91,6 +92,7 @@ export async function SearchResults({ t, params, basePath, lockedCategory, saved
   const categoryOptions = visibleCategories(settings);
   const now = listingNow();
   const first = (result.page - 1) * SEARCH_PAGE_SIZE + 1;
+  const activeFilters = [lockedCategory ? undefined : params.category, params.type, params.city, params.district, params.condition, params.since, params.minPrice, params.maxPrice].filter((v) => v !== undefined && v !== "").length;
 
   return (
     <div>
@@ -104,7 +106,7 @@ export async function SearchResults({ t, params, basePath, lockedCategory, saved
           <button type="submit" className={buttonClasses({ variant: "primary", className: "h-11 rounded-full px-6" })}>{t.search.submit}</button>
         </div>
 
-        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+        <FilterSheet activeCount={activeFilters} clearHref={basePath}>
           {!lockedCategory && (
             <FilterSelect label="კატეგორია" name="category" value={params.category}>
               <option value="">ყველა</option>
@@ -147,9 +149,9 @@ export async function SearchResults({ t, params, basePath, lockedCategory, saved
             {settings.paymentsEnabled && <option value="price_asc">ფასი: ზრდადობით</option>}
             {settings.paymentsEnabled && <option value="price_desc">ფასი: კლებადობით</option>}
           </FilterSelect>
-        </div>
+        </FilterSheet>
 
-        <div className="flex items-center gap-4">
+        <div className="hidden items-center gap-4 sm:flex">
           <button type="submit" className={buttonClasses({ variant: "secondary", className: "rounded-full" })}>ფილტრების გამოყენება</button>
           <Link href={basePath} className="text-[14px] font-medium text-slate underline-offset-4 hover:text-ink hover:underline">გასუფთავება</Link>
         </div>
