@@ -13,6 +13,7 @@ import { cities } from "@/lib/data/locations";
 import { routes } from "@/lib/routes";
 import type { Dictionary } from "@/lib/i18n";
 import { Field, FormMessage, PasswordField, SubmitButton } from "./fields";
+import { Select } from "@/components/ui/Select";
 
 type Labels = Dictionary["auth"];
 const initial: AuthFormState = { status: "idle" };
@@ -96,18 +97,18 @@ export function RegisterForm({ labels }: { labels: Labels }) {
         <label htmlFor="f-city" className="mb-1.5 block text-[13.5px] font-semibold text-ink-soft">
           {labels.city}
         </label>
-        <select
+        <Select
           id="f-city"
           name="city"
           defaultValue={state.values?.city ?? "tbilisi"}
-          className="h-12 w-full cursor-pointer rounded-[var(--radius-control)] bg-paper px-3 text-[15px] text-ink outline-none ring-1 ring-inset ring-line-strong focus:ring-2 focus:ring-saperavi"
+          className="h-12 w-full rounded-[var(--radius-control)] bg-paper px-3.5 text-left text-[15px] text-ink ring-1 ring-inset ring-line hover:ring-line-strong"
         >
           {cities.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <PasswordField
         label={labels.password}

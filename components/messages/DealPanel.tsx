@@ -4,6 +4,7 @@ import { acceptDeal, cancelDeal, completeDeal, proposeDeal, rateDeal } from "@/a
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { buttonClasses } from "@/components/ui/Button";
 import { routes } from "@/lib/routes";
+import { Select } from "@/components/ui/Select";
 
 export type DealStatus = "proposed" | "accepted" | "completed" | "cancelled";
 
@@ -112,10 +113,10 @@ export function DealPanel({ conversationId, returnTo, role, listing, deal, offer
         <form action={proposeDeal} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           <Hidden id={conversationId} back={returnTo} />
           <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">რას სთავაზობ სანაცვლოდ?</span>
-            <select name="offeredListingId" required className={select} defaultValue="">
+            <Select name="offeredListingId" required className={select} defaultValue="">
               <option value="" disabled>აირჩიე შენი განცხადება</option>
               {offerable.map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
-            </select>
+            </Select>
           </label>
           <button type="submit" className={buttonClasses({ variant: "primary" })}>შევთავაზო გაცვლა</button>
         </form>

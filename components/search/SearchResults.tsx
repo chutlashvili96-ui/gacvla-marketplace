@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { SaveSearch } from "@/components/search/SaveSearch";
 import Link from "next/link";
-import { ChevronDown, Search, SearchX } from "lucide-react";
+import { Search, SearchX } from "lucide-react";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ListingGrid } from "@/components/listings/ListingGrid";
 import { buttonClasses } from "@/components/ui/Button";
@@ -11,6 +11,7 @@ import { listingNow } from "@/lib/data/sample-listings";
 import type { Dictionary } from "@/lib/i18n";
 import { getPlatformSettings, visibleCategories } from "@/lib/platform-settings";
 import type { CategorySlug, ListingType } from "@/lib/types";
+import { Select } from "@/components/ui/Select";
 
 
 const cityNames = new Set(cities.map((c) => c.slug));
@@ -26,10 +27,9 @@ function FilterSelect({ label, name, value, always, children }: { label: string;
   return (
     <label className={`relative flex min-w-[9.5rem] shrink-0 flex-col rounded-2xl px-4 py-2 transition-colors ${active ? "bg-saperavi-tint ring-1 ring-saperavi/40" : "bg-mist ring-1 ring-transparent hover:ring-line-strong"} focus-within:ring-2 focus-within:ring-saperavi`}>
       <span className={`text-[11px] font-medium ${active ? "text-saperavi" : "text-muted"}`}>{label}</span>
-      <select name={name} defaultValue={value ?? ""} className="w-full cursor-pointer appearance-none bg-transparent pr-6 text-[14px] font-semibold text-ink outline-none">
+      <Select name={name} defaultValue={value ?? ""} aria-label={label} className="h-6 w-full text-left text-[14px] font-semibold text-ink ring-0!" panelClassName="min-w-56">
         {children}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+      </Select>
     </label>
   );
 }

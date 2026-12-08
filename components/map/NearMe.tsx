@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LocateFixed } from "lucide-react";
 import { nearbyRadii } from "@/lib/geo";
+import { Select } from "@/components/ui/Select";
 
 /** Asks for the visitor's location (only when they press the button) and opens the nearby results. */
 export function NearMe({ initialRadius = 5, compact = false }: { initialRadius?: number; compact?: boolean }) {
@@ -31,9 +32,9 @@ export function NearMe({ initialRadius = 5, compact = false }: { initialRadius?:
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1.5">
           <span className="text-[13px] font-semibold text-ink-soft">რადიუსი</span>
-          <select value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="h-11 cursor-pointer rounded-full bg-paper px-4 text-sm font-medium text-ink outline-none ring-1 ring-line transition-shadow hover:ring-line-strong focus:ring-2 focus:ring-saperavi">
+          <div className="w-28" onChange={(e) => setRadius(Number((e.nativeEvent.target as HTMLSelectElement).value))}><Select name="radius" defaultValue={String(radius)} className="h-11 w-full rounded-full bg-paper px-4 text-left text-sm font-medium text-ink ring-1 ring-line hover:ring-line-strong">
             {nearbyRadii.map((r) => <option key={r} value={r}>{r} კმ</option>)}
-          </select>
+          </Select></div>
         </label>
         <button type="button" onClick={go} disabled={state === "locating"} className="inline-flex h-11 items-center gap-2 rounded-full bg-saperavi px-5 text-sm font-semibold text-white transition-colors hover:bg-saperavi-deep disabled:opacity-60">
           <LocateFixed className="size-4" aria-hidden="true" /> {state === "locating" ? "მდებარეობა მოწმდება…" : "მაჩვენე ჩემ გარშემო"}

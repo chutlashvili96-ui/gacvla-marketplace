@@ -10,6 +10,7 @@ import { cities } from "@/lib/data/locations";
 import { routes } from "@/lib/routes";
 import { AvatarForm } from "@/components/account/AvatarForm";
 import { updateProfile } from "../actions";
+import { Select } from "@/components/ui/Select";
 
 export const metadata: Metadata = { title: "პროფილის რედაქტირება", robots: { index: false } };
 
@@ -52,9 +53,9 @@ async function EditProfile({ searchParams }: { searchParams: PageProps<"/account
           <input className={inputClass} name="fullName" required minLength={2} maxLength={100} defaultValue={user.fullName} />
         </label>
         <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">ქალაქი</span>
-          <select className={inputClass} name="city" defaultValue={user.city ?? "თბილისი"}>
+          <Select className={inputClass} name="city" defaultValue={user.city ?? "თბილისი"}>
             {cities.map((c) => <option key={c.slug} value={c.name}>{c.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">რამდენიმე სიტყვა შენ შესახებ (არასავალდებულო)</span>
           <textarea className={`${inputClass} h-28 py-2`} name="bio" maxLength={500} defaultValue={user.bio ?? ""} placeholder="მაგ.: ვცვლი წიგნებსა და საბავშვო ნივთებს, შეხვედრა შეიძლება ვაკეში." />

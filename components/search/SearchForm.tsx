@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { ChevronDown, MapPin, Search } from "lucide-react";
 import { cities } from "@/lib/data/locations";
 import type { Dictionary } from "@/lib/i18n";
+import { Select } from "@/components/ui/Select";
 
 interface SearchFormProps {
   t: Dictionary;
@@ -81,14 +82,15 @@ export function SearchForm({
           )}
           aria-hidden="true"
         />
-        <select
+        <Select
           id={`${id}-city`}
           name="city"
           defaultValue={defaultCity}
           className={clsx(
-            "h-full w-full cursor-pointer appearance-none bg-transparent text-ink-soft outline-none",
+            "h-full w-full text-left text-ink-soft",
             hero ? "pl-11 pr-10 text-[15px]" : "w-40 pl-9 pr-8 text-[13px]",
           )}
+          hideChevron
         >
           <option value="">{t.search.allGeorgia}</option>
           {cities.map((c) => (
@@ -96,7 +98,7 @@ export function SearchForm({
               {c.name}
             </option>
           ))}
-        </select>
+        </Select>
         <ChevronDown
           className={clsx(
             "pointer-events-none absolute size-4 text-muted",
