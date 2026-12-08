@@ -100,7 +100,7 @@ export function RegisterForm({ labels }: { labels: Labels }) {
           id="f-city"
           name="city"
           defaultValue={state.values?.city ?? "tbilisi"}
-          className="h-12 w-full cursor-pointer rounded-[var(--radius-control)] bg-paper px-3 text-[15px] text-ink outline-none ring-1 ring-inset ring-line-strong focus:ring-2 focus:ring-ink"
+          className="h-12 w-full cursor-pointer rounded-[var(--radius-control)] bg-paper px-3 text-[15px] text-ink outline-none ring-1 ring-inset ring-line-strong focus:ring-2 focus:ring-saperavi"
         >
           {cities.map((c) => (
             <option key={c.slug} value={c.slug}>

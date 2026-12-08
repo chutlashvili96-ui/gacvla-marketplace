@@ -9,7 +9,7 @@ import { sendContactMessage } from "./actions";
 
 export const metadata: Metadata = { title: "კონტაქტი", description: "მოგვწერე შეკითხვა, წინადადება ან პრობლემა." };
 
-const inputClass = "w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink";
+const inputClass = "w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line hover:ring-line-strong focus:ring-2 focus:ring-saperavi";
 const errors: Record<string, string> = {
   name: "მიუთითე სახელი.",
   email: "შეიყვანე სწორი ელფოსტა, რომ გიპასუხოთ.",

@@ -6,7 +6,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import type { Listing, ListingType } from "@/lib/types";
 
 const t = getDictionary(defaultLocale);
-const inputClass = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink";
+const inputClass = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line hover:ring-line-strong focus:ring-2 focus:ring-saperavi";
 const labelClass = "mb-1.5 block text-[13px] font-semibold text-ink-soft";
 
 const typeOptions: Record<ListingType, { label: string; hint: string }> = {

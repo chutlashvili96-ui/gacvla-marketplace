@@ -13,7 +13,7 @@ import { updateProfile } from "../actions";
 
 export const metadata: Metadata = { title: "პროფილის რედაქტირება", robots: { index: false } };
 
-const inputClass = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink";
+const inputClass = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line hover:ring-line-strong focus:ring-2 focus:ring-saperavi";
 const errors: Record<string, string> = {
   name: "სახელი უნდა იყოს 2-დან 100 სიმბოლომდე.",
   bio: "აღწერა მაქსიმუმ 500 სიმბოლოა.",

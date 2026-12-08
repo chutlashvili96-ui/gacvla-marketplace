@@ -33,7 +33,7 @@ export function SearchForm({
         "flex w-full items-stretch bg-paper",
         hero
           ? "flex-col gap-2 rounded-[16px] p-2 shadow-search ring-1 ring-line sm:flex-row sm:gap-0"
-          : "h-11 rounded-[var(--radius-control)] ring-1 ring-line-strong focus-within:ring-2 focus-within:ring-ink",
+          : "h-11 rounded-[var(--radius-control)] ring-1 ring-line-strong focus-within:ring-2 focus-within:ring-saperavi",
         className,
       )}
     >

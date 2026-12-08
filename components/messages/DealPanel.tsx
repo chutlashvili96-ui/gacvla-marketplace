@@ -18,7 +18,7 @@ interface DealPanelProps {
 }
 
 const box = "mb-3 rounded-2xl bg-saperavi-tint p-4 ring-1 ring-saperavi/20";
-const select = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink";
+const select = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line hover:ring-line-strong focus:ring-2 focus:ring-saperavi";
 
 function Hidden({ id, back }: { id: string; back?: string }) {
   return <><input type="hidden" name="conversationId" value={id} />{back && <input type="hidden" name="returnTo" value={back} />}</>;

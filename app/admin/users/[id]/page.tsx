@@ -34,7 +34,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
 const dateFmt = new Intl.DateTimeFormat("ka-GE", {
   day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tbilisi",
 });
-const inputClass = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line-strong focus:ring-2 focus:ring-ink";
+const inputClass = "h-11 w-full rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink outline-none ring-1 ring-line hover:ring-line-strong focus:ring-2 focus:ring-saperavi";
 const labelClass = "mb-1.5 block text-[13px] font-semibold text-ink-soft";
 
 export default function AdminUserPage({ params, searchParams }: PageProps<"/admin/users/[id]">) {

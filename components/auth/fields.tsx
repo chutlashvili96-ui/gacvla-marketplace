@@ -6,7 +6,7 @@ import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 
 const inputBase =
-  "h-12 w-full rounded-[var(--radius-control)] bg-paper px-3.5 text-[15px] text-ink outline-none ring-1 ring-inset transition-shadow placeholder:text-muted focus:ring-2 focus:ring-ink";
+  "h-12 w-full rounded-[var(--radius-control)] bg-paper px-3.5 text-[15px] text-ink outline-none ring-1 ring-inset transition-shadow placeholder:text-muted focus:ring-2 focus:ring-saperavi";
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
