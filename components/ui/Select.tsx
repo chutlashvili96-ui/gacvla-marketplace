@@ -161,7 +161,7 @@ export function Select({ name, children, defaultValue = "", required, id, classN
           role="listbox"
           onMouseDown={(e) => e.preventDefault()}
           className={clsx(
-            "absolute left-0 top-full z-50 mt-2 max-h-64 min-w-full w-max max-w-[min(22rem,85vw)] overflow-y-auto rounded-2xl bg-paper p-1.5 shadow-[0_12px_40px_-8px_rgba(16,27,25,0.22)] ring-1 ring-line",
+            "absolute left-0 top-full z-[2000] mt-2 max-h-64 min-w-full w-max max-w-[min(22rem,85vw)] overflow-y-auto rounded-2xl bg-paper p-1.5 shadow-[0_12px_40px_-8px_rgba(16,27,25,0.22)] ring-1 ring-line",
             panelClassName,
           )}
         >
