@@ -28,6 +28,8 @@
   /* Listing types */
   --color-sell: #1c6fd1;
   --color-sell-tint: #e7f0fc;
+  --color-danger: #c92a2a;
+  --color-danger-tint: #fdecec;
   --color-exchange: #087f5b;
   --color-exchange-tint: #e6f7f1;
   --color-free: #b86e00;
