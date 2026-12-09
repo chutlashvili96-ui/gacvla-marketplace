@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { FavoritesProvider } from "@/components/listings/FavoritesProvider";
+import { ChatAssistant } from "@/components/chat/ChatAssistant";
 import { NavigationTracker } from "@/components/layout/NavigationTracker";
 import { defaultLocale } from "@/lib/i18n";
 import { getSiteDictionary } from "@/lib/i18n/site";
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <SiteFooter t={t} />
         <MobileTabBar t={t} />
+        <ChatAssistant enabled={Boolean(process.env.GEMINI_API_KEY)} />
         </FavoritesProvider>
         <Suspense fallback={null}><NavigationTracker /></Suspense>
       </body>
