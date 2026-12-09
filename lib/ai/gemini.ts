@@ -7,7 +7,12 @@ import { ApiError, GoogleGenAI, type Part, type Schema } from "@google/genai";
  * Google lists on the free tier (checked on the Gemini deprecations page). There is no automatic switch to another model.
  */
 export const GEMINI_MODEL = "gemini-3.8-flash";
-const TIMEOUT_MS = 25_000;
+/** Used only when the main model keeps answering "unavailable". Also on Google's free tier; never a paid switch. */
+export const GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite";
+/** One shared time limit for everything below (attempts, pauses and the fallback), so waiting never grows. */
+const TOTAL_TIMEOUT_MS = 22_000;
+/** Pauses before the 2nd and 3rd try of the main model after a 503. */
+const RETRY_DELAYS_MS = [700, 1500];
 
 export type AiErrorCode = "not_configured" | "quota" | "timeout" | "failed";
 
@@ -35,12 +40,39 @@ export function isAiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY);
 }
 
-/** Asks Gemini for a JSON answer that follows `schema`. Returns the raw text; callers must validate it. */
+const wait = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal.aborted) return reject(signal.reason);
+    const t = setTimeout(resolve, ms);
+    signal.addEventListener("abort", () => { clearTimeout(t); reject(signal.reason); }, { once: true });
+  });
+
+const isTimeout = (e: unknown) => e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+/** Statuses where trying the same request again (or on the other model) makes sense. */
+const isUnavailable = (e: unknown) => e instanceof ApiError && (e.status === 503 || e.status === 500 || e.status === 504);
+
+function logFailure(model: string, attempt: number, error: unknown) {
+  // Status and Google's own message only, never prompts, images or keys (anything key-like is masked).
+  console.error("Gemini request failed:", JSON.stringify({
+    model, attempt,
+    status: error instanceof ApiError ? error.status : null,
+    name: error instanceof Error ? error.name : "unknown",
+    message: error instanceof Error ? safeLogText(error.message) : "",
+  }));
+}
+
+/**
+ * Asks Gemini for a JSON answer that follows `schema`. Returns the raw text; callers must validate it.
+ * A request is counted once by the caller: the retries below are inside this one call.
+ * On 503 it tries the main model up to 3 times, then the fallback model once.
+ */
 export async function generateJson(opts: { system: string; parts: Part[]; schema: unknown; maxOutputTokens?: number }): Promise<string> {
   const ai = getClient();
-  try {
+  const signal = AbortSignal.timeout(TOTAL_TIMEOUT_MS);
+
+  const call = async (model: string): Promise<string> => {
     const response = await ai.models.generateContent({
-      model: GEMINI_MODEL,
+      model,
       contents: [{ role: "user", parts: opts.parts }],
       config: {
         systemInstruction: opts.system,
@@ -48,7 +80,7 @@ export async function generateJson(opts: { system: string; parts: Part[]; schema
         responseSchema: opts.schema as Schema,
         temperature: 0.4,
         maxOutputTokens: opts.maxOutputTokens ?? 8192,
-        abortSignal: AbortSignal.timeout(TIMEOUT_MS),
+        abortSignal: signal,
       },
     });
     const text = response.text;
@@ -56,18 +88,24 @@ export async function generateJson(opts: { system: string; parts: Part[]; schema
     // Georgian text uses many tokens: a cut-off answer is not valid JSON, so say so clearly.
     if (response.candidates?.[0]?.finishReason === "MAX_TOKENS") throw new AiError("failed", "truncated");
     return text;
-  } catch (error) {
-    if (error instanceof AiError) throw error;
-    if (error instanceof ApiError && error.status === 429) throw new AiError("quota", "gemini_429");
-    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) throw new AiError("timeout");
-    // Log what Google answered (status and its own message) so a failure can be diagnosed from Vercel logs.
-    // Never the prompt, the images or the key: anything that looks like a key is masked.
-    console.error("Gemini request failed:", JSON.stringify({
-      model: GEMINI_MODEL,
-      status: error instanceof ApiError ? error.status : null,
-      name: error instanceof Error ? error.name : "unknown",
-      message: error instanceof Error ? safeLogText(error.message) : "",
-    }));
-    throw new AiError("failed", error instanceof ApiError ? `gemini_${error.status}` : "gemini_unknown");
+  };
+
+  let last: unknown;
+  const plan = [GEMINI_MODEL, GEMINI_MODEL, GEMINI_MODEL, GEMINI_FALLBACK_MODEL];
+  for (let i = 0; i < plan.length; i++) {
+    try {
+      if (i > 0 && plan[i] === plan[i - 1]) await wait(RETRY_DELAYS_MS[i - 1], signal);
+      return await call(plan[i]);
+    } catch (error) {
+      last = error;
+      if (error instanceof AiError) throw error;
+      if (error instanceof ApiError && error.status === 429) throw new AiError("quota", "gemini_429");
+      if (isTimeout(error) || signal.aborted) throw new AiError("timeout");
+      logFailure(plan[i], i + 1, error);
+      // Only "unavailable" answers are worth another try; a 400 or 403 would fail the same way again.
+      if (!isUnavailable(error) && !(error instanceof ApiError && error.status === 404 && plan[i] === GEMINI_MODEL)) break;
+      if (error instanceof ApiError && error.status === 404) i = plan.length - 2; // main model is gone: go straight to the fallback
+    }
   }
+  throw new AiError("failed", last instanceof ApiError ? `gemini_${last.status}` : "gemini_unknown");
 }
