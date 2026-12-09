@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { LoaderCircle, Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
-import { resizeImage } from "@/lib/image-resize";
+import { toAiImages } from "@/lib/ai/client";
 import { NOTE_MAX, type ListingDraft } from "@/lib/ai/draft";
 
 interface Props {
@@ -23,13 +23,6 @@ const errorText: Record<string, string> = {
   bad_input: "ფოტოები ვერ გავაანალიზე. სცადე სხვა ფოტო ან შეავსე ხელით.",
 };
 const fallbackError = "AI-მ ვერ უპასუხა. განცხადება ხელით შეგიძლია შეავსო.";
-
-async function toBase64(file: File): Promise<string> {
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(binary);
-}
 
 /** Writes a value into an (uncontrolled) form field and tells listeners about it. */
 function setField(form: HTMLFormElement, name: string, value: string) {
@@ -61,11 +54,7 @@ export function AiAssistPanel({ photos, categoryNames, onApplied }: Props) {
     setBusy(true);
     setError("");
     try {
-      const images = [];
-      for (const p of used) {
-        const small = await resizeImage(p.file, 768, 0.8);
-        images.push({ mime: small.type, data: await toBase64(small) });
-      }
+      const images = await toAiImages(used.map((p) => p.file));
       const res = await fetch("/api/ai/listing-draft", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

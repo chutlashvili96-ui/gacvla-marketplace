@@ -2,6 +2,7 @@
 export const AI_MAX_IMAGES = 3;
 export const AI_MAX_IMAGE_BASE64 = 1_200_000; // ~900 KB each; the browser sends ~768 px JPEGs
 export const AI_MAX_TOTAL_BASE64 = 3_400_000;
+export const AI_MAX_CHECK_IMAGES = 6;
 
 export interface AiImageInput { mime: string; data: string }
 
@@ -17,8 +18,8 @@ export function sniffImageType(base64: string): "image/jpeg" | "image/png" | "im
   return null;
 }
 
-export function validateAiImages(input: unknown): { ok: true; images: { mime: string; data: string }[] } | { ok: false } {
-  if (!Array.isArray(input) || input.length < 1 || input.length > AI_MAX_IMAGES) return { ok: false };
+export function validateAiImages(input: unknown, maxImages = AI_MAX_IMAGES): { ok: true; images: { mime: string; data: string }[] } | { ok: false } {
+  if (!Array.isArray(input) || input.length < 1 || input.length > maxImages) return { ok: false };
   let total = 0;
   const images: { mime: string; data: string }[] = [];
   for (const item of input) {
