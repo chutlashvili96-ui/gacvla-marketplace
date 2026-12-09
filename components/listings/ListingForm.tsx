@@ -135,6 +135,8 @@ export function ListingForm({ action, settings, submitLabel, listing, createWith
       <ListingWizard
         submitLabel={submitLabel}
         createWithPhotos={createWithPhotos}
+        aiEnabled={Boolean(createWithPhotos) && Boolean(process.env.GEMINI_API_KEY)}
+        categoryNames={Object.fromEntries(categoryOptions.map(({ slug }) => [slug, t.categories[slug]]))}
         steps={[
           { short: "ტიპი", title: "რას აქვეყნებ?", lead: "აირჩიე, რისთვის დებ განცხადებას, და კატეგორია.", node: stepType },
           { short: "დეტალები", title: "აღწერე ნივთი", lead: "კარგი სათაური და აღწერა უფრო სწრაფად პოულობს მსურველს.", node: stepDetails },

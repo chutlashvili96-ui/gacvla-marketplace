@@ -65,7 +65,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
     .eq("handled", false).order("created_at", { ascending: false }).limit(50);
   const contactMessages = (contactData ?? []) as Array<{ id: string; name: string; email: string; message: string; created_at: string }>;
   const { data: reportData } = await supabase.rpc("admin_list_reports", { p_status: "open" });
-  const reports = (Array.isArray(reportData) ? reportData : []) as Array<{ id: string; reason: string; details: string | null; created_at: string; listing_id: string | null; listing_title: string | null; target_user_id: string | null; target_user_name: string | null; reporter_name: string | null; reports_on_target: number }>;
+  const reports = (Array.isArray(reportData) ? reportData : []) as Array<{ id: string; reason: string; details: string | null; created_at: string; listing_id: string | null; listing_title: string | null; target_user_id: string | null; target_user_name: string | null; reporter_name: string | null; reports_on_target: number; source: string }>;
   const stats = await getAdminStats(supabase);
   const settingsNotice = typeof params.settings === "string" ? params.settings : "";
   const profiles = (Array.isArray(data) ? data : []) as AdminProfile[];
@@ -122,7 +122,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                 <p className="font-semibold text-ink">
                   {reasonLabels[r.reason] ?? r.reason} · {r.listing_id ? <Link className="underline underline-offset-4" href={routes.listing(r.listing_id)}>{r.listing_title}</Link> : <Link className="underline underline-offset-4" href={`/u/${r.target_user_id}`}>{r.target_user_name}</Link>}
                 </p>
-                <p className="mt-0.5 text-xs text-muted">გამგზავნი: {r.reporter_name ?? "—"} · ამავე საჩივრების რაოდენობა: {r.reports_on_target} · {new Date(r.created_at).toLocaleString("ka-GE", { timeZone: "Asia/Tbilisi" })}</p>
+                <p className="mt-0.5 text-xs text-muted">გამგზავნი: {r.source === "ai" ? "AI-ის შემოწმება" : (r.reporter_name ?? "—")} · ამავე საჩივრების რაოდენობა: {r.reports_on_target} · {new Date(r.created_at).toLocaleString("ka-GE", { timeZone: "Asia/Tbilisi" })}</p>
                 {r.details && <p className="mt-1 whitespace-pre-wrap break-words text-ink-soft">{r.details}</p>}
                 <form action={resolveReport} className="mt-2 flex flex-wrap items-center gap-2">
                   <input type="hidden" name="reportId" value={r.id} />

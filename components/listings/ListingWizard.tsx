@@ -1,9 +1,12 @@
 "use client";
 
 import clsx from "clsx";
-import { ArrowLeft, ArrowRight, Check, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ImagePlus, LoaderCircle, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { AiAssistPanel } from "@/components/listings/AiAssistPanel";
+import { toAiImages } from "@/lib/ai/client";
+import type { PhotoVerdict } from "@/lib/ai/photocheck";
 import { buttonClasses } from "@/components/ui/Button";
 import { resizeImage } from "@/lib/image-resize";
 import { MAX_PHOTOS, photoSelectionError, uploadListingPhoto } from "@/lib/listing-photos";
@@ -19,6 +22,7 @@ export interface WizardStep {
 }
 
 interface PickedPhoto { key: string; file: File; url: string }
+interface PhotoCheck { sig: string; keys: string[]; state: "running" | "done" | "failed"; verdict: PhotoVerdict | null }
 
 type CreateWithPhotos = (formData: FormData) => Promise<{ ok: true; id: string } | { ok: false; message: string }>;
 
@@ -27,6 +31,9 @@ interface ListingWizardProps {
   submitLabel: string;
   /** When set, a final photo step is added and the listing is created through this action. */
   createWithPhotos?: CreateWithPhotos;
+  /** Show the AI helper in the photo step (only when the server has a Gemini key). */
+  aiEnabled?: boolean;
+  categoryNames?: Record<string, string>;
 }
 
 /**
@@ -34,7 +41,7 @@ interface ListingWizardProps {
  * so all fields are submitted together. Before JavaScript loads, all steps are visible
  * one under another and the form posts normally.
  */
-export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingWizardProps) {
+export function ListingWizard({ steps, submitLabel, createWithPhotos, aiEnabled, categoryNames }: ListingWizardProps) {
   const router = useRouter();
   // false while the server renders and during hydration, true afterwards.
   const enhanced = useSyncExternalStore(() => () => {}, () => true, () => false);
@@ -45,6 +52,9 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingW
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
+  const [aiNotice, setAiNotice] = useState(false);
+  const [check, setCheck] = useState<PhotoCheck | null>(null);
+  const inflight = useRef<{ sig: string; promise: Promise<PhotoVerdict | null> } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const panels = useRef<(HTMLDivElement | null)[]>([]);
   const stepChangedAt = useRef(0);
@@ -90,6 +100,38 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingW
     if (step < last) next();
   }
 
+  /** Asks the AI whether the photos fit the text and whether anything prohibited is shown. Never throws; null = no answer. */
+  function runCheck(list: PickedPhoto[]): Promise<PhotoVerdict | null> {
+    const form = rootRef.current?.closest("form");
+    if (!aiEnabled || !form || list.length === 0) return Promise.resolve(null);
+    const read = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | null)?.value ?? "";
+    const type = (form.elements.namedItem("type") as RadioNodeList | null)?.value || "free";
+    const title = read("title"), description = read("description");
+    const keys = list.slice(0, 6).map((p) => p.key);
+    const sig = `${keys.join(",")}|${type}|${title}|${description}`;
+    // Same photos and same text: reuse the earlier answer instead of asking again.
+    if (inflight.current?.sig === sig) return inflight.current.promise;
+    setCheck({ sig, keys, state: "running", verdict: null });
+    const promise = (async () => {
+      try {
+        const images = await toAiImages(list.slice(0, 6).map((p) => p.file));
+        const res = await fetch("/api/ai/photo-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images, type, title, description }) });
+        const json = (await res.json().catch(() => ({}))) as { verdict?: PhotoVerdict };
+        if (!res.ok || !json.verdict) { setCheck({ sig, keys, state: "failed", verdict: null }); return null; }
+        setCheck({ sig, keys, state: "done", verdict: json.verdict });
+        return json.verdict;
+      } catch {
+        setCheck({ sig, keys, state: "failed", verdict: null });
+        return null;
+      }
+    })();
+    inflight.current = { sig, promise };
+    return promise;
+  }
+
+  const blockedKeys = check?.state === "done" && check.verdict?.action === "block" ? check.verdict.badImages.map((i) => check.keys[i]) : [];
+  const blocked = photos.some((p) => blockedKeys.includes(p.key));
+
   async function pick(files: FileList | null) {
     if (!files?.length) return;
     setPhotoNote("");
@@ -104,6 +146,7 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingW
     }
     setPhotos((cur) => [...cur, ...added]);
     setPicking(false);
+    void runCheck([...photos, ...added]);
   }
 
   function removePhoto(key: string) {
@@ -133,6 +176,17 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingW
 
     setBusy(true);
     setError("");
+    let verdict: PhotoVerdict | null = null;
+    if (aiEnabled && photos.length > 0) {
+      setProgress("AI ამოწმებს ფოტოებს…");
+      verdict = await runCheck(photos);
+      if (verdict?.action === "block") {
+        setBusy(false); setProgress("");
+        setError(verdict.message);
+        go(steps.length);
+        return;
+      }
+    }
     setProgress("განცხადება ქვეყნდება…");
     const result = await createWithPhotos(new FormData(form));
     if (!result.ok) { setBusy(false); setProgress(""); setError(result.message); return; }
@@ -148,6 +202,10 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingW
           catch (err) { console.error("Photo upload failed:", err instanceof Error ? err.message : "unknown"); failed = true; break; }
         }
       }
+    }
+    if (verdict?.flag) {
+      // Only a note for the moderators; the listing stays as it is.
+      try { await createSupabaseBrowserClient()?.rpc("ai_flag_listing", { p_listing_id: result.id, p_reason: verdict.flag.reason, p_details: verdict.flag.details }); } catch { /* the listing is already published */ }
     }
     router.push(failed ? `${routes.editListing(result.id)}?created=1&photos=failed` : routes.listing(result.id));
   }
@@ -173,6 +231,10 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingW
         </p>
       )}
 
+      {aiNotice && step === 1 && (
+        <p className="mb-5 rounded-xl bg-saperavi-tint px-4 py-3 text-[14px] leading-relaxed text-ink" role="status">✨ AI-ის შეთავაზება ჩაიწერა ფორმაში. გადაამოწმე და საჭიროებისამებრ შეასწორე.</p>
+      )}
+
       {steps.map((s, i) => (
         <div
           key={s.short}
@@ -195,7 +257,8 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingW
             {photos.length > 0 && (
               <ul className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {photos.map((p, i) => (
-                  <li key={p.key} className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-media)] bg-mist ring-1 ring-line">
+                  <li key={p.key} className={clsx("relative aspect-[4/3] overflow-hidden rounded-[var(--radius-media)] bg-mist", blockedKeys.includes(p.key) ? "ring-4 ring-danger" : "ring-1 ring-line")}>
+                    {blockedKeys.includes(p.key) && <span className="absolute inset-x-2 top-1/2 -translate-y-1/2 rounded-lg bg-danger px-2 py-1.5 text-center text-xs font-semibold text-white">გამოქვეყნება დაუშვებელია</span>}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.url} alt={`არჩეული ფოტო ${i + 1}`} className="size-full object-cover" />
                     {i === 0
@@ -222,7 +285,19 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingW
               </label>
             )}
             {photoNote && <p className="mt-3 rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft" role="status">{photoNote}</p>}
+            {aiEnabled && photos.length > 0 && check && (
+              <div className="mt-3" role="status" aria-live="polite">
+                {check.state === "running" && <p className="inline-flex items-center gap-2 text-sm text-slate"><LoaderCircle className="size-4 animate-spin" aria-hidden="true" />AI ამოწმებს ფოტოებს…</p>}
+                {check.state === "done" && check.verdict?.action === "ok" && <p className="inline-flex items-center gap-2 text-sm text-saperavi"><ShieldCheck className="size-4" aria-hidden="true" />ფოტოები შემოწმებულია</p>}
+                {check.state === "done" && check.verdict?.action === "warn" && <p className="flex items-start gap-2 rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{check.verdict.message} შეგიძლია გააგრძელო, თუ ყველაფერი სწორია.</span></p>}
+                {blocked && check.verdict && <p className="flex items-start gap-2 rounded-xl bg-danger-tint px-4 py-3 text-sm font-medium text-danger"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{check.verdict.message} წაშალე მონიშნული ფოტო, რომ გააგრძელო.</span></p>}
+              </div>
+            )}
           </div>
+
+          {aiEnabled && photos.length > 0 && !busy && (
+            <AiAssistPanel photos={photos} categoryNames={categoryNames ?? {}} onApplied={() => { setAiNotice(true); go(1); }} />
+          )}
         </div>
       )}
 
@@ -240,7 +315,7 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingW
             {step === steps.length - 1 && withPhotos ? "ფოტოების დამატება" : "შემდეგი"} <ArrowRight className="size-4" aria-hidden="true" />
           </button>
         ) : (
-          <button key="publish" type={enhanced ? "button" : "submit"} disabled={busy} onClick={enhanced ? publish : undefined} className={clsx(buttonClasses({ variant: "primary" }), "ml-auto disabled:opacity-70")}>
+          <button key="publish" type={enhanced ? "button" : "submit"} disabled={busy || blocked} onClick={enhanced ? publish : undefined} className={clsx(buttonClasses({ variant: "primary" }), "ml-auto disabled:opacity-70")}>
             {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
             {busy ? "ქვეყნდება…" : photos.length === 0 && withPhotos ? "გამოქვეყნება ფოტოს გარეშე" : submitLabel}
           </button>
