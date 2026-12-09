@@ -8,7 +8,7 @@ vi.mock("@google/genai", () => {
     constructor(o: { status: number; message: string }) { super(o.message); this.status = o.status; this.name = "ApiError"; }
   }
   class GoogleGenAI { models = { generateContent }; }
-  return { ApiError, GoogleGenAI, ThinkingLevel: { MINIMAL: "MINIMAL" } };
+  return { ApiError, GoogleGenAI, };
 });
 
 import { ApiError } from "@google/genai";
@@ -56,22 +56,13 @@ describe("generateJson retries", () => {
     expect(generateContent).toHaveBeenCalledTimes(1);
     generateContent.mockReset();
     generateContent.mockRejectedValueOnce(new ApiError({ status: 400, message: "bad" }));
-    generateContent.mockRejectedValueOnce(new ApiError({ status: 400, message: "bad" }));
     expect(((await run()) as { err: AiError }).err.detail).toBe("gemini_400");
-    // once more only because the first try had the thinking setting; never a third time and never the fallback
-    expect(generateContent).toHaveBeenCalledTimes(2);
+    expect(generateContent).toHaveBeenCalledTimes(1);
   });
   it("goes straight to the fallback when the main model no longer exists (404)", async () => {
     generateContent.mockRejectedValueOnce(new ApiError({ status: 404, message: "gone" })).mockResolvedValueOnce(ok);
     expect(await run()).toEqual({ ok: '{"a":1}' });
     expect(models()).toEqual([GEMINI_MODEL, GEMINI_FALLBACK_MODEL]);
-  });
-  it("asks for minimal thinking, and drops that setting if the model answers 400", async () => {
-    generateContent.mockRejectedValueOnce(new ApiError({ status: 400, message: "thinking not supported" })).mockResolvedValueOnce(ok);
-    expect(await run()).toEqual({ ok: '{"a":1}' });
-    expect(generateContent.mock.calls[0][0].config.thinkingConfig).toBeDefined();
-    expect(generateContent.mock.calls[1][0].config.thinkingConfig).toBeUndefined();
-    expect(models()).toEqual([GEMINI_MODEL, GEMINI_MODEL]);
   });
   it("hands over to the fallback model when one try of the main model is too slow", async () => {
     const slow = Object.assign(new Error("slow"), { name: "TimeoutError" });

@@ -33,6 +33,7 @@ export async function POST(request: Request) {
 
   try {
     const text = await generateJson({
+      fast: true,
       system: checkSystemInstruction(),
       schema: checkSchema,
       maxOutputTokens: 4096,
