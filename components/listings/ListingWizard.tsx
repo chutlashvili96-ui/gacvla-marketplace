@@ -290,7 +290,7 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos, aiEnabled,
                 {check.state === "running" && <p className="inline-flex items-center gap-2 text-sm text-slate"><LoaderCircle className="size-4 animate-spin" aria-hidden="true" />AI ამოწმებს ფოტოებს…</p>}
                 {check.state === "done" && check.verdict?.action === "ok" && <p className="inline-flex items-center gap-2 text-sm text-saperavi"><ShieldCheck className="size-4" aria-hidden="true" />ფოტოები შემოწმებულია</p>}
                 {check.state === "done" && check.verdict?.action === "warn" && <p className="flex items-start gap-2 rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{check.verdict.message} შეგიძლია გააგრძელო, თუ ყველაფერი სწორია.</span></p>}
-                {blocked && check.verdict && <p className="flex items-start gap-2 rounded-xl bg-danger-tint px-4 py-3 text-sm font-medium text-danger"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{check.verdict.message} წაშალე მონიშნული ფოტო, რომ გააგრძელო.</span></p>}
+                {check.state === "done" && check.verdict?.action === "block" && (blocked || check.verdict.blockKind === "mismatch") && <p className="flex items-start gap-2 rounded-xl bg-danger-tint px-4 py-3 text-sm font-medium text-danger"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{check.verdict.message}{blocked ? " წაშალე მონიშნული ფოტო, რომ გააგრძელო." : ""}</span></p>}
               </div>
             )}
           </div>

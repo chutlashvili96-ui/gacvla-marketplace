@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { MAX_PHOTOS, photoSelectionError, uploadListingPhoto } from "@/lib/listing-photos";
+import { toAiImages } from "@/lib/ai/client";
+import type { PhotoVerdict } from "@/lib/ai/photocheck";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface ListingPhoto {
@@ -12,7 +14,7 @@ interface ListingPhoto {
   url: string;
 }
 
-export function ListingImageManager({ listingId }: { listingId: string }) {
+export function ListingImageManager({ listingId, title, description, type, aiEnabled }: { listingId: string; title: string; description: string; type: string; aiEnabled?: boolean }) {
   const [photos, setPhotos] = useState<ListingPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -63,6 +65,18 @@ export function ListingImageManager({ listingId }: { listingId: string }) {
 
     setBusy(true);
     try {
+      // New photos are checked automatically against the saved text; only a clear mismatch or a prohibited photo stops them.
+      let verdict: PhotoVerdict | null = null;
+      if (aiEnabled) {
+        setMessage("AI ამოწმებს ფოტოებს…");
+        try {
+          const res = await fetch("/api/ai/photo-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: await toAiImages(selected), type, title, description }) });
+          const json = (await res.json().catch(() => ({}))) as { verdict?: PhotoVerdict };
+          if (res.ok && json.verdict) verdict = json.verdict;
+        } catch { /* AI is only a helper: if it is unavailable the photos are added as before */ }
+        if (verdict?.action === "block") { setMessage(`${verdict.message} ფოტოები არ დაემატა.`); return; }
+        setMessage("");
+      }
       let nextPosition = photos.length;
       for (const original of selected) {
         const { id, path } = await uploadListingPhoto(supabase, listingId, original, nextPosition++);
@@ -71,6 +85,9 @@ export function ListingImageManager({ listingId }: { listingId: string }) {
           path,
           url: supabase.storage.from("listing-images").getPublicUrl(path).data.publicUrl,
         }]);
+      }
+      if (verdict?.flag) {
+        try { await supabase.rpc("ai_flag_listing", { p_listing_id: listingId, p_reason: verdict.flag.reason, p_details: verdict.flag.details }); } catch { /* only a note for moderators */ }
       }
       setMessage("ფოტოები დაემატა განცხადებას.");
     } catch (error) {

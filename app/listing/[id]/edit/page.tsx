@@ -49,7 +49,7 @@ async function EditListingContent({ params, searchParams }: {
       {query.photos === "failed" && <div className="mt-5 max-w-3xl"><FormMessage tone="error">განცხადება შეიქმნა, მაგრამ ფოტოები ვერ აიტვირთა. ქვემოთ სცადე ისევ.</FormMessage></div>}
       {isAdmin && !isOwner && <p className="mt-2 text-sm text-slate">ადმინისტრატორის რედაქტირების რეჟიმი</p>}
       {error && <div className="mt-5 max-w-3xl"><FormMessage tone="error">{error === "invalid" ? ((field && listingFieldMessage[field]) || "შეამოწმე სავალდებულო ველები.") : error === "blocked" ? "ეს განცხადება ვერ შეინახა: ავტომობილები, უძრავი ქონება და აკრძალული ნივთები ამ საიტზე არ გამოიქვეყნება." : error === "locked" ? "დაჯავშნილი, დასრულებული ან წაშლილი განცხადების რედაქტირება შეუძლებელია." : "ცვლილებები ვერ შეინახა. სცადე თავიდან."}</FormMessage></div>}
-      <div className="mt-7 max-w-3xl"><ListingImageManager listingId={listing.id} /></div>
+      <div className="mt-7 max-w-3xl"><ListingImageManager listingId={listing.id} title={listing.title} description={listing.description ?? ""} type={listing.type} aiEnabled={Boolean(process.env.GEMINI_API_KEY)} /></div>
       {locked ? (
         <div className="mt-7 max-w-3xl rounded-2xl p-5 ring-1 ring-line">
           <p className="text-sm text-slate">ამ განცხადების რედაქტირება ახლა შეუძლებელია ({statusLabel(listing.status ?? "active", listing.type)}).</p>
