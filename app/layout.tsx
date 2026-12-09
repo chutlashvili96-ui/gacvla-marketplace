@@ -48,7 +48,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <SiteFooter t={t} />
         <MobileTabBar t={t} />
-        <ChatAssistant enabled={Boolean(process.env.GEMINI_API_KEY)} />
+        <Suspense fallback={null}><ChatAssistant enabled={Boolean(process.env.GEMINI_API_KEY)} /></Suspense>
         </FavoritesProvider>
         <Suspense fallback={null}><NavigationTracker /></Suspense>
       </body>
