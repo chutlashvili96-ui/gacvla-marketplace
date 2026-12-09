@@ -47,6 +47,7 @@ export async function POST(request: Request) {
 
   try {
     const text = await generateJson({
+      fast: true,
       system: systemInstruction(),
       schema: draftSchema,
       parts: [

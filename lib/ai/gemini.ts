@@ -1,5 +1,5 @@
 import "server-only";
-import { ApiError, GoogleGenAI, ThinkingLevel, type Part, type Schema } from "@google/genai";
+import { ApiError, GoogleGenAI, type Part, type Schema } from "@google/genai";
 
 /**
  * The only place that talks to Google Gemini. Runs on the server; the key comes from
@@ -68,13 +68,11 @@ function logFailure(model: string, attempt: number, error: unknown) {
  * A request is counted once by the caller: the retries below are inside this one call.
  * On 503 it tries the main model up to 3 times, then the fallback model once.
  */
-export async function generateJson(opts: { system: string; parts: Part[]; schema: unknown; maxOutputTokens?: number }): Promise<string> {
+export async function generateJson(opts: { system: string; parts: Part[]; schema: unknown; maxOutputTokens?: number; /** Use the lighter, faster model first (short answers); the stronger model is then the fallback. */ fast?: boolean }): Promise<string> {
   const ai = getClient();
   const signal = AbortSignal.timeout(TOTAL_TIMEOUT_MS);
 
-  // Short answers do not need long "thinking": it only made replies slow. If the model rejects this setting (400), it is dropped.
-  let thinking = true;
-  const call = async (model: string): Promise<string> => {
+  const call = async (model: string, capped: boolean): Promise<string> => {
     const response = await ai.models.generateContent({
       model,
       contents: [{ role: "user", parts: opts.parts }],
@@ -84,8 +82,8 @@ export async function generateJson(opts: { system: string; parts: Part[]; schema
         responseSchema: opts.schema as Schema,
         temperature: 0.4,
         maxOutputTokens: opts.maxOutputTokens ?? 8192,
-        abortSignal: AbortSignal.any([signal, AbortSignal.timeout(ATTEMPT_TIMEOUT_MS)]),
-        ...(thinking ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } } : {}),
+        // The last model may use all the time that is left; earlier tries are capped so that it still gets a turn.
+        abortSignal: capped ? AbortSignal.any([signal, AbortSignal.timeout(ATTEMPT_TIMEOUT_MS)]) : signal,
       },
     });
     const text = response.text;
@@ -96,26 +94,26 @@ export async function generateJson(opts: { system: string; parts: Part[]; schema
   };
 
   let last: unknown;
-  const plan = [GEMINI_MODEL, GEMINI_MODEL, GEMINI_MODEL, GEMINI_FALLBACK_MODEL];
+  const [main, other] = opts.fast ? [GEMINI_FALLBACK_MODEL, GEMINI_MODEL] : [GEMINI_MODEL, GEMINI_FALLBACK_MODEL];
+  const plan = [main, main, main, other];
   for (let i = 0; i < plan.length; i++) {
     try {
       if (i > 0 && plan[i] === plan[i - 1]) await wait(RETRY_DELAYS_MS[i - 1], signal);
-      return await call(plan[i]);
+      return await call(plan[i], i < plan.length - 1);
     } catch (error) {
       last = error;
       if (error instanceof AiError) throw error;
       if (error instanceof ApiError && error.status === 429) throw new AiError("quota", "gemini_429");
       if (signal.aborted) throw new AiError("timeout");
       logFailure(plan[i], i + 1, error);
-      if (thinking && error instanceof ApiError && error.status === 400) { thinking = false; i--; continue; }
       if (isTimeout(error)) {
         // This try was too slow (not the whole request): do not wait again, hand the rest of the time to the fallback model.
-        if (plan[i] === GEMINI_FALLBACK_MODEL) throw new AiError("timeout");
+        if (plan[i] === other) throw new AiError("timeout");
         i = plan.length - 2;
         continue;
       }
       // Only "unavailable" answers are worth another try; a 400 or 403 would fail the same way again.
-      if (!isUnavailable(error) && !(error instanceof ApiError && error.status === 404 && plan[i] === GEMINI_MODEL)) break;
+      if (!isUnavailable(error) && !(error instanceof ApiError && error.status === 404 && plan[i] === main)) break;
       if (error instanceof ApiError && error.status === 404) i = plan.length - 2; // main model is gone: go straight to the fallback
     }
   }
