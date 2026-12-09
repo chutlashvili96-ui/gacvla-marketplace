@@ -18,6 +18,7 @@
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource-variable/noto-sans-georgian": "^5.3.2",
     "@fontsource/firago": "^5.3.1",
+    "@google/genai": "^3.8.0",
     "@sentry/nextjs": "^11.24.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",

@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { ArrowLeft, ArrowRight, Check, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { AiAssistPanel } from "@/components/listings/AiAssistPanel";
 import { buttonClasses } from "@/components/ui/Button";
 import { resizeImage } from "@/lib/image-resize";
 import { MAX_PHOTOS, photoSelectionError, uploadListingPhoto } from "@/lib/listing-photos";
@@ -27,6 +28,9 @@ interface ListingWizardProps {
   submitLabel: string;
   /** When set, a final photo step is added and the listing is created through this action. */
   createWithPhotos?: CreateWithPhotos;
+  /** Show the AI helper in the photo step (only when the server has a Gemini key). */
+  aiEnabled?: boolean;
+  categoryNames?: Record<string, string>;
 }
 
 /**
@@ -34,7 +38,7 @@ interface ListingWizardProps {
  * so all fields are submitted together. Before JavaScript loads, all steps are visible
  * one under another and the form posts normally.
  */
-export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingWizardProps) {
+export function ListingWizard({ steps, submitLabel, createWithPhotos, aiEnabled, categoryNames }: ListingWizardProps) {
   const router = useRouter();
   // false while the server renders and during hydration, true afterwards.
   const enhanced = useSyncExternalStore(() => () => {}, () => true, () => false);
@@ -45,6 +49,7 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingW
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
+  const [aiNotice, setAiNotice] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panels = useRef<(HTMLDivElement | null)[]>([]);
   const stepChangedAt = useRef(0);
@@ -173,6 +178,10 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingW
         </p>
       )}
 
+      {aiNotice && step === 1 && (
+        <p className="mb-5 rounded-xl bg-saperavi-tint px-4 py-3 text-[14px] leading-relaxed text-ink" role="status">✨ AI-ის შეთავაზება ჩაიწერა ფორმაში. გადაამოწმე და საჭიროებისამებრ შეასწორე.</p>
+      )}
+
       {steps.map((s, i) => (
         <div
           key={s.short}
@@ -223,6 +232,10 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos }: ListingW
             )}
             {photoNote && <p className="mt-3 rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft" role="status">{photoNote}</p>}
           </div>
+
+          {aiEnabled && photos.length > 0 && !busy && (
+            <AiAssistPanel photos={photos} categoryNames={categoryNames ?? {}} onApplied={() => { setAiNotice(true); go(1); }} />
+          )}
         </div>
       )}
 
