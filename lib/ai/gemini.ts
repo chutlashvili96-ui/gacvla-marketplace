@@ -1,5 +1,5 @@
 import "server-only";
-import { ApiError, GoogleGenAI, type Part, type Schema } from "@google/genai";
+import { ApiError, GoogleGenAI, ThinkingLevel, type Part, type Schema } from "@google/genai";
 
 /**
  * The only place that talks to Google Gemini. Runs on the server; the key comes from
@@ -13,6 +13,8 @@ export const GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite";
 const TOTAL_TIMEOUT_MS = 22_000;
 /** Pauses before the 2nd and 3rd try of the main model after a 503. */
 const RETRY_DELAYS_MS = [700, 1500];
+/** One try of the main model may take at most this long; after that the fallback model gets the remaining time. */
+const ATTEMPT_TIMEOUT_MS = 10_000;
 
 export type AiErrorCode = "not_configured" | "quota" | "timeout" | "failed";
 
@@ -70,6 +72,8 @@ export async function generateJson(opts: { system: string; parts: Part[]; schema
   const ai = getClient();
   const signal = AbortSignal.timeout(TOTAL_TIMEOUT_MS);
 
+  // Short answers do not need long "thinking": it only made replies slow. If the model rejects this setting (400), it is dropped.
+  let thinking = true;
   const call = async (model: string): Promise<string> => {
     const response = await ai.models.generateContent({
       model,
@@ -80,7 +84,8 @@ export async function generateJson(opts: { system: string; parts: Part[]; schema
         responseSchema: opts.schema as Schema,
         temperature: 0.4,
         maxOutputTokens: opts.maxOutputTokens ?? 8192,
-        abortSignal: signal,
+        abortSignal: AbortSignal.any([signal, AbortSignal.timeout(ATTEMPT_TIMEOUT_MS)]),
+        ...(thinking ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } } : {}),
       },
     });
     const text = response.text;
@@ -100,8 +105,15 @@ export async function generateJson(opts: { system: string; parts: Part[]; schema
       last = error;
       if (error instanceof AiError) throw error;
       if (error instanceof ApiError && error.status === 429) throw new AiError("quota", "gemini_429");
-      if (isTimeout(error) || signal.aborted) throw new AiError("timeout");
+      if (signal.aborted) throw new AiError("timeout");
       logFailure(plan[i], i + 1, error);
+      if (thinking && error instanceof ApiError && error.status === 400) { thinking = false; i--; continue; }
+      if (isTimeout(error)) {
+        // This try was too slow (not the whole request): do not wait again, hand the rest of the time to the fallback model.
+        if (plan[i] === GEMINI_FALLBACK_MODEL) throw new AiError("timeout");
+        i = plan.length - 2;
+        continue;
+      }
       // Only "unavailable" answers are worth another try; a 400 or 403 would fail the same way again.
       if (!isUnavailable(error) && !(error instanceof ApiError && error.status === 404 && plan[i] === GEMINI_MODEL)) break;
       if (error instanceof ApiError && error.status === 404) i = plan.length - 2; // main model is gone: go straight to the fallback
