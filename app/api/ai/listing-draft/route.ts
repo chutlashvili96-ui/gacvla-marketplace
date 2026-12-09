@@ -13,7 +13,7 @@ export const maxDuration = 30;
 const MAX_BODY_BYTES = 4_000_000;
 const listingTypes: ListingType[] = ["sell", "exchange", "free", "wanted"];
 
-const fail = (error: string, status: number) => NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
+const fail = (error: string, status: number, detail?: string) => NextResponse.json({ error, detail }, { status, headers: { "Cache-Control": "no-store" } });
 
 /** Suggests a category, title and description from photos. Only runs when the user presses the button. */
 export async function POST(request: Request) {
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return fail("failed", 503);
   const { data: quota, error: quotaError } = await supabase.rpc("ai_take_quota", { p_kind: "listing_draft" });
-  if (quotaError) return fail("failed", 503);
+  if (quotaError) return fail("failed", 503, "quota_rpc");
   if (quota === "user_limit" || quota === "global_limit") return fail(quota, 429);
 
   try {
@@ -55,12 +55,12 @@ export async function POST(request: Request) {
       ],
     });
     const draft = parseDraft(text, categories.map((c) => c.slug), includePrice);
-    if (!draft) throw new AiError("failed");
+    if (!draft) throw new AiError("failed", "parse");
     return NextResponse.json({ draft }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     // Gemini failed, not the user: give the try back.
     await supabase.rpc("ai_refund_quota", { p_kind: "listing_draft" });
     const code = error instanceof AiError ? error.code : "failed";
-    return fail(code, code === "quota" ? 429 : code === "timeout" ? 504 : 502);
+    return fail(code, code === "quota" ? 429 : code === "timeout" ? 504 : 502, error instanceof AiError ? error.detail : undefined);
   }
 }

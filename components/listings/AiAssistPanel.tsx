@@ -60,8 +60,8 @@ export function AiAssistPanel({ photos, categoryNames, onApplied }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ images, type, note }),
       });
-      const json = (await res.json().catch(() => ({}))) as { draft?: ListingDraft; error?: string };
-      if (!res.ok || !json.draft) { setError(errorText[json.error ?? ""] ?? fallbackError); return; }
+      const json = (await res.json().catch(() => ({}))) as { draft?: ListingDraft; error?: string; detail?: string };
+      if (!res.ok || !json.draft) { setError((errorText[json.error ?? ""] ?? fallbackError) + (json.detail ? ` (კოდი: ${json.detail})` : res.ok ? "" : ` (კოდი: http_${res.status})`)); return; }
       lastRun.current = { sig, draft: json.draft };
       setDraft(json.draft);
     } catch {

@@ -8,7 +8,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export const maxDuration = 30;
 const MAX_BODY_BYTES = 12_000;
 
-const fail = (error: string, status: number) => NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
+const fail = (error: string, status: number, detail?: string) => NextResponse.json({ error, detail }, { status, headers: { "Cache-Control": "no-store" } });
 
 /** Answers one chat message. Works for signed-out visitors too (the bot helps with registration). */
 export async function POST(request: Request) {
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return fail("failed", 503);
   const { data: quota, error: quotaError } = await supabase.rpc("ai_chat_take_quota", { p_visitor: visitor });
-  if (quotaError) return fail("failed", 503);
+  if (quotaError) return fail("failed", 503, "quota_rpc");
   if (quota === "user_limit" || quota === "global_limit") return fail(quota, 429);
 
   try {
@@ -36,15 +36,15 @@ export async function POST(request: Request) {
     const text = await generateJson({
       system: chatSystemInstruction(settings.paymentsEnabled),
       schema: chatSchema,
-      maxOutputTokens: 700,
+      maxOutputTokens: 2000,
       parts: [{ text: messages.map((m) => `${m.role === "user" ? "მომხმარებელი" : "ასისტენტი"}: ${m.text}`).join("\n") + "\nასისტენტი:" }],
     });
     const answer = parseChatAnswer(text);
-    if (!answer) throw new AiError("failed");
+    if (!answer) throw new AiError("failed", "parse");
     return NextResponse.json(answer, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     await supabase.rpc("ai_chat_refund_quota", { p_visitor: visitor });
     const code = error instanceof AiError ? error.code : "failed";
-    return fail(code, code === "quota" ? 429 : code === "timeout" ? 504 : 502);
+    return fail(code, code === "quota" ? 429 : code === "timeout" ? 504 : 502, error instanceof AiError ? error.detail : undefined);
   }
 }
