@@ -14,8 +14,8 @@ vi.mock("@google/genai", () => {
 import { ApiError } from "@google/genai";
 import { AiError, GEMINI_FALLBACK_MODEL, GEMINI_MODEL, generateJson } from "@/lib/ai/gemini";
 
-const run = async () => {
-  const p = generateJson({ system: "s", parts: [{ text: "hi" }], schema: {} });
+const run = async (fast = false) => {
+  const p = generateJson({ system: "s", parts: [{ text: "hi" }], schema: {}, fast });
   const settled = p.then((v) => ({ ok: v }), (e) => ({ err: e as AiError }));
   await vi.runAllTimersAsync();
   return settled;
@@ -84,6 +84,11 @@ describe("generateJson retries", () => {
     generateContent.mockRejectedValue(slow);
     expect(((await run()) as { err: AiError }).err.code).toBe("timeout");
     expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+  it("fast mode asks the light model first and falls back to the stronger one", async () => {
+    generateContent.mockRejectedValueOnce(new ApiError({ status: 503, message: "busy" })).mockRejectedValueOnce(new ApiError({ status: 503, message: "busy" })).mockRejectedValueOnce(new ApiError({ status: 503, message: "busy" })).mockResolvedValueOnce(ok);
+    expect(await run(true)).toEqual({ ok: '{"a":1}' });
+    expect(models()).toEqual([GEMINI_FALLBACK_MODEL, GEMINI_FALLBACK_MODEL, GEMINI_FALLBACK_MODEL, GEMINI_MODEL]);
   });
   it("never logs the key or the prompt", async () => {
     const spy = vi.spyOn(console, "error");
