@@ -20,12 +20,17 @@ describe("parseVerdict", () => {
     expect(v.badImages).toEqual([]);
     expect(v.flag).not.toBeNull();
   });
-  it("warns on review severity and on mismatch, and asks for a flag", () => {
-    expect(run({ severity: "review", kind: "scam", reason: "ეჭვია" })!.flag?.reason).toBe("scam");
+  it("warns (with an admin flag) on review severity", () => {
+    const v = run({ severity: "review", kind: "scam", reason: "ეჭვია" })!;
+    expect(v.action).toBe("warn");
+    expect(v.flag?.reason).toBe("scam");
+  });
+  it("blocks a clear mismatch between photos and text, without marking single photos", () => {
     const m = run({ match: "mismatch", matchNote: "ფოტოზე ველოსიპედია, აღწერაში ტელეფონი." })!;
-    expect(m.action).toBe("warn");
+    expect(m.action).toBe("block");
+    expect(m.blockKind).toBe("mismatch");
+    expect(m.badImages).toEqual([]);
     expect(m.message).toContain("ველოსიპედია");
-    expect(m.flag?.reason).toBe("other");
   });
   it("does not warn when the photo is just unclear", () => {
     expect(run({ match: "unclear" })!.action).toBe("ok");
