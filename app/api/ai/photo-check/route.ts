@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const text = await generateJson({
       system: checkSystemInstruction(),
       schema: checkSchema,
-      maxOutputTokens: 1500,
+      maxOutputTokens: 4096,
       parts: [
         ...checked.images.map((img) => ({ inlineData: { mimeType: img.mime, data: img.data } })),
         { text: checkPrompt({ type, title: cleanListingText(body.title, 150), description: cleanListingText(body.description, 1500), photos: checked.images.length }) },

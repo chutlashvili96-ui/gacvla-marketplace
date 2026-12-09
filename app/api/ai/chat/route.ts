@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     const text = await generateJson({
       system: chatSystemInstruction(settings.paymentsEnabled),
       schema: chatSchema,
-      maxOutputTokens: 2000,
+      maxOutputTokens: 4096,
       parts: [{ text: messages.map((m) => `${m.role === "user" ? "მომხმარებელი" : "ასისტენტი"}: ${m.text}`).join("\n") + "\nასისტენტი:" }],
     });
     const answer = parseChatAnswer(text);

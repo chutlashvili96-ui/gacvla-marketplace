@@ -3,10 +3,10 @@ import { ApiError, GoogleGenAI, type Part, type Schema } from "@google/genai";
 
 /**
  * The only place that talks to Google Gemini. Runs on the server; the key comes from
- * GEMINI_API_KEY and never reaches the browser. gemini-2.5-flash is on Google's free tier
- * (checked on the Gemini API pricing page). There is no automatic switch to another model.
+ * GEMINI_API_KEY and never reaches the browser. gemini-2.5-flash was shut down on 1 Dec 2026 (the API answers 404), so this uses gemini-3.8-flash, which
+ * Google lists on the free tier (checked on the Gemini deprecations page). There is no automatic switch to another model.
  */
-export const GEMINI_MODEL = "gemini-2.5-flash";
+export const GEMINI_MODEL = "gemini-3.8-flash";
 const TIMEOUT_MS = 25_000;
 
 export type AiErrorCode = "not_configured" | "quota" | "timeout" | "failed";
@@ -42,8 +42,7 @@ export async function generateJson(opts: { system: string; parts: Part[]; schema
         responseMimeType: "application/json",
         responseSchema: opts.schema as Schema,
         temperature: 0.4,
-        maxOutputTokens: opts.maxOutputTokens ?? 4096,
-        thinkingConfig: { thinkingBudget: 0 },
+        maxOutputTokens: opts.maxOutputTokens ?? 8192,
         abortSignal: AbortSignal.timeout(TIMEOUT_MS),
       },
     });
