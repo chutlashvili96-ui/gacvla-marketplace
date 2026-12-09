@@ -18,6 +18,11 @@ export class AiError extends Error {
   }
 }
 
+/** Shortens a provider message for logs and masks anything that looks like an API key. */
+function safeLogText(text: string): string {
+  return text.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[key]").replace(/\s+/g, " ").slice(0, 400);
+}
+
 let client: GoogleGenAI | null = null;
 function getClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -55,8 +60,14 @@ export async function generateJson(opts: { system: string; parts: Part[]; schema
     if (error instanceof AiError) throw error;
     if (error instanceof ApiError && error.status === 429) throw new AiError("quota", "gemini_429");
     if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) throw new AiError("timeout");
-    // Log only the kind of failure: never prompts, images or keys.
-    console.error("Gemini request failed:", error instanceof ApiError ? `status ${error.status}` : error instanceof Error ? error.name : "unknown");
+    // Log what Google answered (status and its own message) so a failure can be diagnosed from Vercel logs.
+    // Never the prompt, the images or the key: anything that looks like a key is masked.
+    console.error("Gemini request failed:", JSON.stringify({
+      model: GEMINI_MODEL,
+      status: error instanceof ApiError ? error.status : null,
+      name: error instanceof Error ? error.name : "unknown",
+      message: error instanceof Error ? safeLogText(error.message) : "",
+    }));
     throw new AiError("failed", error instanceof ApiError ? `gemini_${error.status}` : "gemini_unknown");
   }
 }
