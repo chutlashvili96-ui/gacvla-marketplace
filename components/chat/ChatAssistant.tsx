@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 
 interface Msg { role: "user" | "bot"; text: string; links?: { href: string; label: string }[] }
 
-const greeting: Msg = { role: "bot", text: "გამარჯობა! მე გაცვლა-ასისტენტი ვარ. დაგეხმარები რეგისტრაციაში, განცხადების პოვნასა და დამატებაში. რა გაინტერესებს?" };
+const greeting = (name: string): Msg => ({ role: "bot", text: `გამარჯობა${name ? `, ${name}` : ""}! მე გაცვლა-ასისტენტი ვარ. დაგეხმარები რეგისტრაციაში, განცხადების პოვნასა და დამატებაში. რა გაინტერესებს?` });
 const quick = ["როგორ დავარეგისტრირდე?", "როგორ მოვძებნო განცხადება?", "როგორ დავამატო განცხადება?"];
 const errors: Record<string, string> = {
   user_limit: "დღეს ბევრი კითხვა დასვი და ლიმიტი ამოიწურა. ხვალ ისევ მოგეხმარები, ახლა კი იხილე „დახმარება“.",
@@ -20,10 +20,10 @@ const fallback = "ასისტენტმა ახლა ვერ უპ�
 // Pages with their own bottom controls: the button would cover them.
 const hiddenOn = [/^\/listings\/new/, /^\/listing\/[^/]+\/edit/, /^\/messages\/[^/]+/];
 
-export function ChatAssistant({ enabled }: { enabled: boolean }) {
+export function ChatAssistant({ enabled, firstName = "" }: { enabled: boolean; firstName?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>([greeting]);
+  const [msgs, setMsgs] = useState<Msg[]>(() => [greeting(firstName)]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
