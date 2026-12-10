@@ -8,7 +8,7 @@ Describes the state of `main` (December 2026). Migrations `0001`–`0024`.
 app/                     Routes (App Router)
   auth/                  login, register, forgot/update-password, check-email, confirm (route), actions
   account/               profile, edit, saved searches
-  listing/[id]/          detail + edit        listings/new  3-step wizard
+  listing/[id]/          detail + edit        listings/new  wizard (type, details, location + photo step)
   search/, near/, c/[slug]/, favorites/, u/[id]/ (seller)
   messages/              chat, exchange deals
   admin/                 users, settings, reports, payment review, stats
