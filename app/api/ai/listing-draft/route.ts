@@ -5,7 +5,7 @@ import { cleanNote, draftSchema, parseDraft, systemInstruction, userPrompt } fro
 import { validateAiImages } from "@/lib/ai/images";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
 import { getPlatformSettings, visibleCategories } from "@/lib/platform-settings";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseAdminClient, missingAdminEnv } from "@/lib/supabase/admin";
 import type { ListingType } from "@/lib/types";
 
 export const maxDuration = 30;
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 
   // Reserve a try before spending Gemini quota; the database enforces the per-user and shared daily limits.
   const supabase = createSupabaseAdminClient();
-  if (!supabase) return fail("failed", 503);
+  if (!supabase) return fail("failed", 503, missingAdminEnv());
   const { data: quota, error: quotaError } = await supabase.rpc("ai_take_quota_for", { p_user: user.id, p_kind: "listing_draft" });
   if (quotaError) return fail("failed", 503, "quota_rpc");
   if (quota === "user_limit" || quota === "global_limit") return fail(quota, 429);

@@ -10,3 +10,9 @@ export function createSupabaseAdminClient() {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }
+
+/** Names (never values) of the environment variables the admin client needs but cannot find. Used for error details. */
+export function missingAdminEnv(): string {
+  const missing = ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"].filter((name) => !process.env[name]);
+  return missing.length ? `missing_${missing.join("+")}` : "admin_client";
+}
