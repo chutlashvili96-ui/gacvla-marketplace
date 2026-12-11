@@ -23,7 +23,7 @@ Supabase-ის გარეშეც იმუშავებს: საიტ�
 
 1. **ბაზა.** Supabase → SQL Editor-ში ერთხელ, ამ მიმდევრობით გაუშვი `0001_profiles_and_auth.sql`,
    `0002_marketplace_core.sql` და `0003_account_activity_and_orders.sql`.
-2. **ადმინის ინსტრუმენტები.** ამის შემდეგ გაუშვი `supabase/admin_tools.sql`, შემდეგ `0004_admin_listing_access.sql` და `0005_listing_photo_storage.sql`, შემდეგ დანარჩენი მიგრაციები რიგით: `0006_hardening.sql` … `0024_ai_moderation_flags.sql`. ყველა ფაილი `supabase/migrations/`-შია; ბაზის შემოწმება: `npm run test:db`.
+2. **ადმინის ინსტრუმენტები.** ამის შემდეგ გაუშვი `supabase/admin_tools.sql`, შემდეგ `0004_admin_listing_access.sql` და `0005_listing_photo_storage.sql`, შემდეგ დანარჩენი მიგრაციები რიგით: `0006_hardening.sql` … `0026_privilege_hardening.sql (0025 გაუშვი კოდის გამოქვეყნებამდე, 0026 — მის შემდეგ)`. ყველა ფაილი `supabase/migrations/`-შია; ბაზის შემოწმება: `npm run test:db`.
 3. **ცვლადები.** `NEXT_PUBLIC_SUPABASE_URL` და `NEXT_PUBLIC_SUPABASE_ANON_KEY` ჩაწერე `.env.local`-ში და Vercel-ზე
    (Project Settings → Environment Variables). გადახდის სერვერისთვის Vercel-ზე არაპუბლიკურად დაამატე `SUPABASE_SERVICE_ROLE_KEY`, `BOG_CLIENT_ID`, `BOG_CLIENT_SECRET` და `CRON_SECRET` (გაუქმებული შეკვეთების გასუფთავება).
    ეს გასაღებები არასდროს ჩაწერო `NEXT_PUBLIC_` ცვლადებში ან არ გააზიარო ჩატში.

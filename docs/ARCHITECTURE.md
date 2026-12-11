@@ -25,7 +25,7 @@ lib/
   payments/bog.ts        BOG OAuth, split order, receipt API
   validation/, search/, geo.ts, platform-settings.ts, i18n/, format.ts, routes.ts, safe-return.ts
 proxy.ts                 Refreshes the Supabase session on every request
-supabase/migrations/     0001–0024        supabase/tests/  *_checks.sql + supabase_shim.sql
+supabase/migrations/     0001–0026        supabase/tests/  *_checks.sql + supabase_shim.sql
 tests/                   Vitest unit tests
 scripts/db-check.sh      Applies all migrations to an empty Postgres and runs the checks
 .github/workflows/ci.yml typecheck, lint, test, build + database job
@@ -49,7 +49,7 @@ scripts/db-check.sh      Applies all migrations to an empty Postgres and runs th
   RSA-SHA256 signature, re-reads the status from BOG's receipt API, checks reference and currency, then calls
   `apply_bog_payment_status` in one transaction. Late payments are marked `needs_review` for an admin.
 - **Cron** (`/api/cron/maintenance`, `Authorization: Bearer CRON_SECRET`): `release_expired_orders`, `expire_old_listings(60)`.
-- **AI (Gemini).** `gemini-3.8-flash` with a fallback model; per-user and global quotas in `ai_usage` / `ai_chat_usage`
+- **AI (Gemini).** `gemini-3.8-flash` with a fallback model; per-user and global quotas in `ai_usage` / `ai_chat_usage`. Quota RPCs (`ai_take_quota_for`, `ai_chat_take_quota`, …) are executable by `service_role` only, so AI routes need `SUPABASE_SERVICE_ROLE_KEY`
   (refunded on failure); suspicious listings are flagged as reports with `source = 'ai'`.
 - **Search.** `search_listings` (stemmed tokens, filters, pagination), `listings_nearby` (radius), saved searches with notifications.
 

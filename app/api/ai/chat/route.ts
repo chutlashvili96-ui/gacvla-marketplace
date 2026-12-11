@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { AiError, generateJson } from "@/lib/ai/gemini";
 import { chatSchema, chatSystemInstruction, parseChatAnswer, sanitizeChat } from "@/lib/ai/chat";
 import { getPlatformSettings } from "@/lib/platform-settings";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 30;
 const MAX_BODY_BYTES = 12_000;
@@ -25,7 +25,8 @@ export async function POST(request: Request) {
     .digest("hex")
     .slice(0, 40);
 
-  const supabase = await createSupabaseServerClient();
+  // Quota functions are executable by the server only (service role), so users cannot refund or burn quota through the REST API.
+  const supabase = createSupabaseAdminClient();
   if (!supabase) return fail("failed", 503);
   const { data: quota, error: quotaError } = await supabase.rpc("ai_chat_take_quota", { p_visitor: visitor });
   if (quotaError) return fail("failed", 503, "quota_rpc");
