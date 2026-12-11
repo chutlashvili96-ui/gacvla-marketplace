@@ -5,7 +5,7 @@ import { cleanNote, draftSchema, parseDraft, systemInstruction, userPrompt } fro
 import { validateAiImages } from "@/lib/ai/images";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
 import { getPlatformSettings, visibleCategories } from "@/lib/platform-settings";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { ListingType } from "@/lib/types";
 
 export const maxDuration = 30;
@@ -39,9 +39,9 @@ export async function POST(request: Request) {
   if (!process.env.GEMINI_API_KEY) return fail("not_configured", 503);
 
   // Reserve a try before spending Gemini quota; the database enforces the per-user and shared daily limits.
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabaseAdminClient();
   if (!supabase) return fail("failed", 503);
-  const { data: quota, error: quotaError } = await supabase.rpc("ai_take_quota", { p_kind: "listing_draft" });
+  const { data: quota, error: quotaError } = await supabase.rpc("ai_take_quota_for", { p_user: user.id, p_kind: "listing_draft" });
   if (quotaError) return fail("failed", 503, "quota_rpc");
   if (quota === "user_limit" || quota === "global_limit") return fail(quota, 429);
 
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ draft }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     // Gemini failed, not the user: give the try back.
-    await supabase.rpc("ai_refund_quota", { p_kind: "listing_draft" });
+    await supabase.rpc("ai_refund_quota_for", { p_user: user.id, p_kind: "listing_draft" });
     const code = error instanceof AiError ? error.code : "failed";
     return fail(code, code === "quota" ? 429 : code === "timeout" ? 504 : 502, error instanceof AiError ? error.detail : undefined);
   }
