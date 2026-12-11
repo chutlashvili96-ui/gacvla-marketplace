@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { AiError, generateJson } from "@/lib/ai/gemini";
 import { AI_MAX_CHECK_IMAGES, validateAiImages } from "@/lib/ai/images";
 import { checkPrompt, checkSchema, checkSystemInstruction, cleanListingText, parseVerdict } from "@/lib/ai/photocheck";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseAdminClient, missingAdminEnv } from "@/lib/supabase/admin";
 
 export const maxDuration = 30;
 const MAX_BODY_BYTES = 6_000_000;
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   if (!process.env.GEMINI_API_KEY) return fail("not_configured", 503);
 
   const supabase = createSupabaseAdminClient();
-  if (!supabase) return fail("failed", 503);
+  if (!supabase) return fail("failed", 503, missingAdminEnv());
   const { data: quota, error: quotaError } = await supabase.rpc("ai_take_quota_for", { p_user: user.id, p_kind: "moderation" });
   if (quotaError) return fail("failed", 503, "quota_rpc");
   if (quota === "user_limit" || quota === "global_limit") return fail(quota, 429);
