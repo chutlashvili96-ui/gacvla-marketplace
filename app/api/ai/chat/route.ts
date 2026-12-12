@@ -21,14 +21,19 @@ const fail = (error: string, status: number, detail?: string) => NextResponse.js
 async function findListings(search: ChatSearch, settings: Awaited<ReturnType<typeof getPlatformSettings>>): Promise<ChatListing[]> {
   try {
     const t = getSiteDictionary(settings);
-    const { items } = await searchListings({
+    const base = {
       q: search.q || undefined,
-      type: (search.type as Listing["type"] | null) ?? undefined,
-      category: (search.category as Listing["category"] | null) ?? undefined,
       city: search.city ?? undefined,
-      sort: search.q ? "relevance" : "new",
+      district: search.district ?? undefined,
+      sort: search.q ? ("relevance" as const) : ("new" as const),
       page: 1,
-    });
+    };
+    const run = async (extra: { type?: Listing["type"]; category?: Listing["category"] }) => (await searchListings({ ...base, ...extra })).items;
+    const type = (search.type as Listing["type"] | null) ?? undefined;
+    const category = (search.category as Listing["category"] | null) ?? undefined;
+    // The model's category and type are guesses: with a keyword they only narrow the search, so they are tried first and dropped if nothing is found.
+    let items = await run({ type, category });
+    if (items.length === 0 && search.q && (type || category)) items = await run({});
     return items.slice(0, CHAT_LISTING_COUNT).map((l) => ({
       id: l.id,
       title: l.title.slice(0, 80),

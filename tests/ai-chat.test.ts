@@ -38,26 +38,32 @@ describe("parseChatAnswer", () => {
 describe("parseChatSearch", () => {
   it("keeps known values and drops unknown ones", () => {
     expect(parseChatSearch({ q: "  ველოსიპედი  ", type: "free", category: "sports", city: "tbilisi" }))
-      .toEqual({ q: "ველოსიპედი", type: "free", category: "sports", city: "tbilisi" });
+      .toEqual({ q: "ველოსიპედი", type: "free", category: "sports", city: "tbilisi", district: null });
     expect(parseChatSearch({ q: "სკამი", type: "gift", category: "cars", city: "paris" }))
-      .toEqual({ q: "სკამი", type: null, category: null, city: null });
+      .toEqual({ q: "სკამი", type: null, category: null, city: null, district: null });
   });
   it("needs a search word or a category, and cleans the word", () => {
     expect(parseChatSearch(null)).toBeNull();
-    expect(parseChatSearch({ q: "", type: "free" })).toBeNull();
-    expect(parseChatSearch({ q: "", category: "books" })).toEqual({ q: "", type: null, category: "books", city: null });
+    expect(parseChatSearch({ q: "", type: "gift", city: "paris" })).toBeNull();
+    expect(parseChatSearch({ q: "", category: "books" })).toEqual({ q: "", type: null, category: "books", city: null, district: null });
+    // a place alone is a search too
+    expect(parseChatSearch({ q: "", city: "tbilisi", district: "saburtalo" })).toEqual({ q: "", type: null, category: null, city: "tbilisi", district: "saburtalo" });
     expect(parseChatSearch({ q: "a\nb".repeat(40) })!.q.length).toBeLessThanOrEqual(60);
   });
   it("is read from the model's answer", () => {
     const raw = JSON.stringify({ reply: "ვეძებ.", links: [], search: { q: "ტელევიზორი", type: null, category: "electronics", city: "batumi" } });
-    expect(parseChatAnswer(raw)!.search).toEqual({ q: "ტელევიზორი", type: null, category: "electronics", city: "batumi" });
+    expect(parseChatAnswer(raw)!.search).toEqual({ q: "ტელევიზორი", type: null, category: "electronics", city: "batumi", district: null });
   });
 });
 
 describe("chatSearchHref", () => {
   it("builds the site's own search link", () => {
-    expect(chatSearchHref({ q: "ველოსიპედი", type: "free", category: null, city: "tbilisi" })).toBe("/search?q=%E1%83%95%E1%83%94%E1%83%9A%E1%83%9D%E1%83%A1%E1%83%98%E1%83%9E%E1%83%94%E1%83%93%E1%83%98&type=free&city=tbilisi");
-    expect(chatSearchHref({ q: "", type: null, category: null, city: null })).toBe("/search");
+    expect(chatSearchHref({ q: "ველოსიპედი", type: "free", category: null, city: "tbilisi", district: null })).toBe("/search?q=%E1%83%95%E1%83%94%E1%83%9A%E1%83%9D%E1%83%A1%E1%83%98%E1%83%9E%E1%83%94%E1%83%93%E1%83%98&type=free&city=tbilisi");
+    expect(chatSearchHref({ q: "", type: null, category: null, city: null, district: null })).toBe("/search");
+  });
+  it("leaves the guessed category out when there is a keyword, and keeps the district", () => {
+    expect(chatSearchHref({ q: "ყავა", type: null, category: "home-garden", city: "tbilisi", district: "saburtalo" })).not.toContain("category");
+    expect(chatSearchHref({ q: "", type: null, category: "books", city: "tbilisi", district: "saburtalo" })).toBe("/search?category=books&city=tbilisi&district=saburtalo");
   });
 });
 
