@@ -77,7 +77,8 @@ export async function POST(request: Request) {
       system: chatSystemInstruction(settings.paymentsEnabled, Boolean(user)),
       schema: chatSchema,
       maxOutputTokens: 3072,
-      // The stronger model answers first (the light one is the fallback): better understanding of searches and advice.
+      // The light, fast model answers first (the stronger one is the fallback): the stronger model first made the chat feel slow.
+      fast: true,
       parts: [{ text: messages.map((m) => `${m.role === "user" ? "მომხმარებელი" : "ასისტენტი"}: ${m.text}`).join("\n") + "\nასისტენტი:" }],
     });
     const answer = parseChatAnswer(text);
