@@ -5,11 +5,16 @@ import { LoaderCircle, MessageCircle, SendHorizontal, Sparkles, X } from "lucide
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { CHAT_MAX_INPUT, CHAT_MAX_MESSAGES, type ChatListing } from "@/lib/ai/chat-limits";
 
-interface Msg { role: "user" | "bot"; text: string; links?: { href: string; label: string }[] }
+interface Msg { role: "user" | "bot"; text: string; links?: { href: string; label: string }[]; listings?: ChatListing[] }
 
-const greeting = (name: string): Msg => ({ role: "bot", text: `გამარჯობა${name ? `, ${name}` : ""}! მე გაცვლა-ასისტენტი ვარ. დაგეხმარები რეგისტრაციაში, განცხადების პოვნასა და დამატებაში. რა გაინტერესებს?` });
-const quick = ["როგორ დავარეგისტრირდე?", "როგორ მოვძებნო განცხადება?", "როგორ დავამატო განცხადება?"];
+const greeting = (name: string, signedIn: boolean): Msg => ({
+  role: "bot",
+  text: `გამარჯობა${name ? `, ${name}` : ""}! მე გაცვლა-ასისტენტი ვარ. ${signedIn ? "მოგძებნი განცხადებებს, დაგეხმარები საკუთარის დამატებაში და მოგცემ რჩევებს უსაფრთხო გაცვლაზე." : "დაგეხმარები რეგისტრაციაში, განცხადების პოვნასა და დამატებაში."} რა გაინტერესებს?`,
+});
+const quickGuest = ["როგორ დავარეგისტრირდე?", "მომძებნე ველოსიპედი", "როგორ დავამატო განცხადება?"];
+const quickMember = ["მომძებნე უფასო ავეჯი", "რჩევები კარგი განცხადებისთვის", "როგორ ვიყო უსაფრთხო გაცვლისას?"];
 const errors: Record<string, string> = {
   user_limit: "დღეს ბევრი კითხვა დასვი და ლიმიტი ამოიწურა. ხვალ ისევ მოგეხმარები, ახლა კი იხილე „დახმარება“.",
   global_limit: "ასისტენტი დღეს ძალიან დატვირთულია. სცადე მოგვიანებით ან გახსენი „დახმარება“.",
@@ -20,10 +25,10 @@ const fallback = "ასისტენტმა ახლა ვერ უპ�
 // Pages with their own bottom controls: the button would cover them.
 const hiddenOn = [/^\/listings\/new/, /^\/listing\/[^/]+\/edit/, /^\/messages\/[^/]+/];
 
-export function ChatAssistant({ enabled, firstName = "" }: { enabled: boolean; firstName?: string }) {
+export function ChatAssistant({ enabled, firstName = "", signedIn = false }: { enabled: boolean; firstName?: string; signedIn?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>(() => [greeting(firstName)]);
+  const [msgs, setMsgs] = useState<Msg[]>(() => [greeting(firstName, signedIn)]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
@@ -51,10 +56,10 @@ export function ChatAssistant({ enabled, firstName = "" }: { enabled: boolean; f
       const res = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(-8).map(({ role, text: t }) => ({ role, text: t })) }),
+        body: JSON.stringify({ messages: next.slice(-CHAT_MAX_MESSAGES).map(({ role, text: t }) => ({ role, text: t })) }),
       });
-      const json = (await res.json().catch(() => ({}))) as { reply?: string; links?: Msg["links"]; error?: string };
-      setMsgs([...next, json.reply && res.ok ? { role: "bot", text: json.reply, links: json.links } : { role: "bot", text: errors[json.error ?? ""] ?? fallback, links: [{ href: "/help", label: "დახმარება" }] }]);
+      const json = (await res.json().catch(() => ({}))) as { reply?: string; links?: Msg["links"]; listings?: ChatListing[]; error?: string };
+      setMsgs([...next, json.reply && res.ok ? { role: "bot", text: json.reply, links: json.links, listings: json.listings } : { role: "bot", text: errors[json.error ?? ""] ?? fallback, links: [{ href: "/help", label: "დახმარება" }] }]);
     } catch {
       setMsgs([...next, { role: "bot", text: fallback, links: [{ href: "/help", label: "დახმარება" }] }]);
     } finally {
@@ -85,7 +90,7 @@ export function ChatAssistant({ enabled, firstName = "" }: { enabled: boolean; f
             <span className="grid size-9 place-items-center rounded-full bg-saperavi text-white"><Sparkles className="size-[18px]" aria-hidden="true" /></span>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold text-ink">გაცვლა-ასისტენტი</p>
-              <p className="text-[12.5px] text-slate">რეგისტრაციაში და ძებნაში გეხმარები</p>
+              <p className="text-[12.5px] text-slate">ძებნაში, განცხადებებსა და რჩევებში გეხმარები</p>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="ჩათის დახურვა" className="grid size-10 place-items-center rounded-full text-slate hover:bg-mist hover:text-ink">
               <X className="size-5" aria-hidden="true" />
@@ -97,6 +102,24 @@ export function ChatAssistant({ enabled, firstName = "" }: { enabled: boolean; f
               <div key={i} className={clsx("flex", m.role === "user" ? "justify-end" : "justify-start")}>
                 <div className={clsx("max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[14.5px] leading-relaxed", m.role === "user" ? "bg-saperavi text-white" : "bg-mist text-ink")}>
                   <p className="whitespace-pre-line">{m.text}</p>
+                  {m.listings && m.listings.length > 0 && (
+                    <ul className="mt-2.5 space-y-2">
+                      {m.listings.map((l) => (
+                        <li key={l.id}>
+                          <Link href={`/listing/${l.id}`} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl bg-paper p-2 ring-1 ring-line hover:ring-saperavi">
+                            {l.image
+                              // eslint-disable-next-line @next/next/no-img-element
+                              ? <img src={l.image} alt="" loading="lazy" className="size-14 shrink-0 rounded-lg bg-mist object-cover" />
+                              : <span className="size-14 shrink-0 rounded-lg bg-mist" aria-hidden="true" />}
+                            <span className="min-w-0">
+                              <span className="line-clamp-2 block text-[14px] font-semibold text-ink">{l.title}</span>
+                              <span className="block truncate text-[12.5px] text-slate">{l.meta}</span>
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {m.links && m.links.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-2">
                       {m.links.map((l) => (
@@ -112,7 +135,7 @@ export function ChatAssistant({ enabled, firstName = "" }: { enabled: boolean; f
             )}
             {msgs.length === 1 && !busy && (
               <div className="flex flex-wrap gap-2 pt-1">
-                {quick.map((q) => (
+                {(signedIn ? quickMember : quickGuest).map((q) => (
                   <button key={q} type="button" onClick={() => send(q)} className="rounded-full bg-paper px-3.5 py-2 text-[13.5px] font-medium text-ink ring-1 ring-line hover:ring-saperavi">{q}</button>
                 ))}
               </div>
@@ -125,7 +148,7 @@ export function ChatAssistant({ enabled, firstName = "" }: { enabled: boolean; f
                 ref={inputRef}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                maxLength={500}
+                maxLength={CHAT_MAX_INPUT}
                 placeholder="დაწერე შეკითხვა…"
                 aria-label="შეკითხვა"
                 className="h-11 min-w-0 flex-1 rounded-full bg-paper px-4 text-[15px] text-ink outline-none ring-1 ring-line hover:ring-line-strong focus:ring-2 focus:ring-saperavi"

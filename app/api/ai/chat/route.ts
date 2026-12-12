@@ -1,14 +1,44 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { AiError, generateJson } from "@/lib/ai/gemini";
-import { chatSchema, chatSystemInstruction, parseChatAnswer, sanitizeChat } from "@/lib/ai/chat";
+import { CHAT_LISTING_COUNT, chatSchema, chatSearchHref, chatSystemInstruction, parseChatAnswer, sanitizeChat, type ChatListing, type ChatSearch } from "@/lib/ai/chat";
+import { getCurrentUser } from "@/lib/auth/session";
+import { searchListings } from "@/lib/data/listings";
+import { cities } from "@/lib/data/locations";
+import { formatListingPrice } from "@/lib/format";
+import { getSiteDictionary } from "@/lib/i18n/site";
 import { getPlatformSettings } from "@/lib/platform-settings";
 import { createSupabaseAdminClient, missingAdminEnv } from "@/lib/supabase/admin";
+import type { Listing } from "@/lib/types";
 
 export const maxDuration = 30;
-const MAX_BODY_BYTES = 12_000;
+// 16 messages of up to 1400 characters (3 bytes each in Georgian), with room to spare.
+const MAX_BODY_BYTES = 80_000;
 
 const fail = (error: string, status: number, detail?: string) => NextResponse.json({ error, detail }, { status, headers: { "Cache-Control": "no-store" } });
+
+/** Runs the search the model asked for. Public data only; never throws (a failed search just shows no cards). */
+async function findListings(search: ChatSearch, settings: Awaited<ReturnType<typeof getPlatformSettings>>): Promise<ChatListing[]> {
+  try {
+    const t = getSiteDictionary(settings);
+    const { items } = await searchListings({
+      q: search.q || undefined,
+      type: (search.type as Listing["type"] | null) ?? undefined,
+      category: (search.category as Listing["category"] | null) ?? undefined,
+      city: search.city ?? undefined,
+      sort: search.q ? "relevance" : "new",
+      page: 1,
+    });
+    return items.slice(0, CHAT_LISTING_COUNT).map((l) => ({
+      id: l.id,
+      title: l.title.slice(0, 80),
+      meta: [formatListingPrice(l, t), cities.find((c) => c.slug === l.location.citySlug)?.name].filter(Boolean).join(" · "),
+      image: l.images[0] ?? null,
+    }));
+  } catch {
+    return [];
+  }
+}
 
 /** Answers one chat message. Works for signed-out visitors too (the bot helps with registration). */
 export async function POST(request: Request) {
@@ -18,10 +48,14 @@ export async function POST(request: Request) {
   if (!messages) return fail("bad_input", 400);
   if (!process.env.GEMINI_API_KEY) return fail("not_configured", 503);
 
-  // Anonymous key: a salted hash of IP + browser, never stored in readable form.
+  // Only "signed in or not" reaches the model, never a name or an e-mail.
+  const user = await getCurrentUser();
+
+  // Quota key: a signed-in user is counted by account (changing the browser does not give a fresh allowance);
+  // a visitor by a salted hash of IP + browser, never stored in readable form.
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
   const visitor = createHash("sha256")
-    .update(`chat|${ip}|${request.headers.get("user-agent") ?? ""}|${process.env.GEMINI_API_KEY.slice(-6)}`)
+    .update(user ? `chat|user|${user.id}|${process.env.GEMINI_API_KEY.slice(-6)}` : `chat|${ip}|${request.headers.get("user-agent") ?? ""}|${process.env.GEMINI_API_KEY.slice(-6)}`)
     .digest("hex")
     .slice(0, 40);
 
@@ -35,15 +69,25 @@ export async function POST(request: Request) {
   try {
     const settings = await getPlatformSettings();
     const text = await generateJson({
-      system: chatSystemInstruction(settings.paymentsEnabled),
+      system: chatSystemInstruction(settings.paymentsEnabled, Boolean(user)),
       schema: chatSchema,
-      maxOutputTokens: 2048,
-      fast: true,
+      maxOutputTokens: 3072,
+      // The stronger model answers first (the light one is the fallback): better understanding of searches and advice.
       parts: [{ text: messages.map((m) => `${m.role === "user" ? "მომხმარებელი" : "ასისტენტი"}: ${m.text}`).join("\n") + "\nასისტენტი:" }],
     });
     const answer = parseChatAnswer(text);
     if (!answer) throw new AiError("failed", "parse");
-    return NextResponse.json(answer, { headers: { "Cache-Control": "no-store" } });
+
+    let reply = answer.reply;
+    let listings: ChatListing[] = [];
+    let searchLink: { href: string; label: string } | null = null;
+    if (answer.search) {
+      listings = await findListings(answer.search, settings);
+      searchLink = { href: chatSearchHref(answer.search), label: listings.length ? "ყველა შედეგი" : "ძებნა" };
+      if (listings.length === 0) reply = `${reply}\n\nამ მომენტში შესაბამისი განცხადება ვერ ვიპოვე. სცადე სხვა სიტყვებით ან ნახე ძებნის გვერდი.`;
+    }
+    const links = searchLink ? [searchLink, ...answer.links.filter((l) => l.href !== "/search")].slice(0, 3) : answer.links;
+    return NextResponse.json({ reply, links, listings }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     await supabase.rpc("ai_chat_refund_quota", { p_visitor: visitor });
     const code = error instanceof AiError ? error.code : "failed";
