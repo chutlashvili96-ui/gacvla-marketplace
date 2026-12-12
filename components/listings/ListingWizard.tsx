@@ -81,6 +81,8 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos, aiEnabled,
   function go(to: number) {
     stepChangedAt.current = Date.now();
     setStep(to);
+    // The text may have changed since the last check; same photos and same text reuse the earlier answer.
+    if (to === steps.length && photosRef.current.length > 0) void runCheck(photosRef.current);
     requestAnimationFrame(() => {
       // Leaflet needs to re-measure its box after the step becomes visible.
       window.dispatchEvent(new Event("resize"));
@@ -258,7 +260,7 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos, aiEnabled,
               <ul className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {photos.map((p, i) => (
                   <li key={p.key} className={clsx("relative aspect-[4/3] overflow-hidden rounded-[var(--radius-media)] bg-mist", blockedKeys.includes(p.key) ? "ring-4 ring-danger" : "ring-1 ring-line")}>
-                    {blockedKeys.includes(p.key) && <span className="absolute inset-x-2 top-1/2 -translate-y-1/2 rounded-lg bg-danger px-2 py-1.5 text-center text-xs font-semibold text-white">გამოქვეყნება დაუშვებელია</span>}
+                    {blockedKeys.includes(p.key) && <span className="absolute inset-x-2 top-1/2 -translate-y-1/2 rounded-lg bg-danger px-2 py-1.5 text-center text-xs font-semibold text-white">{check?.verdict?.blockKind === "mismatch" ? "ფოტო არ ემთხვევა აღწერას" : "გამოქვეყნება დაუშვებელია"}</span>}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.url} alt={`არჩეული ფოტო ${i + 1}`} className="size-full object-cover" />
                     {i === 0
@@ -290,7 +292,7 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos, aiEnabled,
                 {check.state === "running" && <p className="inline-flex items-center gap-2 text-sm text-slate"><LoaderCircle className="size-4 animate-spin" aria-hidden="true" />AI ამოწმებს ფოტოებს…</p>}
                 {check.state === "done" && check.verdict?.action === "ok" && <p className="inline-flex items-center gap-2 text-sm text-saperavi"><ShieldCheck className="size-4" aria-hidden="true" />ფოტოები შემოწმებულია</p>}
                 {check.state === "done" && check.verdict?.action === "warn" && <p className="flex items-start gap-2 rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{check.verdict.message} შეგიძლია გააგრძელო, თუ ყველაფერი სწორია.</span></p>}
-                {blocked && check.verdict && <p className="flex items-start gap-2 rounded-xl bg-danger-tint px-4 py-3 text-sm font-medium text-danger"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{check.verdict.message} წაშალე მონიშნული ფოტო, რომ გააგრძელო.</span></p>}
+                {blocked && check.verdict && <p className="flex items-start gap-2 rounded-xl bg-danger-tint px-4 py-3 text-sm font-medium text-danger"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{check.verdict.message} {check.verdict.blockKind === "mismatch" ? "წაშალე მონიშნული ფოტო ან შეასწორე სათაური და აღწერა (უკან დაბრუნებით), რომ გააგრძელო." : "წაშალე მონიშნული ფოტო, რომ გააგრძელო."}</span></p>}
               </div>
             )}
           </div>
@@ -315,7 +317,7 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos, aiEnabled,
             {step === steps.length - 1 && withPhotos ? "ფოტოების დამატება" : "შემდეგი"} <ArrowRight className="size-4" aria-hidden="true" />
           </button>
         ) : (
-          <button key="publish" type={enhanced ? "button" : "submit"} disabled={busy || blocked} onClick={enhanced ? publish : undefined} className={clsx(buttonClasses({ variant: "primary" }), "ml-auto disabled:opacity-70")}>
+          <button key="publish" type={enhanced ? "button" : "submit"} disabled={busy || blocked || check?.state === "running"} onClick={enhanced ? publish : undefined} className={clsx(buttonClasses({ variant: "primary" }), "ml-auto disabled:opacity-70")}>
             {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
             {busy ? "ქვეყნდება…" : photos.length === 0 && withPhotos ? "გამოქვეყნება ფოტოს გარეშე" : submitLabel}
           </button>
