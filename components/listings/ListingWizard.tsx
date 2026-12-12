@@ -194,15 +194,37 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos, aiEnabled,
     if (!result.ok) { setBusy(false); setProgress(""); setError(result.message); return; }
 
     let failed = false;
+    const uploaded: string[] = [];
     if (photos.length) {
       const supabase = createSupabaseBrowserClient();
       if (!supabase) failed = true;
       else {
         for (let i = 0; i < photos.length; i++) {
           setProgress(`ფოტო იტვირთება: ${i + 1} / ${photos.length}`);
-          try { await uploadListingPhoto(supabase, result.id, photos[i].file, i); }
+          try { uploaded.push((await uploadListingPhoto(supabase, result.id, photos[i].file, i)).path); }
           catch (err) { console.error("Photo upload failed:", err instanceof Error ? err.message : "unknown"); failed = true; break; }
         }
+      }
+      if (failed) {
+        // The listing was asked for together with its photos: do not leave it published without them.
+        // Files go first, because the storage rules look up the listing that owns them.
+        setProgress("ფოტოები ვერ აიტვირთა, განცხადება უქმდება…");
+        let removed = false;
+        try {
+          if (supabase) {
+            if (uploaded.length) await supabase.storage.from("listing-images").remove(uploaded);
+            const { error: deleteError } = await supabase.from("listings").delete().eq("id", result.id);
+            removed = !deleteError;
+          }
+        } catch { /* handled below */ }
+        setBusy(false); setProgress("");
+        if (removed) {
+          setError("ფოტოები ვერ აიტვირთა, ამიტომ განცხადება არ გამოქვეყნდა. შენი ტექსტი და ფოტოები ფორმაში დარჩა, სცადე თავიდან.");
+          return;
+        }
+        // Could not undo: send the owner to the edit page, where the photos can be added again.
+        router.push(`${routes.editListing(result.id)}?created=1&photos=failed`);
+        return;
       }
     }
     if (verdict?.flag) {
