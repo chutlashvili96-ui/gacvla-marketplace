@@ -7,5 +7,5 @@ export async function ChatLoader() {
   if (!process.env.GEMINI_API_KEY) return null;
   const user = await getCurrentUser();
   const firstName = greetingName(user?.fullName, user?.email);
-  return <ChatAssistant enabled firstName={firstName} />;
+  return <ChatAssistant enabled firstName={firstName} signedIn={Boolean(user)} />;
 }
