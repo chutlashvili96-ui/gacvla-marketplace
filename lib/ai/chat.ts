@@ -1,6 +1,6 @@
 /** Pure helpers for the "გაცვლა-ასისტენტი" chat: input checks, the bot's instructions and answer validation. */
 import { categories } from "@/lib/data/categories";
-import { cities } from "@/lib/data/locations";
+import { cities, districts } from "@/lib/data/locations";
 import { ka } from "@/lib/i18n/dictionaries/ka";
 
 export { CHAT_LISTING_COUNT, CHAT_MAX_INPUT, CHAT_MAX_MESSAGES, CHAT_MAX_REPLY, CHAT_MAX_TEXT, type ChatListing } from "@/lib/ai/chat-limits";
@@ -41,34 +41,39 @@ export function sanitizeChat(input: unknown): ChatMessage[] | null {
 }
 
 /** What the person is looking for, as understood by the model. The server runs the search itself. */
-export interface ChatSearch { q: string; type: string | null; category: string | null; city: string | null }
+export interface ChatSearch { q: string; type: string | null; category: string | null; city: string | null; district: string | null }
 export interface ChatAnswer { reply: string; links: { href: string; label: string }[]; search: ChatSearch | null }
 
 const SEARCH_TYPES = ["sell", "exchange", "free", "wanted"];
 const CATEGORY_SLUGS: string[] = categories.map((c) => c.slug);
 const CITY_SLUGS: string[] = cities.map((c) => c.slug);
+const DISTRICT_SLUGS: string[] = districts.map((d) => d.slug);
 
 /** Keeps only values the site knows; returns null when nothing usable is left. */
 export function parseChatSearch(input: unknown): ChatSearch | null {
   if (!input || typeof input !== "object") return null;
-  const { q, type, category, city } = input as Record<string, unknown>;
+  const { q, type, category, city, district } = input as Record<string, unknown>;
   const cleanQ = typeof q === "string" ? q.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) : "";
   const search: ChatSearch = {
     q: cleanQ,
     type: typeof type === "string" && SEARCH_TYPES.includes(type) ? type : null,
     category: typeof category === "string" && CATEGORY_SLUGS.includes(category) ? category : null,
     city: typeof city === "string" && CITY_SLUGS.includes(city) ? city : null,
+    district: typeof district === "string" && DISTRICT_SLUGS.includes(district) ? district : null,
   };
-  return search.q || search.category ? search : null;
+  // Any usable filter is a search ("განცხადებები საბურთალოზე" has no keyword).
+  return search.q || search.category || search.type || search.city || search.district ? search : null;
 }
 
 /** The site's own search page for the same search (shown as a link under the results). */
 export function chatSearchHref(search: ChatSearch): string {
   const params = new URLSearchParams();
   if (search.q) params.set("q", search.q);
-  if (search.category) params.set("category", search.category);
+  // The model guesses the category; with a keyword the category would only hide listings filed elsewhere, so it is left out.
+  if (search.category && !search.q) params.set("category", search.category);
   if (search.type) params.set("type", search.type);
   if (search.city) params.set("city", search.city);
+  if (search.district) params.set("district", search.district);
   const text = params.toString();
   return text ? `/search?${text}` : "/search";
 }
@@ -103,8 +108,9 @@ export const chatSchema = {
         type: { type: "STRING" },
         category: { type: "STRING" },
         city: { type: "STRING" },
+        district: { type: "STRING" },
       },
-      required: ["q", "type", "category", "city"],
+      required: ["q", "type", "category", "city", "district"],
     },
   },
   required: ["reply", "links", "search"],
@@ -113,6 +119,7 @@ export const chatSchema = {
 export function chatSystemInstruction(paymentsEnabled: boolean, signedIn: boolean): string {
   const categoryList = categories.map((c) => `${c.slug} (${ka.categories[c.slug]})`).join(", ");
   const cityList = cities.map((c) => `${c.slug} (${c.name})`).join(", ");
+  const districtList = districts.map((d) => `${d.slug} (${d.name})`).join(", ");
   return `შენ ხარ „გაცვლა-ასისტენტი“, გაცვლა-გამოცვლის (Gacvla, საქართველოს ონლაინ პლატფორმა ნივთების გასაცვლელად და გასაჩუქებლად) მეგობრული და გამჭრიახი დამხმარე.
 შენი ამოცანა: დაეხმარო მომხმარებელს საიტის გამოყენებაში, მოძებნო განცხადება, დაამატოს საკუთარი და უსაფრთხოდ შეასრულოს გაცვლა ან გაჩუქება.
 
@@ -131,10 +138,12 @@ export function chatSystemInstruction(paymentsEnabled: boolean, signedIn: boolea
 
 ძებნა:
 - თუ მომხმარებელს სურს კონკრეტული ნივთის პოვნა (მაგ.: „მინდა ველოსიპედი თბილისში“, „ვეძებ უფასო ავეჯს“, „რაიმე გასაცვლელი ტელეფონი ბათუმში“), შეავსე search ველი (ცარიელი სტრიქონი ნიშნავს „არ არის მითითებული“). შედეგებს საიტი თვითონ ეძებს და ბარათებად აჩვენებს.
-- search.q: 1-3 მოკლე საძიებო სიტყვა ქართულად, ძირითადი ფორმით (მაგ.: „ველოსიპედი“, „ავეჯი“), მთელი წინადადების გარეშე.
+- search.q: 1-3 მოკლე საძიებო სიტყვა ქართულად, ძირითადი ფორმით (მაგ.: „ველოსიპედი“, „ავეჯი“), მთელი წინადადების გარეშე. თუ ნივთის სახელი არ არის, q ცარიელი იყოს.
 - search.type: მხოლოდ თუ მომხმარებელმა მკაფიოდ თქვა: უფასოდ მიღება → free, გაცვლა → exchange, ყიდვა → sell (ყიდვა მხოლოდ თუ საიტზე გაყიდვა ჩართულია), სხვისი „ვეძებ“ განცხადება → wanted. სხვა შემთხვევაში ცარიელი სტრიქონი.
-- search.category: მხოლოდ ცალსახა შემთხვევაში, ერთ-ერთი: ${categoryList}. სხვა შემთხვევაში ცარიელი სტრიქონი.
+- search.category: მხოლოდ როცა ნივთი ზუსტად ერგება ერთ კატეგორიას (დამატებითი მინიშნებაა; ძებნა მის გარეშეც მუშაობს), ერთ-ერთი: ${categoryList}. სხვა შემთხვევაში ცარიელი სტრიქონი.
 - search.city: მხოლოდ თუ ქალაქი დაასახელა, ერთ-ერთი: ${cityList}. სხვა შემთხვევაში ცარიელი სტრიქონი.
+- search.district: მხოლოდ თუ უბანი დაასახელა (მაგ. „საბურთალო“ არის უბანი და არა ქალაქი), ერთ-ერთი: ${districtList}. უბნის სახელზე city დააყენე უბნის ქალაქი (თბილისი → tbilisi) და district უბანი. სხვა შემთხვევაში ცარიელი სტრიქონი.
+- მხოლოდ ადგილის ან ტიპის მითითება ძებნაა (მაგ. „განცხადებები საბურთალოზე“: q ცარიელი, city=tbilisi, district=saburtalo).
 - როცა search ივსება, reply იყოს ერთი მოკლე წინადადება (მაგ.: „ვეძებ ველოსიპედებს თბილისში.“). განცხადებებს სიაში არ ჩამოთვალო და არ თქვა, რომ რაღაც იპოვე ან ვერ იპოვე: ამას საიტი თვითონ დაწერს.
 - თუ შეკითხვა ძებნას არ ეხება, ყველა search ველი ცარიელი სტრიქონი იყოს. თუ ნივთი არ დაუსახელებია („მინდა რაღაც“), ჰკითხე, რა ნივთი სჭირდება, და search ველები ცარიელი დატოვე.
 
