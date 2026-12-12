@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
+import { toAiImages } from "@/lib/ai/client";
+import type { PhotoVerdict } from "@/lib/ai/photocheck";
 import { MAX_PHOTOS, photoSelectionError, uploadListingPhoto } from "@/lib/listing-photos";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -12,7 +14,25 @@ interface ListingPhoto {
   url: string;
 }
 
-export function ListingImageManager({ listingId }: { listingId: string }) {
+interface ListingImageManagerProps {
+  listingId: string;
+  /** When set, new photos are checked by the AI against the saved text before they are uploaded. */
+  check?: { type: string; title: string; description: string };
+}
+
+/** Asks the AI whether the new photos fit the saved text. null = no answer (the upload then goes ahead). */
+async function checkPhotos(files: File[], text: { type: string; title: string; description: string }): Promise<PhotoVerdict | null> {
+  try {
+    const images = await toAiImages(files.slice(0, 6));
+    const res = await fetch("/api/ai/photo-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images, ...text }) });
+    const json = (await res.json().catch(() => ({}))) as { verdict?: PhotoVerdict };
+    return res.ok && json.verdict ? json.verdict : null;
+  } catch {
+    return null;
+  }
+}
+
+export function ListingImageManager({ listingId, check }: ListingImageManagerProps) {
   const [photos, setPhotos] = useState<ListingPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -63,8 +83,22 @@ export function ListingImageManager({ listingId }: { listingId: string }) {
 
     setBusy(true);
     try {
+      let toUpload = selected;
+      let held = "";
+      if (check) {
+        setMessage("AI ამოწმებს ფოტოებს…");
+        const verdict = await checkPhotos(selected, check);
+        if (verdict?.action === "block") {
+          toUpload = selected.filter((_, i) => !verdict.badImages.includes(i));
+          held = verdict.message;
+        }
+      }
+      if (toUpload.length === 0) {
+        setMessage(`${held} ფოტო არ აიტვირთა.`);
+        return;
+      }
       let nextPosition = photos.length;
-      for (const original of selected) {
+      for (const original of toUpload) {
         const { id, path } = await uploadListingPhoto(supabase, listingId, original, nextPosition++);
         setPhotos((current) => [...current, {
           id,
@@ -72,7 +106,7 @@ export function ListingImageManager({ listingId }: { listingId: string }) {
           url: supabase.storage.from("listing-images").getPublicUrl(path).data.publicUrl,
         }]);
       }
-      setMessage("ფოტოები დაემატა განცხადებას.");
+      setMessage(held ? `ნაწილი აიტვირთა. ${held} დანარჩენი ფოტო არ აიტვირთა.` : "ფოტოები დაემატა განცხადებას.");
     } catch (error) {
       console.error("Listing photo upload failed:", error instanceof Error ? error.message : "unknown error");
       setMessage("ფოტოს ატვირთვა ვერ მოხერხდა. გადაამოწმე Storage-ის მიგრაცია და სცადე თავიდან.");
