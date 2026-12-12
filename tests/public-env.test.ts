@@ -27,7 +27,7 @@ describe("findSecretsInPublicEnv", () => {
 describe("scripts/check-public-env.mjs (the copy the build runs)", () => {
   const run = (env: Record<string, string>) => {
     try {
-      execFileSync("node", ["scripts/check-public-env.mjs"], { env: { PATH: process.env.PATH ?? "", ...env } as NodeJS.ProcessEnv, stdio: "pipe" });
+      execFileSync("node", ["scripts/check-public-env.mjs"], { env: { PATH: process.env.PATH ?? "", NODE_ENV: "test", ...env }, stdio: "pipe" });
       return 0;
     } catch (e) {
       return (e as { status?: number }).status ?? 1;
