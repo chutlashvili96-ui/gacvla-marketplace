@@ -1,6 +1,6 @@
 /** Filters of the admin listing register: URL ↔ admin_list_listings() (migration 0028). */
 
-export const LISTING_PAGE_SIZE = 50;
+export const LISTING_PAGE_SIZE = 100;
 
 const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v);
 const isAmount = (v: string) => /^\d{1,9}$/.test(v);

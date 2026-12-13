@@ -86,7 +86,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
         </div>
       </div>
 
-      <Link href={routes.adminListings} className={`${buttonClasses({ variant: "primary" })} mt-6`}>განცხადებების რეესტრი</Link>
+      <Link href={routes.adminListings} target="_blank" className={`${buttonClasses({ variant: "primary" })} mt-6`}>განცხადებები ↗</Link>
 
       {settingsNotice === "saved" && <div className="mt-6"><FormMessage tone="success">პარამეტრები შენახულია.</FormMessage></div>}
       {settingsNotice && settingsNotice !== "saved" && <div className="mt-6"><FormMessage tone="error">{settingsNotice === "setup" ? "ჯერ გაუშვი supabase/migrations/0007_launch_mode.sql Supabase-ში." : settingsNotice === "invalid" ? "მონიშნე მინიმუმ ერთი ტიპი; გადახდებისთვის „იყიდება“ აუცილებელია." : "პარამეტრები ვერ შეინახა."}</FormMessage></div>}
