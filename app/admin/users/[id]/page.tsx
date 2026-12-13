@@ -151,6 +151,7 @@ async function AdminUserContent({
           </div>
         </div>
       )}
+      {profile && <Link href={`${routes.adminListings}?owner_id=${profile.id}`} className={`${buttonClasses({ variant: "secondary" })} mt-6`}>ამ მომხმარებლის განცხადებები რეესტრში</Link>}
       {profile && <AccountActivityPanels activity={!activityError && activityData ? activityData as AccountActivity : null} unavailable={Boolean(activityError)} canConfirm={false} showListings adminView />}
     </div>
   );

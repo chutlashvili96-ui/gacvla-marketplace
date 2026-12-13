@@ -34,6 +34,7 @@ const byNewest = (a: Listing, b: Listing) =>
 
 interface ListingRow {
   id: string;
+  listing_no?: number;
   owner_id: string;
   type: Listing["type"];
   category_slug: Listing["category"];
@@ -67,6 +68,7 @@ function publicPhotoUrl(path: string) {
 function toListing(row: ListingRow): Listing {
   return {
     id: row.id,
+    number: row.listing_no,
     ownerId: row.owner_id,
     title: row.title,
     description: row.description,
