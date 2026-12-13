@@ -62,6 +62,8 @@ export interface ListingLocation {
 
 export interface Listing {
   id: string;
+  /** Permanent public number (migration 0028). Missing on sample listings. */
+  number?: number;
   title: string;
   type: ListingType;
   category: CategorySlug;
