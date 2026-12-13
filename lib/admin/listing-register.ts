@@ -1,6 +1,36 @@
 /** Filters of the admin listing register: URL ↔ admin_list_listings() (migration 0028). */
+import type { CategorySlug } from "@/lib/types";
 
 export const LISTING_PAGE_SIZE = 100;
+
+export const typeLabels: Record<string, string> = { sell: "იყიდება", exchange: "იცვლება", free: "უფასოა", wanted: "ვეძებ" };
+export const statusLabels: Record<string, string> = { draft: "შავი ვარიანტი", active: "აქტიური", reserved: "დაჯავშნილი", sold: "გაყიდული", expired: "ვადაგასული", removed: "წაშლილი" };
+export const conditionLabels: Record<string, string> = { new: "ახალი", "like-new": "თითქმის ახალი", used: "მეორადი" };
+export const sortLabels: Record<string, string> = { new: "ახალი ჯერ", old: "ძველი ჯერ", views: "ნახვებით", price_asc: "ფასი: ზრდადი", price_desc: "ფასი: კლებადი" };
+
+export interface RegisterRow {
+  id: string;
+  listing_no: number;
+  title: string;
+  type: string;
+  status: string;
+  removed_by_admin: boolean;
+  category_slug: CategorySlug;
+  city_slug: string;
+  district_slug: string | null;
+  district_custom: string | null;
+  condition: string | null;
+  price_gel: number | null;
+  views: number;
+  photo_count: number;
+  created_at: string;
+  owner_id: string;
+  owner_name: string;
+  owner_email: string | null;
+  owner_phone: string | null;
+  owner_suspended: boolean;
+  total_count: number;
+}
 
 const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v);
 const isAmount = (v: string) => /^\d{1,9}$/.test(v);

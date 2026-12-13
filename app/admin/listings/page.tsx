@@ -7,47 +7,17 @@ import { FormMessage } from "@/components/auth/fields";
 import { getCurrentUser } from "@/lib/auth/session";
 import { categories } from "@/lib/data/categories";
 import { cities, districts, formatLocation } from "@/lib/data/locations";
-import { LISTING_PAGE_SIZE, parseRegisterFilters, registerQuery } from "@/lib/admin/listing-register";
+import { LISTING_PAGE_SIZE, conditionLabels, parseRegisterFilters, registerQuery, sortLabels, statusLabels, typeLabels, type RegisterRow } from "@/lib/admin/listing-register";
 import { formatGel } from "@/lib/format";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
 import { logError } from "@/lib/log";
 import { routes } from "@/lib/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { CategorySlug } from "@/lib/types";
 
 const t = getDictionary(defaultLocale);
 export const metadata: Metadata = { title: "განცხადებების რეესტრი" };
 
-const typeLabels: Record<string, string> = { sell: "იყიდება", exchange: "იცვლება", free: "უფასოა", wanted: "ვეძებ" };
-const statusLabels: Record<string, string> = { draft: "შავი ვარიანტი", active: "აქტიური", reserved: "დაჯავშნილი", sold: "გაყიდული", expired: "ვადაგასული", removed: "წაშლილი" };
-const conditionLabels: Record<string, string> = { new: "ახალი", "like-new": "თითქმის ახალი", used: "მეორადი" };
-const sortLabels: Record<string, string> = { new: "ახალი ჯერ", old: "ძველი ჯერ", views: "ნახვებით", price_asc: "ფასი: ზრდადი", price_desc: "ფასი: კლებადი" };
-
 const dateFmt = new Intl.DateTimeFormat("ka-GE", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Tbilisi" });
-
-interface RegisterRow {
-  id: string;
-  listing_no: number;
-  title: string;
-  type: string;
-  status: string;
-  removed_by_admin: boolean;
-  category_slug: CategorySlug;
-  city_slug: string;
-  district_slug: string | null;
-  district_custom: string | null;
-  condition: string | null;
-  price_gel: number | null;
-  views: number;
-  photo_count: number;
-  created_at: string;
-  owner_id: string;
-  owner_name: string;
-  owner_email: string | null;
-  owner_phone: string | null;
-  owner_suspended: boolean;
-  total_count: number;
-}
 
 const controlClass = "h-7 w-full min-w-20 border border-line-strong bg-paper px-1.5 text-xs font-normal normal-case text-ink outline-none focus:border-saperavi";
 const headClass = "border-b border-r border-line-strong bg-mist px-2 py-1.5 text-left font-bold text-ink";
@@ -115,6 +85,7 @@ async function Register({ searchParams }: { searchParams: PageProps<"/admin/list
           <div className="w-32"><Choice name="sort" label="დალაგება" value={filters.sort} options={Object.entries(sortLabels)} all={null} /></div>
           <Button type="submit" size="sm">გაფილტვრა</Button>
           <Link href={routes.adminListings} className={buttonClasses({ variant: "secondary", size: "sm" })}>გასუფთავება</Link>
+          <a href={`${routes.adminListings}/export${registerQuery(filters, 1)}`} className={buttonClasses({ variant: "secondary", size: "sm" })}>Excel-ში ჩამოტვირთვა</a>
           <Link href={routes.admin} className={buttonClasses({ variant: "secondary", size: "sm" })}>ადმინის პანელი</Link>
         </header>
 
