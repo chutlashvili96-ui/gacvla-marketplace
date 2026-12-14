@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { deleteListings } from "@/app/admin/listings/actions";
+import { DELETE_FORM_ID, DeleteSelectedButton, SelectAll, SelectRow } from "@/components/admin/ListingSelection";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { FormMessage } from "@/components/auth/fields";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -76,6 +78,16 @@ async function Register({ searchParams }: { searchParams: PageProps<"/admin/list
 
   return (
     <Sheet>
+      <div className="flex flex-wrap items-center gap-3 border-b border-line px-3 py-1.5">
+        <form id={DELETE_FORM_ID} action={deleteListings}>
+          <input type="hidden" name="returnQuery" value={registerQuery(filters, page)} />
+          <DeleteSelectedButton key={rows.map((r) => r.id).join()} />
+        </form>
+        {typeof params.deleted === "string" && /^\d+$/.test(params.deleted) && <p className="font-semibold" role="status">წაიშალა: {params.deleted}.</p>}
+        {typeof params.kept === "string" && /^\d+$/.test(params.kept) && <p className="text-danger">არ წაიშალა (გადახდის შეკვეთა აქვს): {params.kept}.</p>}
+        {params.photos === "left" && <p className="text-danger">ზოგი ფოტოს ფაილი საცავში დარჩა.</p>}
+        {params.failed === "1" && <p className="text-danger" role="alert">წაშლა ვერ შესრულდა. გადაამოწმე, გაშვებულია თუ არა 0029 მიგრაცია.</p>}
+      </div>
       {/* A plain GET form: every filtered view has its own address. The key resets the fields when the address changes. */}
       <form key={registerQuery(filters, 1)} action={routes.adminListings} className="flex min-h-0 flex-1 flex-col">
         {filters.owner_id && <input type="hidden" name="owner_id" value={filters.owner_id} />}
@@ -94,8 +106,9 @@ async function Register({ searchParams }: { searchParams: PageProps<"/admin/list
         <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[1600px] border-separate border-spacing-0">
             <thead className="sticky top-0 z-10">
-              <tr>{headings.map((h) => <th key={h} scope="col" className={headClass}>{h}</th>)}</tr>
+              <tr><th scope="col" className={headClass}><SelectAll key={rows.map((r) => r.id).join()} /></th>{headings.map((h) => <th key={h} scope="col" className={headClass}>{h}</th>)}</tr>
               <tr>
+                <td className={filterClass} />
                 <td className={`${filterClass} w-20`}><Input name="number" label="განცხადების ნომერი" value={filters.number} /></td>
                 <td className={filterClass}><Input name="q" label="სათაური ან აღწერა" value={filters.q} placeholder="ძებნა…" /></td>
                 <td className={filterClass}><Choice name="category" label="კატეგორია" value={filters.category} options={categories.map((c) => [c.slug, t.categories[c.slug]])} /></td>
@@ -121,7 +134,8 @@ async function Register({ searchParams }: { searchParams: PageProps<"/admin/list
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="even:bg-mist/50 hover:bg-saperavi-tint">
+                <tr key={r.id} className="even:bg-mist/50 hover:bg-saperavi-tint has-[input:checked]:bg-saperavi-tint">
+                  <td className={`${cellClass} text-center`}><SelectRow id={r.id} number={r.listing_no} /></td>
                   <td className={`${cellClass} text-right font-bold`}>{r.listing_no}</td>
                   <td className={cellClass}>
                     <Link href={routes.listing(r.id)} target="_blank" className="inline-block max-w-72 truncate align-bottom font-semibold hover:underline">{r.title}</Link>
@@ -130,7 +144,7 @@ async function Register({ searchParams }: { searchParams: PageProps<"/admin/list
                   <td className={cellClass}>{t.categories[r.category_slug] ?? r.category_slug}</td>
                   <td className={cellClass}>
                     <Link href={routes.adminUser(r.owner_id)} target="_blank" className="font-semibold hover:underline">{r.owner_name}</Link>
-                    {r.owner_suspended && <span className="ml-1 font-semibold text-sell">(შეჩერებული)</span>}
+                    {r.owner_suspended && <span className="ml-1 font-semibold text-danger">(შეჩერებული)</span>}
                   </td>
                   <td className={cellClass}>{r.owner_email ?? ""}</td>
                   <td className={cellClass}>{r.owner_phone ?? ""}</td>
