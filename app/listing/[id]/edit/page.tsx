@@ -36,6 +36,7 @@ async function EditListingContent({ params, searchParams }: {
   const isOwner = listing.ownerId === user.id;
   const isAdmin = user.role === "admin";
   if (!isOwner && !isAdmin) redirect(routes.account);
+  if (!isAdmin && listing.status === "removed" && !listing.removedByAdmin) notFound();
   const error = typeof query.error === "string" ? query.error : "";
   const field = typeof query.field === "string" ? query.field as ListingFieldError : null;
   const settings = await getPlatformSettings();

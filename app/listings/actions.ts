@@ -87,7 +87,9 @@ export async function changeListingStatus(formData: FormData) {
   revalidatePath(`/listing/${listingId}`);
   revalidatePath(routes.admin);
   if (listing?.owner_id) revalidatePath(routes.adminUser(listing.owner_id));
-  redirect(withParam(returnTo, "status", status === "removed" && !asAdmin ? "deleted" : "updated"));
+  // A deleted listing is gone for its owner, so do not send them back to its page.
+  if (status === "removed" && !asAdmin) redirect(withParam(routes.account, "status", "deleted"));
+  redirect(withParam(returnTo, "status", "updated"));
 }
 
 function withParam(path: string, key: string, value: string) {

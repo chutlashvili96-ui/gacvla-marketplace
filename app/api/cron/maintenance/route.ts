@@ -39,5 +39,32 @@ export async function GET(request: Request) {
     result.expiredListings = Number(expired ?? 0);
   }
 
+  result.purgedListings = await purgeRemovedListings(admin);
+
   return NextResponse.json(result);
+}
+
+/** Erases listings their owners deleted over 30 days ago: photo files first, then the rows. */
+async function purgeRemovedListings(admin: NonNullable<ReturnType<typeof createSupabaseAdminClient>>) {
+  const { data, error } = await admin.rpc("purgeable_listings", { p_limit: 100 });
+  if (error) {
+    logError("Cron: purgeable_listings failed", error);
+    return "error";
+  }
+  const bucket = admin.storage.from("listing-images");
+  const cleared: string[] = [];
+  for (const id of (data ?? []) as string[]) {
+    // Only the listing's own folder: a photo row may point anywhere, so rows are not trusted.
+    const { data: files, error: listError } = await bucket.list(id, { limit: 1000 });
+    const { error: removeError } = files?.length ? await bucket.remove(files.map((file) => `${id}/${file.name}`)) : { error: null };
+    if (listError || removeError) logError("Cron: listing photos could not be removed", listError ?? removeError, { listingId: id });
+    else cleared.push(id);
+  }
+  if (!cleared.length) return 0;
+  const { data: purged, error: purgeError } = await admin.rpc("purge_removed_listings", { p_ids: cleared });
+  if (purgeError) {
+    logError("Cron: purge_removed_listings failed", purgeError);
+    return "error";
+  }
+  return Number(purged ?? 0);
 }
