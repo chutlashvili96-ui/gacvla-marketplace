@@ -68,7 +68,7 @@ export function ListingStatusControls({ listingId, type, status, removedByAdmin,
     <div className={`flex flex-wrap gap-2 ${compact ? "" : "pt-1"}`}>
       {status === "active" && <StatusButton {...common} status="sold" label={`✓ ${doneLabel[type]}`} tone="primary" />}
       {status !== "active" && <StatusButton {...common} status="active" label={status === "sold" ? "ხელახლა გააქტიურება" : status === "expired" ? "ვადის განახლება" : "აღდგენა"} tone="neutral" />}
-      {status !== "removed" && <StatusButton {...common} status="removed" label={asAdmin ? "წაშლა (ადმინი)" : "წაშლა"} tone="danger" confirm="ნამდვილად გინდა განცხადების წაშლა?" />}
+      {status !== "removed" && <StatusButton {...common} status="removed" label={asAdmin ? "წაშლა (ადმინი)" : "წაშლა"} tone="danger" confirm={asAdmin ? "ნამდვილად გინდა განცხადების წაშლა?" : "ნამდვილად გინდა განცხადების წაშლა? ის შენი კაბინეტიდან გაქრება და უკან ვეღარ აღადგენ."} />}
     </div>
   );
 }

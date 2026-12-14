@@ -69,7 +69,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
     ? await supabase.from("seller_payout_accounts").select("iban").eq("user_id", user.id).maybeSingle<{ iban: string }>()
     : { data: null };
   const { data: listingData } = supabase
-    ? await supabase.from("listings").select("id,title,status,type,price_gel,removed_by_admin,created_at").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(50)
+    ? await supabase.from("listings").select("id,title,status,type,price_gel,removed_by_admin,created_at").eq("owner_id", user.id).or("status.neq.removed,removed_by_admin.eq.true").order("created_at", { ascending: false }).limit(50)
     : { data: null };
 
   return (

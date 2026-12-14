@@ -63,6 +63,8 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
   const canSeePrice = settings.paymentsEnabled && listing.type !== "free";
   const isLiveListing = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(listing.id) && !!listing.ownerId;
   const isOwner = !!user && listing.ownerId === user.id;
+  // Deleted by the owner: no longer theirs to open (the row is kept for 30 days, see migration 0029).
+  if (isOwner && user.role !== "admin" && status === "removed" && !listing.removedByAdmin) notFound();
   return (
     <Container className="py-10 sm:py-14">
       <BackButton fallbackHref={routes.home} />
