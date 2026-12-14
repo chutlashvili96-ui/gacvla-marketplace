@@ -110,7 +110,7 @@ CREATE POLICY "owners delete listings" ON public.listings FOR DELETE TO authenti
 
 -- ---------------------------------------------------------------------------
 -- 4. The purge (service role only). Erasing a listing also erases its conversations
---    and deals, so listings that carry ratings, reports or orders are kept (hidden).
+--    and deals, so listings with a completed deal (ratings), reports or orders are kept (hidden).
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.purgeable_listings(p_limit INTEGER DEFAULT 100)
 RETURNS SETOF UUID
@@ -121,7 +121,8 @@ AS $function$
     AND NOT l.removed_by_admin
     AND l.removed_at < now() - INTERVAL '30 days'
     AND NOT EXISTS (SELECT 1 FROM public.reports r WHERE r.listing_id = l.id AND r.status <> 'dismissed')
-    AND NOT EXISTS (SELECT 1 FROM public.deals d JOIN public.ratings g ON g.deal_id = d.id WHERE d.listing_id = l.id)
+    -- A completed deal keeps its ratings, and the right to rate it later.
+    AND NOT EXISTS (SELECT 1 FROM public.deals d WHERE d.listing_id = l.id AND d.status = 'completed')
     AND NOT EXISTS (SELECT 1 FROM public.market_orders o WHERE o.listing_id = l.id)
   ORDER BY l.removed_at
   LIMIT LEAST(GREATEST(COALESCE(p_limit, 100), 1), 500);

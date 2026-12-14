@@ -7,6 +7,12 @@ INSERT INTO public.listings (id, owner_id, type, category_slug, title, city_slug
   ('00000000-0000-0000-0000-00000029c001', '00000000-0000-0000-0000-0000000029a1', 'free', 'books', 'Zzq29 plain', 'tbilisi'),
   ('00000000-0000-0000-0000-00000029c002', '00000000-0000-0000-0000-0000000029a1', 'free', 'books', 'Zzq29 reported', 'tbilisi'),
   ('00000000-0000-0000-0000-00000029c003', '00000000-0000-0000-0000-0000000029a1', 'free', 'books', 'Zzq29 fresh', 'tbilisi');
+INSERT INTO public.listings (id, owner_id, type, category_slug, title, city_slug) VALUES
+  ('00000000-0000-0000-0000-00000029c004', '00000000-0000-0000-0000-0000000029a1', 'free', 'books', 'Zzq29 swapped', 'tbilisi');
+INSERT INTO public.conversations (id, listing_id, buyer_id, seller_id) VALUES
+  ('00000000-0000-0000-0000-00000029d004', '00000000-0000-0000-0000-00000029c004', '00000000-0000-0000-0000-0000000029b2', '00000000-0000-0000-0000-0000000029a1');
+INSERT INTO public.deals (conversation_id, listing_id, giver_id, taker_id, status) VALUES
+  ('00000000-0000-0000-0000-00000029d004', '00000000-0000-0000-0000-00000029c004', '00000000-0000-0000-0000-0000000029a1', '00000000-0000-0000-0000-0000000029b2', 'completed');
 INSERT INTO public.reports (reporter_id, listing_id, reason) VALUES
   ('00000000-0000-0000-0000-0000000029b2', '00000000-0000-0000-0000-00000029c002', 'scam');
 
@@ -56,6 +62,16 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'CHECK 8 FAILED: purged %', n; END IF;
   IF NOT EXISTS (SELECT 1 FROM public.listings WHERE title = 'Zzq29 reported') THEN
     RAISE EXCEPTION 'CHECK 9 FAILED: reported listing was erased'; END IF;
+END $$;
+-- A completed exchange survives, so it can still be rated after the owner deleted the listing.
+UPDATE public.listings SET status = 'removed' WHERE title = 'Zzq29 swapped';
+ALTER TABLE public.listings DISABLE TRIGGER listings_set_removed_at;
+UPDATE public.listings SET removed_at = now() - INTERVAL '31 days' WHERE title = 'Zzq29 swapped';
+ALTER TABLE public.listings ENABLE TRIGGER listings_set_removed_at;
+DO $$
+BEGIN
+  IF public.purge_removed_listings(ARRAY['00000000-0000-0000-0000-00000029c004']::UUID[]) <> 0 THEN
+    RAISE EXCEPTION 'CHECK 10 FAILED: completed deal erased'; END IF;
 END $$;
 DO $$ BEGIN RAISE NOTICE '0029 checks passed'; END $$;
 ROLLBACK;
