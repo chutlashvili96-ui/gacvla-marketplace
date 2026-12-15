@@ -11,8 +11,7 @@ import { Container } from "@/components/ui/Container";
 import { getCurrentUser } from "@/lib/auth/session";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
 import { getPlatformSettings } from "@/lib/platform-settings";
-import { ListingStatusControls, statusLabel } from "@/components/listings/ListingStatusControls";
-import type { ListingStatus, ListingType } from "@/lib/types";
+import { MyListings, type MyListing } from "@/components/account/MyListings";
 import { routes } from "@/lib/routes";
 import { initialOf } from "@/lib/initial";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -69,7 +68,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
     ? await supabase.from("seller_payout_accounts").select("iban").eq("user_id", user.id).maybeSingle<{ iban: string }>()
     : { data: null };
   const { data: listingData } = supabase
-    ? await supabase.from("listings").select("id,title,status,type,price_gel,removed_by_admin,created_at").eq("owner_id", user.id).or("status.neq.removed,removed_by_admin.eq.true").order("created_at", { ascending: false }).limit(50)
+    ? await supabase.from("listings").select("id,title,status,type,price_gel,removed_by_admin,created_at").eq("owner_id", user.id).or("status.neq.removed,removed_by_admin.eq.true").order("created_at", { ascending: false }).limit(100)
     : { data: null };
 
   return (
@@ -176,9 +175,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
         <h2 id="my-listings-title" className="type-heading text-[1.4rem] text-ink">
           {t.accountPage.myListings}
         </h2>
-        {listingData?.length ? <ul className="mt-4 divide-y divide-line">
-          {listingData.map((listing) => <li key={listing.id} className="py-3 first:pt-0 last:pb-0"><div className="flex items-center justify-between gap-3"><div className="min-w-0"><Link href={`/listing/${listing.id}`} className="font-semibold text-ink hover:underline">{listing.title}</Link><p className="mt-1 text-xs text-slate">{statusLabel(listing.status as ListingStatus, listing.type as ListingType)}{settings.paymentsEnabled && listing.price_gel ? ` · ${listing.price_gel} ₾` : ""}</p></div>{["draft", "active", "expired"].includes(listing.status) && !listing.removed_by_admin && <Link href={routes.editListing(listing.id)} className="shrink-0 text-sm font-semibold text-saperavi underline">რედაქტირება</Link>}</div><div className="mt-2"><ListingStatusControls compact listingId={listing.id} type={listing.type as ListingType} status={listing.status as ListingStatus} removedByAdmin={listing.removed_by_admin} returnTo={routes.account} /></div></li>)}
-        </ul> : <p className="mt-2 max-w-[48ch] text-[14.5px] text-slate">ჯერ განცხადებები არ გაქვს.</p>}
+        {listingData?.length ? <MyListings listings={listingData as MyListing[]} showPrice={settings.paymentsEnabled} /> : <p className="mt-2 max-w-[48ch] text-[14.5px] text-slate">ჯერ განცხადებები არ გაქვს.</p>}
         <ButtonLink href={routes.newListing} className="mt-6 pl-3.5">
           <Plus className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />
           {t.header.postAd}
