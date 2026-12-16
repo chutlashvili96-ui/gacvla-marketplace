@@ -11,9 +11,8 @@ const typeLabels: Record<ListingType, string> = { sell: "იყიდება",
 /** Admin switch for launch mode: payments, listing types and hidden categories. */
 export function PlatformSettingsForm({ settings }: { settings: PlatformSettings }) {
   return (
-    <section aria-labelledby="platform-settings-title" className="mt-8 rounded-2xl p-5 ring-1 ring-line sm:p-6">
-      <h2 id="platform-settings-title" className="font-bold text-ink">პლატფორმის პარამეტრები</h2>
-      <p className="mt-1 text-sm text-slate">
+    <div>
+      <p className="text-sm text-slate">
         ამჟამად: {settings.paymentsEnabled ? "ფასიანი გაყიდვა ჩართულია" : "მხოლოდ გაცვლა და გაჩუქება (გადახდები გამორთულია)"}.
         დამალული განცხადებები არ იშლება — უბრალოდ აღარ ჩანს საჯაროდ.
       </p>
@@ -54,6 +53,6 @@ export function PlatformSettingsForm({ settings }: { settings: PlatformSettings 
           </ConfirmButton>
         </div>
       </form>
-    </section>
+    </div>
   );
 }
