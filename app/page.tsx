@@ -13,6 +13,7 @@ import {
   getExchangeListings,
   getFreeListings,
   getListingsInCity,
+  getPinnedListings,
   getPopularListings,
   getRecentListings,
 } from "@/lib/data/listings";
@@ -40,7 +41,8 @@ async function HomeContent() {
   const t = getSiteDictionary(settings);
   const now = SAMPLE_NOW;
 
-  const [recent, popular, exchange, free, nearby] = await Promise.all([
+  const [featured, recent, popular, exchange, free, nearby] = await Promise.all([
+    getPinnedListings(10),
     getRecentListings(10),
     getPopularListings(10),
     getExchangeListings(10),
@@ -73,7 +75,26 @@ async function HomeContent() {
 
   return (
     <>
-      <Hero t={t} swap={[swapGive, swapGet]} shortcuts={heroShortcuts.filter((slug) => isCategoryEnabled(settings, slug))} />
+      <Hero t={t} swap={[swapGive, swapGet]} featured={featured} shortcuts={heroShortcuts.filter((slug) => isCategoryEnabled(settings, slug))} />
+
+      {featured.length > 0 && (
+        <section aria-labelledby="featured-title" className="py-10 sm:py-12">
+          <Container>
+            <SectionHeader id="featured-title" title={t.sections.featured} lead={t.sections.featuredLead} />
+            <ListingRail labelledBy="featured-title" prevLabel={t.sections.scrollPrev} nextLabel={t.sections.scrollNext}>
+              {featured.map((l) => (
+                <ListingCard
+                  key={l.id}
+                  listing={l}
+                  t={t}
+                  now={now}
+                  className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[calc((100%-3*1.25rem)/4)] xl:w-[calc((100%-4*1.25rem)/5)]"
+                />
+              ))}
+            </ListingRail>
+          </Container>
+        </section>
+      )}
 
       <HowItWorks />
 

@@ -47,3 +47,30 @@ export async function deleteListings(formData: FormData) {
     ...(photosRemoved ? {} : { photos: "left" }),
   }));
 }
+
+/** Pins a listing for 7, 14, 30 or 60 days, or removes the pin. admin_pin_listing() itself refuses non-admins. */
+export async function setListingPin(formData: FormData) {
+  const listingId = String(formData.get("listingId") ?? "");
+  const returnTo = routes.listing(uuidPattern.test(listingId) ? listingId : "");
+  const user = await getCurrentUser();
+  if (!user) redirect(routes.loginThen(returnTo));
+  if (user.role !== "admin") redirect(routes.account);
+  if (!uuidPattern.test(listingId)) redirect(routes.adminListings);
+
+  const unpin = formData.get("unpin") === "1";
+  const days = Number(formData.get("days"));
+  if (!unpin && ![7, 14, 30, 60].includes(days)) redirect(`${returnTo}?pin=invalid`);
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect(`${returnTo}?pin=error`);
+
+  const { error } = unpin
+    ? await supabase.rpc("admin_unpin_listing", { p_listing_id: listingId })
+    : await supabase.rpc("admin_pin_listing", { p_listing_id: listingId, p_days: days });
+  if (error) {
+    logError("Listing pin change failed", error, { listingId });
+    redirect(`${returnTo}?pin=${error.code === "22023" ? "inactive" : "error"}`);
+  }
+
+  revalidatePath("/", "layout");
+  redirect(`${returnTo}?pin=${unpin ? "removed" : "pinned"}`);
+}

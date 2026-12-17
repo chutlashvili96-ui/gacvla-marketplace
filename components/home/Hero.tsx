@@ -8,15 +8,17 @@ import { categoryIcons } from "@/components/listings/category-icons";
 import { routes } from "@/lib/routes";
 import type { Dictionary } from "@/lib/i18n";
 import type { CategorySlug, Listing } from "@/lib/types";
-import { SwapIllustration } from "./SwapIllustration";
+import { FeaturedShowcase, SwapIllustration } from "./SwapIllustration";
 
 interface HeroProps {
   t: Dictionary;
   swap: [Listing, Listing];
+  /** Real pinned listings; when there are any they replace the illustrative swap cards. */
+  featured?: Listing[];
   shortcuts: CategorySlug[];
 }
 
-export function Hero({ t, swap, shortcuts }: HeroProps) {
+export function Hero({ t, swap, featured = [], shortcuts }: HeroProps) {
   return (
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden border-b border-line">
       <div className="hero-wash -z-10" aria-hidden="true" />
@@ -65,7 +67,7 @@ export function Hero({ t, swap, shortcuts }: HeroProps) {
         </div>
 
         <div className="hidden rounded-[32px] bg-graphite p-8 ring-1 ring-black/10 lg:block xl:p-10">
-          <SwapIllustration t={t} give={swap[0]} get={swap[1]} />
+          {featured.length ? <FeaturedShowcase t={t} listings={featured.slice(0, 2)} /> : <SwapIllustration t={t} give={swap[0]} get={swap[1]} />}
         </div>
       </Container>
     </section>

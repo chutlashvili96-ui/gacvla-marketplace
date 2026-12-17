@@ -17,6 +17,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import { getSiteDictionary } from "@/lib/i18n/site";
 import { getPlatformSettings, isListingVisible } from "@/lib/platform-settings";
 import { BackButton } from "@/components/ui/BackButton";
+import { ListingPinControls } from "@/components/listings/ListingPinControls";
 import { ListingStatusControls, statusLabel } from "@/components/listings/ListingStatusControls";
 import { formatGel } from "@/lib/format";
 import { formatLocation } from "@/lib/data/locations";
@@ -28,6 +29,14 @@ import { listingNow } from "@/lib/data/sample-listings";
 import type { Listing } from "@/lib/types";
 import { sampleListings } from "@/lib/data/sample-listings";
 import { ListingMedia } from "@/components/listings/ListingMedia";
+
+const pinNotices: Record<string, string> = {
+  pinned: "განცხადება გამორჩეულია.",
+  removed: "გამორჩეულობა მოიხსნა.",
+  inactive: "გამორჩეული შეიძლება მხოლოდ აქტიური განცხადება იყოს.",
+  invalid: "აირჩიე ვადა.",
+  error: "ვერ შესრულდა. შეამოწმე, გაშვებულია თუ არა მიგრაცია 0031.",
+};
 
 export function generateStaticParams() {
   return sampleListings.map((l) => ({ id: l.id }));
@@ -72,6 +81,7 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
         {isLiveListing && !isOwner && <ViewCounter listingId={listing.id} />}
         <article className="rounded-2xl p-6 ring-1 ring-line sm:p-8">
           {(isOwner || user?.role === "admin") && hiddenByLaunchMode && <p className="mb-5 rounded-xl bg-mist p-4 text-sm text-slate">ეს განცხადება დროებით დამალულია — ფასიანი გაყიდვა მალე დაემატება.</p>}
+          {user?.role === "admin" && typeof query.pin === "string" && pinNotices[query.pin] && <p className="mb-5 rounded-xl bg-saperavi-tint p-4 text-sm font-semibold text-saperavi">{pinNotices[query.pin]}</p>}
           {status !== "active" && <p className="mb-5 rounded-xl bg-mist p-4 text-sm font-semibold text-ink">{statusLabel(status, listing.type)}</p>}
           {listing.images.length ? <ListingGallery images={listing.images} title={listing.title} /> : <ListingMedia listing={listing} alt={listing.title} className="mb-6 rounded-xl" sizes="(min-width: 1024px) 60vw, 100vw" />}
           <p className="text-sm font-semibold text-saperavi">{t.listingTypes[listing.type]} · {t.categories[listing.category]}</p>
@@ -89,7 +99,7 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
         <aside id="contact" className="h-fit scroll-mt-24 rounded-2xl bg-mist p-6 sm:p-7">
           <p className="text-sm font-semibold text-ink">{listing.type === "free" ? t.listing.free : listing.type === "exchange" && !canSeePrice ? (listing.exchangeFor ? `${t.listing.exchange}: ${listing.exchangeFor}` : t.listing.exchange) : !canSeePrice ? t.listingTypes[listing.type] : listing.price == null ? t.listing.priceOnRequest : formatGel(listing.price)}</p>
           {canSeePrice && listing.negotiable && <p className="mt-1 text-xs text-slate">{t.listing.negotiable}</p>}
-          {!isLiveListing ? <p className="mt-5 rounded-xl bg-paper p-4 text-sm leading-relaxed text-slate ring-1 ring-line">ეს სანიმუშო განცხადებაა. რეალური ყიდვა და მიმოწერა გამოჩნდება ბაზაში შენახულ განცხადებებზე.</p> : !user ? <Link href={routes.loginThen(`/listing/${listing.id}`)} className={`${buttonClasses({ variant: "primary" })} mt-5 w-full`}>შედი და დაუკავშირდი</Link> : isOwner || user.role === "admin" ? <div className="mt-5 space-y-3"><p className="text-sm text-slate">{isOwner ? "ეს შენი განცხადებაა." : "ადმინისტრატორის ხედი."}</p><Link href={routes.editListing(listing.id)} className={`${buttonClasses({ variant: "primary" })} w-full`}><Pencil className="size-4" aria-hidden="true" /> განცხადების რედაქტირება</Link>{isOwner && <Link href="/messages" className={`${buttonClasses({ variant: "secondary" })} w-full`}>მიმოწერები და მოთხოვნები</Link>}{isOwner && <ListingStatusControls listingId={listing.id} type={listing.type} status={status} removedByAdmin={listing.removedByAdmin} returnTo={`/listing/${listing.id}`} />}{!isOwner && <ListingStatusControls listingId={listing.id} type={listing.type} status={status} returnTo={`/listing/${listing.id}`} asAdmin />}</div> : (
+          {!isLiveListing ? <p className="mt-5 rounded-xl bg-paper p-4 text-sm leading-relaxed text-slate ring-1 ring-line">ეს სანიმუშო განცხადებაა. რეალური ყიდვა და მიმოწერა გამოჩნდება ბაზაში შენახულ განცხადებებზე.</p> : !user ? <Link href={routes.loginThen(`/listing/${listing.id}`)} className={`${buttonClasses({ variant: "primary" })} mt-5 w-full`}>შედი და დაუკავშირდი</Link> : isOwner || user.role === "admin" ? <div className="mt-5 space-y-3"><p className="text-sm text-slate">{isOwner ? "ეს შენი განცხადებაა." : "ადმინისტრატორის ხედი."}</p><Link href={routes.editListing(listing.id)} className={`${buttonClasses({ variant: "primary" })} w-full`}><Pencil className="size-4" aria-hidden="true" /> განცხადების რედაქტირება</Link>{isOwner && <Link href="/messages" className={`${buttonClasses({ variant: "secondary" })} w-full`}>მიმოწერები და მოთხოვნები</Link>}{isOwner && <ListingStatusControls listingId={listing.id} type={listing.type} status={status} removedByAdmin={listing.removedByAdmin} returnTo={`/listing/${listing.id}`} />}{!isOwner && <ListingStatusControls listingId={listing.id} type={listing.type} status={status} returnTo={`/listing/${listing.id}`} asAdmin />}{user?.role === "admin" && isLiveListing && status === "active" && !listing.removedByAdmin && <ListingPinControls listingId={listing.id} pinnedUntil={listing.pinnedUntil} />}</div> : (
             <div className="mt-5 space-y-3">
               {settings.paymentsEnabled && status === "active" && listing.type === "sell" && listing.price && listing.price > 0 && <form action={checkoutListing}><input type="hidden" name="listingId" value={listing.id} /><button className={`${buttonClasses({ variant: "primary" })} w-full`} type="submit">ყიდვა · ბარათით გადახდა</button></form>}
               {status === "active" || status === "reserved" || status === "sold" ? <ListingChat listing={{ id: listing.id, title: listing.title, type: listing.type, status }} userId={user.id} notice={chatNotice} /> : null}
