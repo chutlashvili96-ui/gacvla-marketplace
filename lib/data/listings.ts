@@ -130,15 +130,18 @@ export async function getPinnedListings(limit = 10): Promise<Listing[]> {
     .select(LISTING_COLUMNS)
     .eq("status", "active")
     .eq("removed_by_admin", false)
-    .gt("pinned_until", new Date().toISOString())
+    // The current time is not read before the query: during prerendering that is an error (cacheComponents).
+    // Running pins sort before expired ones, and toListing() leaves pinnedUntil empty for an expired pin.
+    .not("pinned_until", "is", null)
     .order("pinned_until", { ascending: false })
-    .limit(limit);
+    .limit(limit * 3);
   if (error) {
     // 42703: the column does not exist yet (migration 0031 not applied).
     if (error.code !== "42703") logError("Pinned listings query failed", error);
     return [];
   }
-  return applySettings((data ?? []).map((row) => toListing(row as unknown as ListingRow)));
+  const running = (data ?? []).map((row) => toListing(row as unknown as ListingRow)).filter((listing) => listing.pinnedUntil);
+  return (await applySettings(running)).slice(0, limit);
 }
 
 export async function getPopularListings(limit = 10): Promise<Listing[]> {
