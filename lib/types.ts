@@ -91,4 +91,6 @@ export interface Listing {
   /** Missing on sample listings, which are always shown as active. */
   status?: ListingStatus;
   removedByAdmin?: boolean;
+  /** Pinned ("გამორჩეული") until this ISO time; only set while the pin is still running (migration 0031). */
+  pinnedUntil?: string;
 }

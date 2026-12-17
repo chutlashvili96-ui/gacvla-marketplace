@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import Link from "next/link";
-import { ArrowRight, Camera, MapPin } from "lucide-react";
+import { ArrowRight, Camera, MapPin, Pin } from "lucide-react";
 import { FavoriteButton } from "./FavoriteButton";
 import { ListingMedia } from "./ListingMedia";
 import { ListingTypeBadge, listingTypeStyles } from "./ListingTypeBadge";
@@ -46,6 +46,12 @@ export function ListingCard({ listing, t, now, className }: ListingCardProps) {
             variant="overlay"
             className="absolute left-3 top-3"
           />
+          {listing.pinnedUntil && (
+            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-md bg-saperavi px-1.5 py-0.5 text-[11px] font-semibold text-white">
+              <Pin className="size-3" aria-hidden="true" />
+              {t.listing.featured}
+            </span>
+          )}
           {listing.imageCount > 1 && (
             <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-md bg-ink/70 px-1.5 py-0.5 text-[11px] font-semibold text-white tabular backdrop-blur">
               <Camera className="size-3" aria-hidden="true" />

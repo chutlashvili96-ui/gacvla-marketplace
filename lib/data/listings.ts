@@ -55,6 +55,7 @@ interface ListingRow {
   views: number;
   status?: Listing["status"];
   removed_by_admin?: boolean;
+  pinned_until?: string | null;
   listing_images?: Array<{ storage_path: string; position?: number }>;
 }
 
@@ -89,6 +90,7 @@ function toListing(row: ListingRow): Listing {
     imageCount: row.listing_images?.length ?? 0,
     status: row.status ?? "active",
     removedByAdmin: row.removed_by_admin ?? false,
+    pinnedUntil: row.pinned_until && new Date(row.pinned_until).getTime() > Date.now() ? row.pinned_until : undefined,
   };
 }
 
@@ -116,6 +118,27 @@ export async function getRecentListings(limit = 10): Promise<Listing[]> {
   const rows = await queryListings({ limit });
   if (rows) return rows;
   return (await applySettings([...sampleListings])).sort(byNewest).slice(0, limit);
+}
+
+/** Listings an administrator pinned that are still running, most recently pinned first. Empty until migration 0031 is applied. */
+export async function getPinnedListings(limit = 10): Promise<Listing[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return [];
+  const supabase = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data, error } = await supabase.from("listings")
+    .select(LISTING_COLUMNS)
+    .eq("status", "active")
+    .eq("removed_by_admin", false)
+    .gt("pinned_until", new Date().toISOString())
+    .order("pinned_until", { ascending: false })
+    .limit(limit);
+  if (error) {
+    // 42703: the column does not exist yet (migration 0031 not applied).
+    if (error.code !== "42703") logError("Pinned listings query failed", error);
+    return [];
+  }
+  return applySettings((data ?? []).map((row) => toListing(row as unknown as ListingRow)));
 }
 
 export async function getPopularListings(limit = 10): Promise<Listing[]> {
