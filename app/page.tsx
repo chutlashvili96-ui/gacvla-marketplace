@@ -96,7 +96,7 @@ async function HomeContent() {
         </section>
       )}
 
-      <HowItWorks exchangeExample={exchange[0]} />
+      <HowItWorks exchangeTargets={exchange} />
 
       <CategoryGrid t={t} categories={visibleCategories(settings)} />
 
