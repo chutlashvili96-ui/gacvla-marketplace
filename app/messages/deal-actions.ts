@@ -62,3 +62,37 @@ export async function rateDeal(formData: FormData) {
   revalidatePath(back);
   redirect(back);
 }
+
+/**
+ * Home page exchange block: opens a conversation on the chosen exchange listing and offers one of the
+ * user's own listings in it (start_conversation + propose_deal). Errors return to the target listing,
+ * whose page already explains `?deal=` and `?chat=` results.
+ */
+export async function proposeExchange(formData: FormData) {
+  const targetId = String(formData.get("targetListingId") ?? "");
+  const offeredId = String(formData.get("offeredListingId") ?? "");
+  if (!uuid.test(targetId) || !uuid.test(offeredId)) redirect(routes.home);
+  const back = routes.listing(targetId);
+  const user = await getCurrentUser();
+  if (!user) redirect(routes.loginThen(routes.home));
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect(`${back}?deal=error`);
+
+  const { data: conversationId, error: startError } = await supabase.rpc("start_conversation", {
+    p_listing_id: targetId,
+    p_first_message: "გამარჯობა! გაცვლით დავინტერესდი.",
+  });
+  if (startError || typeof conversationId !== "string") {
+    logError("Exchange from home: start_conversation failed", startError);
+    const kind = startError?.message?.includes("rate_limited") ? "limit" : startError?.message?.includes("blocked") ? "blocked" : "error";
+    redirect(`${back}?chat=${kind}`);
+  }
+  const { error: dealError } = await supabase.rpc("propose_deal", { p_conversation_id: conversationId, p_offered_listing_id: offeredId });
+  if (dealError) {
+    logError("Exchange from home: propose_deal failed", dealError);
+    redirect(`/messages/${conversationId}?deal=${dealError.code === "22023" ? "unavailable" : "error"}`);
+  }
+  revalidatePath("/messages");
+  revalidatePath(routes.account);
+  redirect(`/messages/${conversationId}`);
+}

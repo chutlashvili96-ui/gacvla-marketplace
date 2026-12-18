@@ -1,40 +1,10 @@
 import Link from "next/link";
-import { ArrowLeftRight } from "lucide-react";
 import { ListingMedia } from "@/components/listings/ListingMedia";
 import { ListingTypeBadge } from "@/components/listings/ListingTypeBadge";
 import { formatLocation } from "@/lib/data/locations";
 import type { Dictionary } from "@/lib/i18n";
 import { routes } from "@/lib/routes";
 import type { Listing } from "@/lib/types";
-
-/**
- * Hero visual: two items facing each other across a swap control — the one
- * thing a classifieds site in Georgia rarely makes first-class.
- */
-export function SwapIllustration({
-  t,
-  give,
-  get,
-}: {
-  t: Dictionary;
-  give: Listing;
-  get: Listing;
-}) {
-  return (
-    <figure aria-label={t.hero.swapLabel} className="relative mx-auto max-w-[460px]">
-      <div className="relative h-[380px]">
-        <MiniCard t={t} listing={give} className="absolute left-0 top-4 w-[58%] " />
-        <MiniCard t={t} listing={get} className="absolute bottom-2 right-0 w-[58%] " />
-        <span className="absolute left-1/2 top-1/2 z-10 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-exchange text-white shadow-[0_10px_30px_-8px_rgb(8_127_91/0.5)] ring-[6px] ring-paper">
-          <ArrowLeftRight className="size-7" strokeWidth={2.2} aria-hidden="true" />
-        </span>
-      </div>
-      <figcaption className="mt-4 text-center text-[13.5px] text-white/60">
-        {t.hero.swapCaption}
-      </figcaption>
-    </figure>
-  );
-}
 
 /** Hero block with real pinned listings (one or two), each linking to its page. */
 export function FeaturedShowcase({ t, listings }: { t: Dictionary; listings: Listing[] }) {
