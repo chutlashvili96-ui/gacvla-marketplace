@@ -191,19 +191,35 @@
   50% { translate: 0 -14px; }
 }
 
-/* Category tiles tilt and shrink at the edges of the row and straighten in the middle. */
-.tile-focus { rotate: var(--tilt, 0deg); }
+/*
+ * Category tiles: coverflow. Tiles at the edges are small, blurred and turned
+ * away; the one in the middle is full size, sharp and square-on. The icon
+ * drifts sideways a little faster than its tile for depth.
+ */
+.category-row { perspective: 1400px; }
+.tile-focus { rotate: var(--tilt, 0deg); transition: box-shadow 300ms; }
 @supports (animation-timeline: view(inline)) {
   @media (prefers-reduced-motion: no-preference) {
     .tile-focus {
+      rotate: 0deg;
       animation: tile-focus linear both;
+      animation-timeline: view(inline);
+      animation-range: cover;
+    }
+    .tile-icon {
+      animation: tile-icon linear both;
       animation-timeline: view(inline);
       animation-range: cover;
     }
   }
 }
 @keyframes tile-focus {
-  0% { scale: 0.82; rotate: var(--tilt, -4deg); opacity: 0.6; }
-  50% { scale: 1; rotate: 0deg; opacity: 1; }
-  100% { scale: 0.82; rotate: calc(var(--tilt, 4deg) * -1); opacity: 0.6; }
+  0% { transform: rotateY(-38deg) rotateZ(var(--tilt, -3deg)) scale(0.74) translateY(36px); opacity: 0.4; filter: blur(3px); }
+  50% { transform: rotateY(0deg) rotateZ(0deg) scale(1) translateY(0); opacity: 1; filter: blur(0); }
+  100% { transform: rotateY(38deg) rotateZ(calc(var(--tilt, 3deg) * -1)) scale(0.74) translateY(36px); opacity: 0.4; filter: blur(3px); }
+}
+@keyframes tile-icon {
+  0% { transform: translateX(-34px) rotate(-8deg); }
+  50% { transform: none; }
+  100% { transform: translateX(34px) rotate(8deg); }
 }
