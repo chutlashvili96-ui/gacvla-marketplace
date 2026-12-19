@@ -47,7 +47,7 @@ export function CategoryMenu({ labels, triggerLabel, closeLabel, slugs }: Catego
         onClick={() => setOpen((v) => !v)}
         className={clsx(
           "flex h-9 shrink-0 items-center gap-2 rounded-full pl-3 pr-3.5 text-[13.5px] font-semibold transition-colors",
-          open ? "bg-ink text-white" : "bg-mist text-ink hover:bg-cloud",
+          open ? "bg-graphite text-white" : "bg-paper text-ink shadow-soft hover:bg-white",
         )}
       >
         {open ? (
@@ -61,9 +61,9 @@ export function CategoryMenu({ labels, triggerLabel, closeLabel, slugs }: Catego
       <div
         id={panelId}
         hidden={!open}
-        className="absolute inset-x-0 top-full z-40 border-b border-line bg-paper shadow-lift"
+        className="absolute inset-x-3 top-full z-40 mx-auto mt-2 max-w-[1320px] rounded-[28px] border border-line bg-paper shadow-lift sm:inset-x-4"
       >
-        <div className="mx-auto max-w-[1320px] px-4 py-6 sm:px-6 lg:px-8">
+        <div className="px-4 py-6 sm:px-6 lg:px-8">
           <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
             {visible.map((c) => {
               const Icon = categoryIcons[c.slug];

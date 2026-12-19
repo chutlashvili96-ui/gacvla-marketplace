@@ -85,8 +85,8 @@ const steps: Step[] = [
   },
 ];
 
-/** Height of the sticky site header (72px bar + 48px category bar, rounded). */
-const HEADER_H = 120;
+/** Height of the sticky site header (12px offset + 64px floating bar, rounded). */
+const HEADER_H = 88;
 
 const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
 
@@ -150,7 +150,7 @@ export function ScrollStory() {
   return (
     <section ref={sectionRef} aria-labelledby="story-title" className={enhanced ? "relative h-[330vh]" : "py-12 sm:py-20"}>
       {enhanced ? (
-        <div className="sticky top-[120px] grid h-[calc(100dvh-120px)] place-items-center overflow-hidden px-4">
+        <div className="sticky top-[88px] grid h-[calc(100dvh-88px)] place-items-center overflow-hidden px-4">
           <div
             className="relative flex h-[calc(100%-1.5rem)] w-full max-w-[1280px] items-center overflow-hidden rounded-[40px] px-14 transition-colors duration-500"
             style={{ backgroundColor: current.bg, transform: `scale(${grow})` }}
