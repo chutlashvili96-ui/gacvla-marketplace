@@ -26,7 +26,7 @@ export function NavPill({ children, label }: { children: ReactNode; label: strin
       onFocus={(e) => moveTo(e.target)}
       onPointerLeave={() => setBox(null)}
       onBlur={() => setBox(null)}
-      className="relative mx-auto hidden items-center gap-0.5 rounded-full bg-graphite/[0.06] p-1 shadow-[inset_0_1px_2px_rgb(16_27_25/0.08)] backdrop-blur-xl lg:flex"
+      className="relative mx-auto hidden items-center gap-0.5 rounded-full bg-graphite/[0.06] p-1 shadow-[inset_0_1px_2px_rgb(16_27_25/0.08)] lg:flex"
     >
       <span
         aria-hidden="true"

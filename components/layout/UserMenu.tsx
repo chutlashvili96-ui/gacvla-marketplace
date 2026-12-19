@@ -38,7 +38,7 @@ export function UserMenu({ name, email, isAdmin, unread = 0, alerts = 0, adminLa
   }, [open]);
 
   const item =
-    "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[14px] font-medium text-ink-soft transition-colors hover:bg-mist hover:text-ink";
+    "flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[14px] font-medium text-ink-soft transition-colors hover:bg-white/65 hover:text-ink hover:shadow-[inset_0_1px_1px_rgb(255_255_255)]";
 
   return (
     <div ref={rootRef} className="relative">
@@ -62,9 +62,10 @@ export function UserMenu({ name, email, isAdmin, unread = 0, alerts = 0, adminLa
         id={menuId}
         role="menu"
         hidden={!open}
-        className="absolute right-0 top-full z-40 mt-2 w-64 rounded-[14px] bg-paper p-1.5 shadow-lift ring-1 ring-line"
+        className="glass-panel absolute right-0 top-full z-40 mt-2 w-64 rounded-[24px] p-1.5"
+        style={{ ["--glass" as string]: "217 210 255" }}
       >
-        <div className="border-b border-line px-3 pb-2.5 pt-2">
+        <div className="border-b border-white/60 px-3 pb-2.5 pt-2">
           <div className="flex items-center gap-2">
             <p className="min-w-0 truncate text-[14px] font-semibold text-ink">{name}</p>
             {isAdmin && (

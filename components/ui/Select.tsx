@@ -195,7 +195,7 @@ export function Select({ name, children, defaultValue = "", required, id, classN
           role="listbox"
           onMouseDown={(e) => e.preventDefault()}
           className={clsx(
-            "z-[2000] w-max max-w-[min(22rem,85vw)] overflow-y-auto rounded-2xl bg-paper p-1.5 shadow-[0_12px_40px_-8px_rgba(16,27,25,0.22)] ring-1 ring-line",
+            "glass-panel z-[2000] w-max max-w-[min(22rem,85vw)] overflow-y-auto rounded-[22px] p-1.5",
             panelClassName,
           )}
         >
@@ -209,7 +209,7 @@ export function Select({ name, children, defaultValue = "", required, id, classN
               onMouseEnter={() => !o.disabled && setActive(i)}
               className={clsx(
                 "flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-[14px]",
-                o.disabled ? "cursor-default text-muted" : i === active ? "bg-saperavi-tint text-ink" : "text-ink-soft",
+                o.disabled ? "cursor-default text-muted" : i === active ? "bg-white/70 text-ink shadow-[inset_0_1px_1px_rgb(255_255_255),0_4px_12px_-6px_rgb(16_27_25/0.25)]" : "text-ink-soft",
                 o.value === value && !o.disabled && "font-semibold text-ink",
               )}
             >

@@ -62,7 +62,8 @@ export function CategoryMenu({ labels, triggerLabel, closeLabel, slugs }: Catego
       <div
         id={panelId}
         hidden={!open}
-        className="absolute inset-x-3 top-full z-40 mx-auto mt-2 max-w-[1320px] rounded-[28px] border border-line bg-paper shadow-lift sm:inset-x-4"
+        className="glass-panel fixed inset-x-3 top-[88px] z-40 mx-auto max-w-[1320px] rounded-[32px] sm:inset-x-4"
+        style={{ ["--glass" as string]: "154 233 228" }}
       >
         <div className="px-4 py-6 sm:px-6 lg:px-8">
           <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
@@ -73,7 +74,8 @@ export function CategoryMenu({ labels, triggerLabel, closeLabel, slugs }: Catego
                   <Link
                     href={routes.category(c.slug)}
                     onClick={() => setOpen(false)}
-                    className="flex items-center gap-3 rounded-[10px] p-2.5 text-[14px] font-medium text-ink-soft transition-colors hover:bg-mist hover:text-ink"
+                    className="glass-item flex items-center gap-3 rounded-[18px] p-2.5 text-[14px] font-medium text-ink-soft transition-all hover:text-ink"
+                    style={{ ["--tone" as string]: c.tone }}
                   >
                     <span
                       className="grid size-9 shrink-0 place-items-center rounded-[9px]"

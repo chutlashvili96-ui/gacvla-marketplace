@@ -16,7 +16,9 @@ export async function SiteHeader({ t }: { t: Dictionary }) {
   return (
     <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4">
       {/* Floating bar: logo | pill with main links | account + post */}
-      <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-3 rounded-full bg-paper/90 px-3 pl-5 shadow-search ring-1 ring-line backdrop-blur supports-[backdrop-filter]:bg-paper/75 sm:gap-4">
+      <div className="relative isolate mx-auto flex h-16 max-w-[1320px] items-center gap-3 px-3 pl-5 sm:gap-4">
+        {/* Frosted bar background lives in its own layer: a backdrop-filter on the bar itself would trap the glass dropdowns inside it. */}
+        <span aria-hidden="true" className="absolute inset-0 -z-10 rounded-full bg-paper/90 shadow-search ring-1 ring-line backdrop-blur supports-[backdrop-filter]:bg-paper/75" />
         <Logo t={t} />
 
         <NavPill label={t.header.mainNav}>
