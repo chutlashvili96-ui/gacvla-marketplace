@@ -7,7 +7,7 @@ import { nearbyRadii } from "@/lib/geo";
 import { Select } from "@/components/ui/Select";
 
 /** Asks for the visitor's location (only when they press the button) and opens the nearby results. */
-export function NearMe({ initialRadius = 5, compact = false }: { initialRadius?: number; compact?: boolean }) {
+export function NearMe({ initialRadius = 5, compact = false, category }: { initialRadius?: number; compact?: boolean; category?: string }) {
   const router = useRouter();
   const [radius, setRadius] = useState(initialRadius);
   const [state, setState] = useState<"idle" | "locating" | "denied" | "unsupported">("idle");
@@ -20,7 +20,7 @@ export function NearMe({ initialRadius = 5, compact = false }: { initialRadius?:
         // Rounded to ~100 m and only placed in the URL; the server does not store it.
         const lat = pos.coords.latitude.toFixed(3);
         const lng = pos.coords.longitude.toFixed(3);
-        router.push(`/near?lat=${lat}&lng=${lng}&r=${radius}`);
+        router.push(`/near?lat=${lat}&lng=${lng}&r=${radius}${category ? `&category=${encodeURIComponent(category)}` : ""}`);
       },
       () => setState("denied"),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
@@ -36,7 +36,7 @@ export function NearMe({ initialRadius = 5, compact = false }: { initialRadius?:
             {nearbyRadii.map((r) => <option key={r} value={r}>{r} კმ</option>)}
           </Select></div>
         </label>
-        <button type="button" onClick={go} disabled={state === "locating"} className="inline-flex h-11 items-center gap-2 rounded-full bg-saperavi px-5 text-sm font-semibold text-white transition-colors hover:bg-saperavi-deep disabled:opacity-60">
+        <button type="button" onClick={go} disabled={state === "locating"} className="inline-flex h-11 items-center gap-2 rounded-full bg-graphite px-5 text-sm font-semibold text-white transition-colors hover:bg-saperavi-deep disabled:opacity-60">
           <LocateFixed className="size-4" aria-hidden="true" /> {state === "locating" ? "მდებარეობა მოწმდება…" : "მაჩვენე ჩემ გარშემო"}
         </button>
       </div>

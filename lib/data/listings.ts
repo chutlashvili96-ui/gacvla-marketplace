@@ -348,26 +348,28 @@ export async function getUserListings(ownerId: string): Promise<Listing[]> {
 export interface NearbyListing { listing: Listing; distanceKm: number }
 
 /** Active listings within radiusKm of a point, nearest first (database function listings_nearby). */
-export async function getNearbyListings(lat: number, lng: number, radiusKm: number, limit = 60): Promise<NearbyListing[]> {
+export async function getNearbyListings(lat: number, lng: number, radiusKm: number, limit = 60, category?: string): Promise<NearbyListing[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) return [];
   const supabase = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
-  const { data: hits, error } = await supabase.rpc("listings_nearby", { p_lat: lat, p_lng: lng, p_radius_km: radiusKm, p_limit: limit });
+  const { data: hits, error } = await supabase.rpc("listings_nearby", { p_lat: lat, p_lng: lng, p_radius_km: radiusKm, p_limit: category ? 200 : limit });
   if (error) {
     logError("Nearby query failed", error);
     return [];
   }
   const rows = (hits ?? []) as Array<{ id: string; distance_km: number }>;
   if (!rows.length) return [];
-  const { data, error: listError } = await supabase.from("listings").select(LISTING_COLUMNS).in("id", rows.map((r) => r.id));
+  let listQuery = supabase.from("listings").select(LISTING_COLUMNS).in("id", rows.map((r) => r.id));
+  if (category) listQuery = listQuery.eq("category_slug", category);
+  const { data, error: listError } = await listQuery;
   if (listError) {
     logError("Nearby listing load failed", listError);
     return [];
   }
   const visible = await applySettings((data ?? []).map((row) => toListing(row as unknown as ListingRow)));
   const byId = new Map(visible.map((l) => [l.id, l]));
-  return rows.flatMap((r) => { const listing = byId.get(r.id); return listing ? [{ listing, distanceKm: r.distance_km }] : []; });
+  return rows.flatMap((r) => { const listing = byId.get(r.id); return listing ? [{ listing, distanceKm: r.distance_km }] : []; }).slice(0, limit);
 }
 
 /** Other active listings in the same category (same city first), for the bottom of a listing page. */

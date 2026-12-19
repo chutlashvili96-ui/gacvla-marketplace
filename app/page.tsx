@@ -1,23 +1,17 @@
-import { NearMe } from "@/components/map/NearMe";
 import { Container } from "@/components/ui/Container";
 import { Hero } from "@/components/home/Hero";
 import { SectionHeader } from "@/components/home/SectionHeader";
-import { NearbyListings } from "@/components/home/NearbyListings";
 import { PostAdBanner } from "@/components/home/PostAdBanner";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { ScrollStory } from "@/components/home/ScrollStory";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ListingRail } from "@/components/listings/ListingRail";
-import { getFreeListings, getListingsInCity, getPopularListings } from "@/lib/data/listings";
-import { districtsOf } from "@/lib/data/locations";
+import { getFreeListings, getPopularListings } from "@/lib/data/listings";
 import { SAMPLE_NOW, sampleListings } from "@/lib/data/sample-listings";
 import { getSiteDictionary } from "@/lib/i18n/site";
 import { getPlatformSettings, visibleCategories } from "@/lib/platform-settings";
 import { routes } from "@/lib/routes";
 import type { Listing } from "@/lib/types";
-
-/** Launch city. Phase 2: derive from the visitor's saved preference. */
-const HOME_CITY = "tbilisi";
 
 export default function HomePage() {
   return (
@@ -32,11 +26,7 @@ async function HomeContent() {
   const t = getSiteDictionary(settings);
   const now = SAMPLE_NOW;
 
-  const [popular, free, nearby] = await Promise.all([
-    getPopularListings(10),
-    getFreeListings(8),
-    getListingsInCity(HOME_CITY, 30),
-  ]);
+  const [popular, free] = await Promise.all([getPopularListings(10), getFreeListings(8)]);
   // Purely illustrative cards for the hero swap visual (never linked to real data).
   const sampleGive = sampleListings.find((l) => l.id === "l-1003") ?? sampleListings[0];
   const swapGive: Listing = { ...sampleGive, type: "exchange", price: null, createdAt: SAMPLE_NOW.toISOString() };
@@ -55,9 +45,6 @@ async function HomeContent() {
     imageCount: 0,
   };
 
-  const nearbyPool = nearby.slice(0, 30);
-  const usedDistricts = new Set(nearbyPool.map((l) => l.location.districtSlug));
-  const districts = districtsOf(HOME_CITY).filter((d) => usedDistricts.has(d.slug));
 
   return (
     <>
@@ -90,23 +77,6 @@ async function HomeContent() {
           </ListingRail>
         </Container>
         </div>
-      </section>
-
-      <section aria-labelledby="nearby-title" className="py-10 sm:py-14">
-        <Container className="reveal">
-          <SectionHeader id="nearby-title" title={t.sections.nearby} lead={t.sections.nearbyLead} />
-          <NearbyListings
-            filterLabel={t.sections.nearby}
-            radius={<NearMe compact />}
-            emptyLabel={t.sections.nearbyEmpty}
-            districts={districts.map((d) => ({ slug: d.slug, name: d.name }))}
-            items={nearbyPool.map((l) => ({
-              id: l.id,
-              districtSlug: l.location.districtSlug,
-              node: <ListingCard listing={l} t={t} now={now} />,
-            }))}
-          />
-        </Container>
       </section>
 
       <section aria-labelledby="free-title" className="px-3 py-6 sm:px-4">

@@ -12,7 +12,7 @@ import type { Dictionary } from "@/lib/i18n";
 export async function SiteHeader({ t }: { t: Dictionary }) {
   const categories = visibleCategories(await getPlatformSettings());
   const pill =
-    "relative z-10 flex h-9 items-center rounded-full px-3.5 text-[13.5px] font-medium text-ink-soft transition-colors hover:text-ink";
+    "relative z-10 flex h-9 items-center whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium text-ink-soft transition-colors hover:text-ink";
   return (
     <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4">
       {/* Floating bar: logo | pill with main links | account + post */}

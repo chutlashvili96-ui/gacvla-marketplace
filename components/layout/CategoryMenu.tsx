@@ -47,7 +47,7 @@ export function CategoryMenu({ labels, triggerLabel, closeLabel, slugs }: Catego
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
         className={clsx(
-          "relative z-10 flex h-9 shrink-0 items-center gap-2 rounded-full pl-3 pr-3.5 text-[13.5px] font-semibold transition-colors",
+          "relative z-10 flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-3 pr-3.5 text-[13.5px] font-semibold transition-colors",
           open ? "bg-graphite text-white" : "text-ink",
         )}
       >

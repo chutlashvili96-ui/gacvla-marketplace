@@ -24,7 +24,7 @@ const steps: Step[] = [
     body: "ატვირთე ფოტო, დაწერე რა გაქვს და რა გინდა სანაცვლოდ. ან აჩუქე, თუ ახალი პატრონი გჭირდება.",
     bg: "#f3d54e",
     visual: (
-      <div className="w-full max-w-sm rounded-3xl bg-white p-4 shadow-lift">
+      <div className="w-full max-w-sm glass-card rounded-3xl p-4">
         <div className="grid h-36 place-items-center rounded-2xl bg-mist text-slate">
           <Camera className="size-8" aria-hidden="true" />
         </div>
@@ -46,14 +46,14 @@ const steps: Step[] = [
     bg: "#9ae9e4",
     visual: (
       <div className="flex w-full max-w-sm items-center gap-3">
-        <div className="flex-1 rounded-3xl bg-white p-3 shadow-lift">
+        <div className="flex-1 glass-card rounded-3xl p-3">
           <div className="h-20 rounded-2xl bg-saperavi-tint" />
           <p className="mt-2 text-[12.5px] font-semibold text-ink">შენი ნივთი</p>
         </div>
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-graphite text-white">
           <ArrowLeftRight className="size-5" aria-hidden="true" />
         </span>
-        <div className="flex-1 rounded-3xl bg-white p-3 shadow-lift">
+        <div className="flex-1 glass-card rounded-3xl p-3">
           <div className="h-20 rounded-2xl bg-cloud" />
           <p className="mt-2 text-[12.5px] font-semibold text-ink">მისი ნივთი</p>
         </div>
@@ -69,15 +69,15 @@ const steps: Step[] = [
     bg: "#d9d2ff",
     visual: (
       <div className="w-full max-w-sm space-y-3">
-        <div className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-lift">
+        <div className="flex items-center gap-3 glass-card rounded-3xl p-4">
           <span className="grid size-9 place-items-center rounded-full bg-saperavi text-white"><MessageCircle className="size-4" aria-hidden="true" /></span>
           <p className="text-[14px] font-medium text-ink">&ldquo;ხვალ 18:00-ზე გამოგივლი&rdquo;</p>
         </div>
-        <div className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-lift">
+        <div className="flex items-center gap-3 glass-card rounded-3xl p-4">
           <span className="grid size-9 place-items-center rounded-full bg-graphite text-white"><Check className="size-4" aria-hidden="true" /></span>
           <p className="text-[14px] font-medium text-ink">გარიგება დადასტურდა</p>
         </div>
-        <div className="flex w-fit items-center gap-1 rounded-full bg-white px-4 py-2 shadow-lift">
+        <div className="flex w-fit items-center gap-1 glass-card rounded-full px-4 py-2">
           {[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-4 fill-[#f5b301] text-[#f5b301]" aria-hidden="true" />)}
         </div>
       </div>
@@ -101,6 +101,14 @@ export function ScrollStory() {
   const [step, setStep] = useState(0);
   const [grow, setGrow] = useState(1);
   const [enhanced, setEnhanced] = useState(false);
+  const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [pillBox, setPillBox] = useState({ left: 0, width: 0 });
+
+  // The glass highlight slides to the active step button.
+  useEffect(() => {
+    const b = btnRefs.current[step];
+    if (b) setPillBox({ left: b.offsetLeft, width: b.offsetWidth });
+  }, [step, enhanced]);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
@@ -172,15 +180,26 @@ export function ScrollStory() {
                 <div className="flex justify-center">{s.visual}</div>
               </div>
             ))}
-            <nav aria-label="ნაბიჯები" className="absolute bottom-7 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-graphite p-1.5">
+            <nav
+              aria-label="ნაბიჯები"
+              className="glass-pill absolute bottom-7 left-1/2 flex -translate-x-1/2 gap-1 rounded-full p-1.5"
+            >
+              <span
+                aria-hidden="true"
+                className="nav-glass pointer-events-none absolute inset-y-1.5 left-0 rounded-full"
+                style={{ width: pillBox.width, transform: `translateX(${pillBox.left}px)`, opacity: pillBox.width ? 1 : 0 }}
+              />
               {steps.map((s, i) => (
                 <button
                   key={s.key}
+                  ref={(el) => {
+                    btnRefs.current[i] = el;
+                  }}
                   type="button"
                   onClick={() => goTo(i)}
                   aria-current={i === step ? "step" : undefined}
-                  className={`h-9 rounded-full px-5 text-[13.5px] font-medium transition-colors ${
-                    i === step ? "bg-white text-ink" : "text-white/80 hover:text-white"
+                  className={`relative z-10 h-9 rounded-full px-5 text-[13.5px] font-semibold transition-colors ${
+                    i === step ? "text-ink" : "text-ink/60 hover:text-ink"
                   }`}
                 >
                   {s.label}
