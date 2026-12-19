@@ -1,7 +1,6 @@
 import { NearMe } from "@/components/map/NearMe";
 import { Container } from "@/components/ui/Container";
 import { Hero } from "@/components/home/Hero";
-import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { SectionHeader } from "@/components/home/SectionHeader";
 import { NearbyListings } from "@/components/home/NearbyListings";
 import { PostAdBanner } from "@/components/home/PostAdBanner";
@@ -21,7 +20,7 @@ import {
 import { districtsOf } from "@/lib/data/locations";
 import { SAMPLE_NOW, sampleListings } from "@/lib/data/sample-listings";
 import { getSiteDictionary } from "@/lib/i18n/site";
-import { getPlatformSettings, isCategoryEnabled, visibleCategories } from "@/lib/platform-settings";
+import { getPlatformSettings, isCategoryEnabled } from "@/lib/platform-settings";
 import { routes } from "@/lib/routes";
 import type { CategorySlug, Listing } from "@/lib/types";
 
@@ -101,7 +100,6 @@ async function HomeContent() {
 
       <HowItWorks />
 
-      <CategoryGrid t={t} categories={visibleCategories(settings)} />
 
       <section aria-labelledby="recent-title" className="py-10 sm:py-12">
         <Container className="reveal">

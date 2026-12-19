@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { SearchForm } from "@/components/search/SearchForm";
 import { HeroSearchSentinel } from "@/components/search/HeroSearchSentinel";
 import { categoryIcons } from "@/components/listings/category-icons";
 import { categories as categoryMeta } from "@/lib/data/categories";
+import { routes } from "@/lib/routes";
 import type { Dictionary } from "@/lib/i18n";
 import type { CategorySlug, Listing } from "@/lib/types";
 
@@ -53,18 +55,20 @@ export function Hero({ t, shortcuts }: HeroProps) {
 
       {/* Floating category tiles, gently bobbing */}
       <Container className="mt-12 sm:mt-16">
-        <ul className="flex items-start justify-center gap-3 sm:gap-6" aria-hidden="true">
+        <ul className="flex items-start justify-center gap-3 sm:gap-6" aria-label={t.sections.categories}>
           {showcase.map((c, i) => {
             const Icon = categoryIcons[c.slug];
             const tile = tiles[i];
             return (
               <li key={c.slug} className={`${tile.y} min-w-0 flex-1`}>
-                <div
-                  className={`hero-float ${tile.rot} ${tile.h} grid place-items-center rounded-[28px] shadow-lift sm:rounded-[36px]`}
+                <Link
+                  href={routes.category(c.slug)}
+                  className={`hero-float ${tile.rot} ${tile.h} group flex flex-col items-center justify-center gap-3 rounded-[28px] px-2 text-center shadow-lift transition-shadow hover:shadow-[0_24px_48px_-16px_rgb(16_27_25/0.35)] sm:gap-5 sm:rounded-[36px]`}
                   style={{ background: c.tone, color: c.ink, animationDelay: tile.delay }}
                 >
-                  <Icon className="size-1/3 w-1/3" strokeWidth={1.3} />
-                </div>
+                  <Icon className="size-1/3 w-1/3 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.3} aria-hidden="true" />
+                  <span className="text-[12.5px] font-semibold leading-tight text-ink sm:text-[16px]">{t.categories[c.slug]}</span>
+                </Link>
               </li>
             );
           })}
