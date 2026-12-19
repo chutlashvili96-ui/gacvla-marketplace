@@ -6,6 +6,7 @@ import { SectionHeader } from "@/components/home/SectionHeader";
 import { NearbyListings } from "@/components/home/NearbyListings";
 import { PostAdBanner } from "@/components/home/PostAdBanner";
 import { HowItWorks } from "@/components/home/HowItWorks";
+import { ScrollStory } from "@/components/home/ScrollStory";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ListingGrid } from "@/components/listings/ListingGrid";
 import { ListingRail } from "@/components/listings/ListingRail";
@@ -79,7 +80,7 @@ async function HomeContent() {
 
       {featured.length > 0 && (
         <section aria-labelledby="featured-title" className="py-10 sm:py-12">
-          <Container>
+          <Container className="reveal">
             <SectionHeader id="featured-title" title={t.sections.featured} lead={t.sections.featuredLead} />
             <ListingRail labelledBy="featured-title" prevLabel={t.sections.scrollPrev} nextLabel={t.sections.scrollNext}>
               {featured.map((l) => (
@@ -96,12 +97,14 @@ async function HomeContent() {
         </section>
       )}
 
+      <ScrollStory />
+
       <HowItWorks />
 
       <CategoryGrid t={t} categories={visibleCategories(settings)} />
 
       <section aria-labelledby="recent-title" className="py-10 sm:py-12">
-        <Container>
+        <Container className="reveal">
           <SectionHeader
             id="recent-title"
             title={t.sections.recent}
@@ -119,7 +122,7 @@ async function HomeContent() {
 
       {exchange.length > 0 && (
         <section aria-labelledby="exchange-title" className="py-10 sm:py-14">
-          <Container>
+          <Container className="reveal">
             <SectionHeader
               id="exchange-title"
               title={t.sections.exchange}
@@ -143,7 +146,7 @@ async function HomeContent() {
       )}
 
       <section aria-labelledby="popular-title" className="border-y border-line bg-mist py-10 sm:py-14">
-        <Container>
+        <Container className="reveal">
           <SectionHeader
             id="popular-title"
             title={t.sections.popular}
@@ -166,7 +169,7 @@ async function HomeContent() {
       </section>
 
       <section aria-labelledby="nearby-title" className="py-10 sm:py-14">
-        <Container>
+        <Container className="reveal">
           <SectionHeader id="nearby-title" title={t.sections.nearby} lead={t.sections.nearbyLead} />
           <div className="mb-8 max-w-xl"><NearMe /></div>
           <NearbyListings
@@ -184,7 +187,7 @@ async function HomeContent() {
       </section>
 
       <section aria-labelledby="free-title" className="bg-free-tint/60 py-10 sm:py-14">
-        <Container>
+        <Container className="reveal">
           <SectionHeader
             id="free-title"
             title={t.sections.free}

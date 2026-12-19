@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/noto-sans-georgian/wdth.css";
 import "@/styles/globals.css";
@@ -45,7 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-dvh flex-col">
         <FavoritesProvider>
         <SiteHeader t={t} />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1"><ViewTransition>{children}</ViewTransition></main>
         <SiteFooter t={t} />
         <MobileTabBar t={t} />
         <Suspense fallback={null}><ChatLoader /></Suspense>
