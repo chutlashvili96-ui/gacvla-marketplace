@@ -1,6 +1,7 @@
 import { Container } from "@/components/ui/Container";
 import { SearchForm } from "@/components/search/SearchForm";
 import { HeroSearchSentinel } from "@/components/search/HeroSearchSentinel";
+import { LiquidBackdrop } from "./LiquidBackdrop";
 import { CategoryScroller, type CategoryTile } from "./CategoryScroller";
 import { categories as categoryMeta } from "@/lib/data/categories";
 import { routes } from "@/lib/routes";
@@ -22,7 +23,7 @@ export function Hero({ t, categories }: HeroProps) {
 
   return (
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden pb-6">
-      <div className="hero-wash -z-10 opacity-60" aria-hidden="true" />
+      <LiquidBackdrop />
       <Container className="flex flex-col items-center pt-12 text-center sm:pt-16 lg:pt-20">
         <p className="rounded-full bg-paper px-4 py-1.5 text-[13px] font-semibold text-saperavi shadow-soft ring-1 ring-line">
           {t.brand.tagline.join(" • ")}

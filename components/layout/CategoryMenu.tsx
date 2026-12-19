@@ -42,12 +42,13 @@ export function CategoryMenu({ labels, triggerLabel, closeLabel, slugs }: Catego
     <div ref={rootRef} className="static">
       <button
         type="button"
+        data-nav-item
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
         className={clsx(
-          "flex h-9 shrink-0 items-center gap-2 rounded-full pl-3 pr-3.5 text-[13.5px] font-semibold transition-colors",
-          open ? "bg-graphite text-white" : "bg-paper text-ink shadow-soft hover:bg-white",
+          "relative z-10 flex h-9 shrink-0 items-center gap-2 rounded-full pl-3 pr-3.5 text-[13.5px] font-semibold transition-colors",
+          open ? "bg-graphite text-white" : "text-ink",
         )}
       >
         {open ? (
