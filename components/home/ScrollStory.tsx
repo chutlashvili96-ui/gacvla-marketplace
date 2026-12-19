@@ -182,11 +182,11 @@ export function ScrollStory() {
             ))}
             <nav
               aria-label="ნაბიჯები"
-              className="glass-pill absolute bottom-7 left-1/2 flex -translate-x-1/2 gap-1 rounded-full p-1.5"
+              className="absolute bottom-7 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-graphite p-1.5"
             >
               <span
                 aria-hidden="true"
-                className="nav-glass pointer-events-none absolute inset-y-1.5 left-0 rounded-full"
+                className="pointer-events-none absolute inset-y-1.5 left-0 rounded-full bg-white transition-[transform,width] duration-500 ease-[cubic-bezier(0.34,1.35,0.5,1)]"
                 style={{ width: pillBox.width, transform: `translateX(${pillBox.left}px)`, opacity: pillBox.width ? 1 : 0 }}
               />
               {steps.map((s, i) => (
@@ -199,7 +199,7 @@ export function ScrollStory() {
                   onClick={() => goTo(i)}
                   aria-current={i === step ? "step" : undefined}
                   className={`relative z-10 h-9 rounded-full px-5 text-[13.5px] font-semibold transition-colors ${
-                    i === step ? "text-ink" : "text-ink/60 hover:text-ink"
+                    i === step ? "text-ink" : "text-white/80 hover:text-white"
                   }`}
                 >
                   {s.label}
