@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { ButtonLink } from "@/components/ui/Button";
 import { SearchForm } from "@/components/search/SearchForm";
 import { HeroSearchSentinel } from "@/components/search/HeroSearchSentinel";
 import { categoryIcons } from "@/components/listings/category-icons";
@@ -48,12 +46,6 @@ export function Hero({ t, shortcuts }: HeroProps) {
         </h1>
         <p className="mt-6 max-w-[52ch] text-[16px] leading-relaxed text-slate sm:text-[18px]">{t.hero.lead}</p>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <ButtonLink href={routes.newListing} size="lg" className="pl-5">
-            <Plus className="size-5" strokeWidth={2.4} aria-hidden="true" />
-            {t.cta.button}
-          </ButtonLink>
-        </div>
 
         <HeroSearchSentinel>
           <SearchForm t={t} variant="hero" id="hero-search" className="mt-10 w-full max-w-3xl text-left" />
