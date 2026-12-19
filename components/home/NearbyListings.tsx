@@ -12,7 +12,8 @@ interface NearbyItem {
 interface NearbyListingsProps {
   districts: { slug: string; name: string }[];
   items: NearbyItem[];
-  allLabel: string;
+  /** Radius select + "around me" button (client component), shown in the same filter panel. */
+  radius: ReactNode;
   emptyLabel: string;
   filterLabel: string;
 }
@@ -24,37 +25,37 @@ interface NearbyListingsProps {
  * Phase 2: remember the visitor's district (cookie/profile) and optionally
  * use browser geolocation — always opt-in.
  */
-export function NearbyListings({ districts, items, allLabel, emptyLabel, filterLabel }: NearbyListingsProps) {
+export function NearbyListings({ districts, items, radius, emptyLabel, filterLabel }: NearbyListingsProps) {
   const [district, setDistrict] = useState<string | null>(null);
   const visible = district ? items.filter((i) => i.districtSlug === district) : items;
 
   const chip = (active: boolean) =>
     clsx(
       "h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-medium transition-colors",
-      active ? "bg-ink text-white ring-1 ring-ink" : "bg-paper text-ink-soft ring-1 ring-line hover:text-ink hover:ring-line-strong",
+      active ? "bg-graphite text-white ring-1 ring-graphite" : "bg-paper text-ink-soft ring-1 ring-line hover:text-ink hover:ring-line-strong",
     );
 
   return (
     <div>
-      <div
-        role="group"
-        aria-label={filterLabel}
-        className="scrollbar-none -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0"
-      >
-        <button type="button" aria-pressed={district === null} onClick={() => setDistrict(null)} className={chip(district === null)}>
-          {allLabel}
-        </button>
-        {districts.map((d) => (
-          <button
-            key={d.slug}
-            type="button"
-            aria-pressed={district === d.slug}
-            onClick={() => setDistrict(d.slug)}
-            className={chip(district === d.slug)}
-          >
-            {d.name}
-          </button>
-        ))}
+      {/* One filter panel: district chips (tap again to clear) + radius around the visitor */}
+      <div className="mb-8 grid gap-5 rounded-[28px] bg-paper p-4 shadow-soft ring-1 ring-line sm:p-5 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-8">
+        <div role="group" aria-label={filterLabel} className="min-w-0">
+          <p className="mb-2 text-[13px] font-semibold text-ink-soft">უბანი</p>
+          <div className="flex flex-wrap gap-2">
+            {districts.map((d) => (
+              <button
+                key={d.slug}
+                type="button"
+                aria-pressed={district === d.slug}
+                onClick={() => setDistrict(district === d.slug ? null : d.slug)}
+                className={chip(district === d.slug)}
+              >
+                {d.name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="lg:border-l lg:border-line lg:pl-8">{radius}</div>
       </div>
 
       {visible.length > 0 ? (

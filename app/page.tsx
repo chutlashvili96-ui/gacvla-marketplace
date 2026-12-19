@@ -7,16 +7,8 @@ import { PostAdBanner } from "@/components/home/PostAdBanner";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { ScrollStory } from "@/components/home/ScrollStory";
 import { ListingCard } from "@/components/listings/ListingCard";
-import { ListingGrid } from "@/components/listings/ListingGrid";
 import { ListingRail } from "@/components/listings/ListingRail";
-import {
-  getExchangeListings,
-  getFreeListings,
-  getListingsInCity,
-  getPinnedListings,
-  getPopularListings,
-  getRecentListings,
-} from "@/lib/data/listings";
+import { getFreeListings, getListingsInCity, getPopularListings } from "@/lib/data/listings";
 import { districtsOf } from "@/lib/data/locations";
 import { SAMPLE_NOW, sampleListings } from "@/lib/data/sample-listings";
 import { getSiteDictionary } from "@/lib/i18n/site";
@@ -40,11 +32,8 @@ async function HomeContent() {
   const t = getSiteDictionary(settings);
   const now = SAMPLE_NOW;
 
-  const [featured, recent, popular, exchange, free, nearby] = await Promise.all([
-    getPinnedListings(10),
-    getRecentListings(10),
+  const [popular, free, nearby] = await Promise.all([
     getPopularListings(10),
-    getExchangeListings(10),
     getFreeListings(8),
     getListingsInCity(HOME_CITY, 30),
   ]);
@@ -66,81 +55,17 @@ async function HomeContent() {
     imageCount: 0,
   };
 
-  // Don't repeat what "recent" already shows.
-  const recentIds = new Set(recent.map((l) => l.id));
-  const nearbyPool = nearby.filter((l) => !recentIds.has(l.id)).slice(0, 15);
+  const nearbyPool = nearby.slice(0, 30);
   const usedDistricts = new Set(nearbyPool.map((l) => l.location.districtSlug));
   const districts = districtsOf(HOME_CITY).filter((d) => usedDistricts.has(d.slug));
 
   return (
     <>
-      <Hero t={t} swap={[swapGive, swapGet]} featured={featured} categories={visibleCategories(settings).map((c) => c.slug)} />
-
-      {featured.length > 0 && (
-        <section aria-labelledby="featured-title" className="py-10 sm:py-12">
-          <Container className="reveal">
-            <SectionHeader id="featured-title" title={t.sections.featured} lead={t.sections.featuredLead} />
-            <ListingRail labelledBy="featured-title" prevLabel={t.sections.scrollPrev} nextLabel={t.sections.scrollNext}>
-              {featured.map((l) => (
-                <ListingCard
-                  key={l.id}
-                  listing={l}
-                  t={t}
-                  now={now}
-                  className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[calc((100%-3*1.25rem)/4)] xl:w-[calc((100%-4*1.25rem)/5)]"
-                />
-              ))}
-            </ListingRail>
-          </Container>
-        </section>
-      )}
+      <Hero t={t} swap={[swapGive, swapGet]} categories={visibleCategories(settings).map((c) => c.slug)} />
 
       <ScrollStory />
 
       <HowItWorks />
-
-
-      <section aria-labelledby="recent-title" className="py-10 sm:py-12">
-        <Container className="reveal">
-          <SectionHeader
-            id="recent-title"
-            title={t.sections.recent}
-            lead={t.sections.recentLead}
-            href={`${routes.search}?sort=newest`}
-            linkLabel={t.sections.showAll}
-          />
-          <ListingGrid>
-            {recent.map((l) => (
-              <ListingCard key={l.id} listing={l} t={t} now={now} />
-            ))}
-          </ListingGrid>
-        </Container>
-      </section>
-
-      {exchange.length > 0 && (
-        <section aria-labelledby="exchange-title" className="py-10 sm:py-14">
-          <Container className="reveal">
-            <SectionHeader
-              id="exchange-title"
-              title={t.sections.exchange}
-              lead={t.sections.exchangeLead}
-              href={`${routes.search}?type=exchange`}
-              linkLabel={t.sections.showAll}
-            />
-            <ListingRail labelledBy="exchange-title" prevLabel={t.sections.scrollPrev} nextLabel={t.sections.scrollNext}>
-              {exchange.map((l) => (
-                <ListingCard
-                  key={l.id}
-                  listing={l}
-                  t={t}
-                  now={now}
-                  className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[calc((100%-3*1.25rem)/4)] xl:w-[calc((100%-4*1.25rem)/5)]"
-                />
-              ))}
-            </ListingRail>
-          </Container>
-        </section>
-      )}
 
       <section aria-labelledby="popular-title" className="px-3 py-6 sm:px-4">
         <div className="reveal mx-auto max-w-[1400px] rounded-[40px] bg-[#f3d54e] py-10 sm:py-14">
@@ -170,10 +95,9 @@ async function HomeContent() {
       <section aria-labelledby="nearby-title" className="py-10 sm:py-14">
         <Container className="reveal">
           <SectionHeader id="nearby-title" title={t.sections.nearby} lead={t.sections.nearbyLead} />
-          <div className="mb-8 max-w-xl"><NearMe /></div>
           <NearbyListings
             filterLabel={t.sections.nearby}
-            allLabel={t.sections.allDistricts}
+            radius={<NearMe compact />}
             emptyLabel={t.sections.nearbyEmpty}
             districts={districts.map((d) => ({ slug: d.slug, name: d.name }))}
             items={nearbyPool.map((l) => ({

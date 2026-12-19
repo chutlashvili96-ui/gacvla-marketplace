@@ -10,8 +10,6 @@ import type { CategorySlug, Listing } from "@/lib/types";
 interface HeroProps {
   t: Dictionary;
   swap: [Listing, Listing];
-  /** Real pinned listings; kept for the featured row below the hero. */
-  featured?: Listing[];
   /** Every visible category, shown as the scrolling tile row. */
   categories: CategorySlug[];
 }
