@@ -145,8 +145,9 @@ async function HomeContent() {
         </section>
       )}
 
-      <section aria-labelledby="popular-title" className="border-y border-line bg-mist py-10 sm:py-14">
-        <Container className="reveal">
+      <section aria-labelledby="popular-title" className="px-3 py-6 sm:px-4">
+        <div className="reveal mx-auto max-w-[1400px] rounded-[40px] bg-[#f3d54e] py-10 sm:py-14">
+        <Container>
           <SectionHeader
             id="popular-title"
             title={t.sections.popular}
@@ -166,6 +167,7 @@ async function HomeContent() {
             ))}
           </ListingRail>
         </Container>
+        </div>
       </section>
 
       <section aria-labelledby="nearby-title" className="py-10 sm:py-14">
@@ -186,8 +188,9 @@ async function HomeContent() {
         </Container>
       </section>
 
-      <section aria-labelledby="free-title" className="bg-free-tint/60 py-10 sm:py-14">
-        <Container className="reveal">
+      <section aria-labelledby="free-title" className="px-3 py-6 sm:px-4">
+        <div className="reveal mx-auto max-w-[1400px] rounded-[40px] bg-[#9ae9e4] py-10 sm:py-14">
+        <Container>
           <SectionHeader
             id="free-title"
             title={t.sections.free}
@@ -207,6 +210,7 @@ async function HomeContent() {
             ))}
           </ListingRail>
         </Container>
+        </div>
       </section>
 
       <PostAdBanner t={t} />

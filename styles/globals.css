@@ -183,3 +183,10 @@
   from { opacity: 0; transform: translateY(28px); }
   to { opacity: 1; transform: none; }
 }
+
+/* Hero tiles bob gently; static with reduced motion (global rule shortens the duration). */
+.hero-float { animation: hero-bob 6s ease-in-out infinite; }
+@keyframes hero-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -14px; }
+}
