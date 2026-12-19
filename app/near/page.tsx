@@ -5,6 +5,7 @@ import { ListingGrid } from "@/components/listings/ListingGrid";
 import { NearMe } from "@/components/map/NearMe";
 import { BackButton } from "@/components/ui/BackButton";
 import { Container } from "@/components/ui/Container";
+import { categories } from "@/lib/data/categories";
 import { formatDistance, nearbyRadii, validCoords } from "@/lib/geo";
 import { getNearbyListings } from "@/lib/data/listings";
 import { listingNow } from "@/lib/data/sample-listings";
@@ -32,21 +33,23 @@ async function Results({ searchParams }: { searchParams: PageProps<"/near">["sea
   const lng = Number(typeof q.lng === "string" ? q.lng : NaN);
   const rawRadius = Number(typeof q.r === "string" ? q.r : 5);
   const radius = nearbyRadii.includes(rawRadius) ? rawRadius : 5;
+  const rawCategory = typeof q.category === "string" ? q.category : undefined;
+  const category = categories.find((c) => c.slug === rawCategory)?.slug;
   if (!validCoords(lat, lng)) {
     return (
       <div className="mt-6 max-w-xl">
         <p className="mb-4 text-sm text-slate">აირჩიე რადიუსი და დაგვითანხმე მდებარეობის გამოყენებაზე — ნახავ განცხადებებს, რომლებიც რუკაზე ახლოს არის მონიშნული.</p>
-        <NearMe />
+        <NearMe category={category} />
       </div>
     );
   }
-  const [settings, results] = await Promise.all([getPlatformSettings(), getNearbyListings(lat, lng, radius)]);
+  const [settings, results] = await Promise.all([getPlatformSettings(), getNearbyListings(lat, lng, radius, 60, category)]);
   const t = getSiteDictionary(settings);
   const now = listingNow();
   return (
     <>
-      <p className="mt-2 text-slate">{radius} კმ-ის რადიუსში: {results.length} განცხადება</p>
-      <div className="mt-5 max-w-xl"><NearMe initialRadius={radius} compact /></div>
+      <p className="mt-2 text-slate">{category ? `${t.categories[category]} · ` : ""}{radius} კმ-ის რადიუსში: {results.length} განცხადება</p>
+      <div className="mt-5 max-w-xl"><NearMe initialRadius={radius} compact category={category} /></div>
       {results.length ? (
         <ListingGrid className="mt-6">
           {results.map(({ listing, distanceKm }) => (

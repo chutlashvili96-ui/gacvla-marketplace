@@ -42,12 +42,13 @@ export function CategoryMenu({ labels, triggerLabel, closeLabel, slugs }: Catego
     <div ref={rootRef} className="static">
       <button
         type="button"
+        data-nav-item
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
         className={clsx(
-          "flex h-9 shrink-0 items-center gap-2 rounded-full pl-3 pr-3.5 text-[13.5px] font-semibold transition-colors",
-          open ? "bg-ink text-white" : "bg-mist text-ink hover:bg-cloud",
+          "relative z-10 flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-3 pr-3.5 text-[13.5px] font-semibold transition-colors",
+          open ? "bg-graphite text-white" : "text-ink",
         )}
       >
         {open ? (
@@ -61,9 +62,10 @@ export function CategoryMenu({ labels, triggerLabel, closeLabel, slugs }: Catego
       <div
         id={panelId}
         hidden={!open}
-        className="absolute inset-x-0 top-full z-40 border-b border-line bg-paper shadow-lift"
+        className="glass-panel fixed inset-x-3 top-[88px] z-40 mx-auto max-w-[1320px] rounded-[32px] sm:inset-x-4"
+        style={{ ["--glass" as string]: "154 233 228" }}
       >
-        <div className="mx-auto max-w-[1320px] px-4 py-6 sm:px-6 lg:px-8">
+        <div className="px-4 py-6 sm:px-6 lg:px-8">
           <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
             {visible.map((c) => {
               const Icon = categoryIcons[c.slug];
@@ -72,7 +74,8 @@ export function CategoryMenu({ labels, triggerLabel, closeLabel, slugs }: Catego
                   <Link
                     href={routes.category(c.slug)}
                     onClick={() => setOpen(false)}
-                    className="flex items-center gap-3 rounded-[10px] p-2.5 text-[14px] font-medium text-ink-soft transition-colors hover:bg-mist hover:text-ink"
+                    className="glass-item flex items-center gap-3 rounded-[18px] p-2.5 text-[14px] font-medium text-ink-soft transition-all hover:text-ink"
+                    style={{ ["--tone" as string]: c.tone }}
                   >
                     <span
                       className="grid size-9 shrink-0 place-items-center rounded-[9px]"

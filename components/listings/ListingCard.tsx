@@ -32,13 +32,13 @@ export function ListingCard({ listing, t, now, className }: ListingCardProps) {
   const published = formatPublished(listing.createdAt, now, t);
 
   return (
-    <article className={clsx("group relative overflow-hidden rounded-[24px] border border-line bg-paper transition-shadow duration-300 hover:shadow-lift", className)}>
+    <article className={clsx("group relative overflow-hidden rounded-[28px] bg-paper shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift", className)}>
       <Link href={routes.listing(listing.id)} className="block focus-visible:outline-offset-[-3px]">
-        <div className="relative overflow-hidden">
+        <div className="relative m-2 overflow-hidden rounded-[22px]">
           <ListingMedia
             listing={listing}
             alt={listing.title}
-            className="rounded-none transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="rounded-[22px] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
           <ListingTypeBadge
             type={listing.type}

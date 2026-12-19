@@ -10,7 +10,7 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-saperavi text-white hover:bg-saperavi-deep active:bg-saperavi-deep",
+    "bg-graphite text-white hover:bg-saperavi-deep active:bg-saperavi-deep",
   secondary:
     "bg-paper text-ink ring-1 ring-inset ring-line-strong hover:bg-mist",
   ghost: "text-ink-soft hover:bg-mist hover:text-ink",
