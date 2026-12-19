@@ -58,7 +58,7 @@
   }
 
   body {
-    background: var(--color-paper);
+    background: #f5f5f2;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 15px;

@@ -30,7 +30,7 @@ export function LogoMark({ className = "size-9" }: { className?: string }) {
   );
 }
 
-export function Logo({ t, compact = false }: { t: Dictionary; compact?: boolean }) {
+export function Logo({ t, compact = false, tone = "dark" }: { t: Dictionary; compact?: boolean; tone?: "dark" | "light" }) {
   return (
     <Link
       href="/"
@@ -39,7 +39,7 @@ export function Logo({ t, compact = false }: { t: Dictionary; compact?: boolean 
     >
       <LogoMark />
       {!compact && (
-        <span className="type-heading text-[1.2rem] leading-none tracking-tight text-ink sm:text-[1.3rem]">
+        <span className={`type-heading text-[1.2rem] leading-none tracking-tight sm:text-[1.3rem] ${tone === "light" ? "text-white" : "text-ink"}`}>
           {t.brand.name}
         </span>
       )}
