@@ -1,10 +1,8 @@
-import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { SearchForm } from "@/components/search/SearchForm";
 import { HeroSearchSentinel } from "@/components/search/HeroSearchSentinel";
 import { categoryIcons } from "@/components/listings/category-icons";
 import { categories as categoryMeta } from "@/lib/data/categories";
-import { routes } from "@/lib/routes";
 import type { Dictionary } from "@/lib/i18n";
 import type { CategorySlug, Listing } from "@/lib/types";
 
@@ -51,24 +49,6 @@ export function Hero({ t, shortcuts }: HeroProps) {
           <SearchForm t={t} variant="hero" id="hero-search" className="mt-10 w-full max-w-3xl text-left" />
         </HeroSearchSentinel>
 
-        <ul className="mt-5 flex flex-wrap justify-center gap-2" aria-label={t.sections.categories}>
-          {shortcuts.map((slug) => {
-            const Icon = categoryIcons[slug];
-            return (
-              <li key={slug}>
-                <Link
-                  href={routes.category(slug)}
-                  className="flex h-9 items-center gap-2 rounded-full bg-paper pl-1.5 pr-3.5 text-[13.5px] font-medium text-ink-soft shadow-soft transition-all hover:-translate-y-0.5 hover:text-ink"
-                >
-                  <span className="grid size-6 place-items-center rounded-full bg-saperavi-tint text-saperavi">
-                    <Icon className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                  </span>
-                  {t.categories[slug]}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
       </Container>
 
       {/* Floating category tiles, gently bobbing */}
