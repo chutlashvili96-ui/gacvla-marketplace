@@ -53,9 +53,6 @@ export function Hero({ t, shortcuts }: HeroProps) {
             <Plus className="size-5" strokeWidth={2.4} aria-hidden="true" />
             {t.cta.button}
           </ButtonLink>
-          <ButtonLink href={routes.search} variant="secondary" size="lg">
-            {t.search.submit}
-          </ButtonLink>
         </div>
 
         <HeroSearchSentinel>

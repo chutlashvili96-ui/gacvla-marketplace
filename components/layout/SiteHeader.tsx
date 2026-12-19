@@ -29,7 +29,7 @@ export async function SiteHeader({ t }: { t: Dictionary }) {
             slugs={categories.map((c) => c.slug)}
           />
           <Link href={routes.search} className={pill}>
-            {t.search.submit}
+            განცხადებები
           </Link>
           <Link href={`${routes.search}?type=exchange`} className={pill}>
             გაცვლა
