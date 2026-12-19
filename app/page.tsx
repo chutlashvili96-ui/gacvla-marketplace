@@ -20,13 +20,12 @@ import {
 import { districtsOf } from "@/lib/data/locations";
 import { SAMPLE_NOW, sampleListings } from "@/lib/data/sample-listings";
 import { getSiteDictionary } from "@/lib/i18n/site";
-import { getPlatformSettings, isCategoryEnabled } from "@/lib/platform-settings";
+import { getPlatformSettings, visibleCategories } from "@/lib/platform-settings";
 import { routes } from "@/lib/routes";
-import type { CategorySlug, Listing } from "@/lib/types";
+import type { Listing } from "@/lib/types";
 
 /** Launch city. Phase 2: derive from the visitor's saved preference. */
 const HOME_CITY = "tbilisi";
-const heroShortcuts: CategorySlug[] = ["phones", "electronics", "furniture", "clothing", "gaming", "baby-kids", "free"];
 
 export default function HomePage() {
   return (
@@ -75,7 +74,7 @@ async function HomeContent() {
 
   return (
     <>
-      <Hero t={t} swap={[swapGive, swapGet]} featured={featured} shortcuts={heroShortcuts.filter((slug) => isCategoryEnabled(settings, slug))} />
+      <Hero t={t} swap={[swapGive, swapGet]} featured={featured} categories={visibleCategories(settings).map((c) => c.slug)} />
 
       {featured.length > 0 && (
         <section aria-labelledby="featured-title" className="py-10 sm:py-12">

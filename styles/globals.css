@@ -190,3 +190,20 @@
   0%, 100% { translate: 0 0; }
   50% { translate: 0 -14px; }
 }
+
+/* Category tiles tilt and shrink at the edges of the row and straighten in the middle. */
+.tile-focus { rotate: var(--tilt, 0deg); }
+@supports (animation-timeline: view(inline)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tile-focus {
+      animation: tile-focus linear both;
+      animation-timeline: view(inline);
+      animation-range: cover;
+    }
+  }
+}
+@keyframes tile-focus {
+  0% { scale: 0.82; rotate: var(--tilt, -4deg); opacity: 0.6; }
+  50% { scale: 1; rotate: 0deg; opacity: 1; }
+  100% { scale: 0.82; rotate: calc(var(--tilt, 4deg) * -1); opacity: 0.6; }
+}

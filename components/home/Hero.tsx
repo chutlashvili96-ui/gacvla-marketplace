@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { SearchForm } from "@/components/search/SearchForm";
 import { HeroSearchSentinel } from "@/components/search/HeroSearchSentinel";
-import { categoryIcons } from "@/components/listings/category-icons";
+import { CategoryScroller, type CategoryTile } from "./CategoryScroller";
 import { categories as categoryMeta } from "@/lib/data/categories";
 import { routes } from "@/lib/routes";
 import type { Dictionary } from "@/lib/i18n";
@@ -13,23 +12,15 @@ interface HeroProps {
   swap: [Listing, Listing];
   /** Real pinned listings; kept for the featured row below the hero. */
   featured?: Listing[];
-  shortcuts: CategorySlug[];
+  /** Every visible category, shown as the scrolling tile row. */
+  categories: CategorySlug[];
 }
 
-/** Rotation / offset / delay for the five floating tiles (centre one is tallest). */
-const tiles = [
-  { rot: "-rotate-6", y: "mt-10", h: "h-44 sm:h-60", delay: "0s" },
-  { rot: "rotate-3", y: "mt-2", h: "h-52 sm:h-72", delay: "-1.2s" },
-  { rot: "-rotate-2", y: "-mt-4", h: "h-60 sm:h-80", delay: "-2.4s" },
-  { rot: "rotate-6", y: "mt-3", h: "h-52 sm:h-72", delay: "-3.6s" },
-  { rot: "-rotate-3", y: "mt-12", h: "h-44 sm:h-60", delay: "-4.8s" },
-];
-
-export function Hero({ t, shortcuts }: HeroProps) {
-  const showcase = shortcuts
-    .slice(0, 5)
+export function Hero({ t, categories }: HeroProps) {
+  const tiles: CategoryTile[] = categories
     .map((slug) => categoryMeta.find((c) => c.slug === slug))
-    .filter((c): c is (typeof categoryMeta)[number] => Boolean(c));
+    .filter((c): c is (typeof categoryMeta)[number] => Boolean(c))
+    .map((c) => ({ slug: c.slug, label: t.categories[c.slug], href: routes.category(c.slug), tone: c.tone, ink: c.ink }));
 
   return (
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden pb-6">
@@ -53,27 +44,15 @@ export function Hero({ t, shortcuts }: HeroProps) {
 
       </Container>
 
-      {/* Floating category tiles, gently bobbing */}
-      <Container className="mt-12 sm:mt-16">
-        <ul className="flex items-start justify-center gap-3 sm:gap-6" aria-label={t.sections.categories}>
-          {showcase.map((c, i) => {
-            const Icon = categoryIcons[c.slug];
-            const tile = tiles[i];
-            return (
-              <li key={c.slug} className={`${tile.y} min-w-0 flex-1`}>
-                <Link
-                  href={routes.category(c.slug)}
-                  className={`hero-float ${tile.rot} ${tile.h} group flex flex-col items-center justify-center gap-3 rounded-[28px] px-2 text-center shadow-lift transition-shadow hover:shadow-[0_24px_48px_-16px_rgb(16_27_25/0.35)] sm:gap-5 sm:rounded-[36px]`}
-                  style={{ background: c.tone, color: c.ink, animationDelay: tile.delay }}
-                >
-                  <Icon className="size-1/3 w-1/3 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.3} aria-hidden="true" />
-                  <span className="text-[12.5px] font-semibold leading-tight text-ink sm:text-[16px]">{t.categories[c.slug]}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </Container>
+      {/* Every category: scroll sideways, tiles tilt and straighten as they pass */}
+      <div className="mt-8 sm:mt-10">
+        <CategoryScroller
+          items={tiles}
+          label={t.sections.categories}
+          prevLabel={t.sections.scrollPrev}
+          nextLabel={t.sections.scrollNext}
+        />
+      </div>
     </section>
   );
 }
