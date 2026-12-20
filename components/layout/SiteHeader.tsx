@@ -62,7 +62,7 @@ export async function SiteHeader({ t }: { t: Dictionary }) {
 
           <Link
             href={routes.newListing}
-            className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-graphite pl-3.5 pr-5 text-sm font-semibold text-white transition-colors hover:bg-saperavi-deep max-sm:hidden"
+            className="glass-btn glass-btn-yellow inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full pl-3.5 pr-5 text-sm font-semibold max-sm:hidden"
           >
             <Plus className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />
             {t.header.postAd}

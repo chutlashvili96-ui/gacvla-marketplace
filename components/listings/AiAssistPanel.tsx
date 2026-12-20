@@ -139,11 +139,11 @@ export function AiAssistPanel({ photos, categoryNames, onApplied }: Props) {
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {draft?.recognized ? (
           <>
-            <button type="button" onClick={apply} className="inline-flex h-11 items-center gap-2 rounded-full bg-saperavi px-5 text-sm font-semibold text-white transition-colors hover:bg-saperavi-deep">ფორმაში ჩაწერა და შემოწმება</button>
+            <button type="button" onClick={apply} className="glass-btn inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold">ფორმაში ჩაწერა და შემოწმება</button>
             <button type="button" onClick={() => { setDraft(null); lastRun.current = null; }} className="text-[14px] font-medium text-slate underline-offset-4 hover:text-ink hover:underline">თავიდან შექმნა</button>
           </>
         ) : (
-          <button type="button" onClick={generate} disabled={busy || photos.length === 0} className={clsx("inline-flex h-11 items-center gap-2 rounded-full bg-saperavi px-5 text-sm font-semibold text-white transition-colors hover:bg-saperavi-deep", (busy || photos.length === 0) && "opacity-60")}>
+          <button type="button" onClick={generate} disabled={busy || photos.length === 0} className={clsx("glass-btn inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold", (busy || photos.length === 0) && "opacity-60")}>
             {busy ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />}
             {busy ? "AI ათვალიერებს ფოტოებს…" : "✨ შექმენი AI-ით"}
           </button>

@@ -42,7 +42,7 @@ export function ReportButton({ listingId, userId, returnTo, status }: { listingI
           <label className="grid gap-1.5"><span className="text-[13px] font-semibold text-ink-soft">დეტალები (არასავალდებულო)</span>
             <textarea name="details" maxLength={1000} className="h-20 rounded-[var(--radius-control)] bg-paper p-2 text-sm ring-1 ring-line-strong" />
           </label>
-          <button type="submit" className="h-10 rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-colors hover:bg-graphite">გაგზავნა</button>
+          <button type="submit" className="glass-btn h-10 rounded-full px-5 text-sm font-semibold">გაგზავნა</button>
         </form>
       </details>
     </div>

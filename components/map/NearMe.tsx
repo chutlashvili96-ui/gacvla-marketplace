@@ -36,7 +36,7 @@ export function NearMe({ initialRadius = 5, compact = false, category }: { initi
             {nearbyRadii.map((r) => <option key={r} value={r}>{r} კმ</option>)}
           </Select></div>
         </label>
-        <button type="button" onClick={go} disabled={state === "locating"} className="inline-flex h-11 items-center gap-2 rounded-full bg-graphite px-5 text-sm font-semibold text-white transition-colors hover:bg-saperavi-deep disabled:opacity-60">
+        <button type="button" onClick={go} disabled={state === "locating"} className="glass-btn inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold disabled:opacity-60">
           <LocateFixed className="size-4" aria-hidden="true" /> {state === "locating" ? "მდებარეობა მოწმდება…" : "მაჩვენე ჩემ გარშემო"}
         </button>
       </div>

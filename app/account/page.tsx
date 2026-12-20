@@ -82,7 +82,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
       {params.payout === "saved" && <div className="lg:col-span-2"><FormMessage tone="success">საბანკო ანგარიში შენახულია.</FormMessage></div>}
       {params.profile === "saved" && <div className="lg:col-span-2"><FormMessage tone="success">პროფილი შენახულია.</FormMessage></div>}
       {params.payout === "invalid" && <div className="lg:col-span-2"><FormMessage tone="error">შეიყვანე მოქმედი ქართული IBAN.</FormMessage></div>}
-      {params.payout === "error" && <div className="lg:col-span-2"><FormMessage tone="error">საბანკო ანგარიშის შენახვა ვერ მოხერხდა.</FormMessage></div>}
+      {params.payout === "error" && <div className="glass-btn lg:col-span-2"><FormMessage tone="error">საბანკო ანგარიშის შენახვა ვერ მოხერხდა.</FormMessage></div>}
 
       <section aria-labelledby="profile-title" className="rounded-[var(--radius-card)] p-6 ring-1 ring-line">
         <h2 id="profile-title" className="sr-only">
@@ -187,7 +187,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
         <form action={savePayoutAccount} className="mt-5 flex flex-col gap-3 sm:flex-row">
           <label className="sr-only" htmlFor="payout-iban">IBAN</label>
           <input id="payout-iban" name="iban" type="text" autoComplete="off" maxLength={34} required defaultValue={payoutData?.iban ?? ""} placeholder="GE00XX0000000000000000" className="h-11 min-w-0 flex-1 rounded-[var(--radius-control)] bg-paper px-3 text-sm uppercase text-ink outline-none ring-1 ring-line hover:ring-line-strong focus:ring-2 focus:ring-saperavi" />
-          <button type="submit" className="inline-flex h-11 items-center justify-center rounded-full bg-saperavi px-4 text-sm font-semibold text-white hover:bg-saperavi-deep">ანგარიშის შენახვა</button>
+          <button type="submit" className="glass-btn inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-semibold">ანგარიშის შენახვა</button>
         </form>
       </section>}
       {settings.paymentsEnabled && <div className="lg:col-span-2">

@@ -20,7 +20,7 @@ export function ListingPinControls({ listingId, pinnedUntil }: { listingId: stri
           <option value="30">30 დღე</option>
           <option value="60">60 დღე</option>
         </select>
-        <button type="submit" className="inline-flex h-9 items-center rounded-full bg-ink px-3 text-[13px] font-semibold text-white hover:bg-ink-soft">
+        <button type="submit" className="glass-btn inline-flex h-9 items-center rounded-full px-3 text-[13px] font-semibold">
           {pinnedUntil ? "ვადის განახლება" : "აპინვა"}
         </button>
         {pinnedUntil && (

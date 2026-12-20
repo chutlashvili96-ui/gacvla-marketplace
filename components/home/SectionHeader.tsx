@@ -25,7 +25,7 @@ export function SectionHeader({ id, title, lead, href, linkLabel, actions, class
           {href && linkLabel && (
             <Link
               href={href}
-              className="inline-flex h-10 items-center gap-1 rounded-full bg-graphite px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-saperavi-deep"
+              className="glass-btn glass-btn-white inline-flex h-10 items-center gap-1 rounded-full px-4 text-[13.5px] font-semibold"
             >
               {linkLabel}
               <ArrowUpRight className="size-4" aria-hidden="true" />
