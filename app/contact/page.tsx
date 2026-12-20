@@ -39,7 +39,7 @@ async function ContactForm({ searchParams }: { searchParams: PageProps<"/contact
       {sent && <FormMessage tone="success">მადლობა! შეტყობინება გაგზავნილია.</FormMessage>}
       {error && <FormMessage tone="error">{error}</FormMessage>}
       {!sent && (
-        <form action={sendContactMessage} className="mt-4 grid gap-4 rounded-2xl p-5 ring-1 ring-line sm:p-7">
+        <form action={sendContactMessage} className="mt-4 grid gap-4 rounded-[28px] p-5 surface sm:p-7">
           <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">სახელი</span><input className={`${inputClass} h-11`} name="name" required maxLength={100} autoComplete="name" /></label>
           <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">ელფოსტა</span><input className={`${inputClass} h-11`} name="email" type="email" required maxLength={200} autoComplete="email" /></label>
           <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">შეტყობინება</span><textarea className={`${inputClass} h-36 py-2`} name="message" required minLength={10} maxLength={3000} /></label>

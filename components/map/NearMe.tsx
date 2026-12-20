@@ -28,7 +28,7 @@ export function NearMe({ initialRadius = 5, compact = false, category }: { initi
   }
 
   return (
-    <div className={compact ? "" : "rounded-[var(--radius-card)] bg-paper p-5 ring-1 ring-line sm:p-6"}>
+    <div className={compact ? "" : "rounded-[28px] p-5 surface sm:p-6"}>
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1.5">
           <span className="text-[13px] font-semibold text-ink-soft">რადიუსი</span>

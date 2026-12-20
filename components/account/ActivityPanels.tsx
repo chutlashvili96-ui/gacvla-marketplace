@@ -34,7 +34,7 @@ function Panel({ title, icon, total, empty, children }: {
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-[var(--radius-card)] p-5 ring-1 ring-line sm:p-6">
+    <section className="rounded-[28px] p-5 surface sm:p-6">
       <header className="flex items-center justify-between gap-3">
         <h2 className="type-heading flex items-center gap-2 text-lg text-ink">{icon}{title}</h2>
         {total !== undefined && <p className="text-sm font-bold text-ink">{formatGel(total)}</p>}

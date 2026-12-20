@@ -6,7 +6,7 @@ const dateFmt = new Intl.DateTimeFormat("ka-GE", { day: "numeric", month: "long"
 /** Admin only: pin a listing to the featured places for some days, or take the pin off. */
 export function ListingPinControls({ listingId, pinnedUntil }: { listingId: string; pinnedUntil?: string }) {
   return (
-    <div className="rounded-xl bg-paper p-4 ring-1 ring-line">
+    <div className="rounded-[28px] p-4 surface">
       <p className="flex items-center gap-2 text-sm font-semibold text-ink">
         <Pin className="size-4 text-saperavi" aria-hidden="true" />
         {pinnedUntil ? `გამორჩეულია ${dateFmt.format(new Date(pinnedUntil))}-მდე` : "გამორჩეულად მონიშვნა"}

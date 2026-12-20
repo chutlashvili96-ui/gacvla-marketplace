@@ -48,7 +48,7 @@ async function EditProfile({ searchParams }: { searchParams: PageProps<"/account
       {error && <div className="mt-5 max-w-xl"><FormMessage tone="error">{error}</FormMessage></div>}
       {query.avatar === "saved" && <div className="mt-5 max-w-xl"><FormMessage tone="success">სურათი განახლდა.</FormMessage></div>}
       <AvatarForm name={user.fullName || user.email} url={user.avatarUrl} />
-      <form action={updateProfile} className="mt-6 grid max-w-xl gap-5 rounded-2xl p-5 ring-1 ring-line sm:p-7">
+      <form action={updateProfile} className="mt-6 grid max-w-xl gap-5 rounded-[28px] p-5 surface sm:p-7">
         <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">სახელი და გვარი</span>
           <input className={inputClass} name="fullName" required minLength={2} maxLength={100} defaultValue={user.fullName} />
         </label>
@@ -60,7 +60,7 @@ async function EditProfile({ searchParams }: { searchParams: PageProps<"/account
         <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">რამდენიმე სიტყვა შენ შესახებ (არასავალდებულო)</span>
           <textarea className={`${inputClass} h-28 py-2`} name="bio" maxLength={500} defaultValue={user.bio ?? ""} placeholder="მაგ.: ვცვლი წიგნებსა და საბავშვო ნივთებს, შეხვედრა შეიძლება ვაკეში." />
         </label>
-        <fieldset className="grid gap-3 rounded-xl bg-mist p-4">
+        <fieldset className="grid gap-3 rounded-[28px] surface-tint p-4">
           <legend className="px-1 text-[13px] font-semibold text-ink-soft">პირდაპირი კონტაქტი (არასავალდებულო)</legend>
           <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">ტელეფონის ნომერი</span>
             <input className={inputClass} name="phone" type="tel" maxLength={32} defaultValue={user.phone ?? ""} placeholder="555 12 34 56" />

@@ -12,7 +12,7 @@ export function ListingGallery({ images, title }: { images: string[]; title: str
   return (
     <div className="mb-6" role="group" aria-label="ფოტოები" tabIndex={0}
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-mist">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-mist">
         <Image src={images[index]} alt={`${title} — ფოტო ${index + 1}`} fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-contain" priority={index === 0} />
         {count > 1 && (
           <>

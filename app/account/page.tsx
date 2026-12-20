@@ -84,7 +84,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
       {params.payout === "invalid" && <div className="lg:col-span-2"><FormMessage tone="error">შეიყვანე მოქმედი ქართული IBAN.</FormMessage></div>}
       {params.payout === "error" && <div className="glass-btn lg:col-span-2"><FormMessage tone="error">საბანკო ანგარიშის შენახვა ვერ მოხერხდა.</FormMessage></div>}
 
-      <section aria-labelledby="profile-title" className="rounded-[var(--radius-card)] p-6 ring-1 ring-line">
+      <section aria-labelledby="profile-title" className="rounded-[28px] p-6 surface">
         <h2 id="profile-title" className="sr-only">
           {t.accountPage.profile}
         </h2>
@@ -171,7 +171,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
         </div>
       </section>
 
-      <section aria-labelledby="my-listings-title" className="rounded-[var(--radius-card)] bg-mist p-6 sm:p-8">
+      <section aria-labelledby="my-listings-title" className="rounded-[28px] surface-tint p-6 sm:p-8">
         <h2 id="my-listings-title" className="type-heading text-[1.4rem] text-ink">
           {t.accountPage.myListings}
         </h2>
@@ -181,7 +181,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           {t.header.postAd}
         </ButtonLink>
       </section>
-      {settings.paymentsEnabled && <section aria-labelledby="payout-account-title" className="rounded-[var(--radius-card)] p-6 ring-1 ring-line sm:p-8">
+      {settings.paymentsEnabled && <section aria-labelledby="payout-account-title" className="rounded-[28px] p-6 surface sm:p-8">
         <h2 id="payout-account-title" className="type-heading text-xl text-ink">ჩარიცხვის ანგარიში</h2>
         <p className="mt-2 text-sm leading-relaxed text-slate">გაყიდვის თანხის ავტომატურად ჩასარიცხად დაამატე ქართული IBAN. მონაცემს მხოლოდ შენ და გადახდის სერვერი იყენებთ.</p>
         <form action={savePayoutAccount} className="mt-5 flex flex-col gap-3 sm:flex-row">

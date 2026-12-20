@@ -52,7 +52,7 @@ async function EditListingContent({ params, searchParams }: {
       {error && <div className="mt-5 max-w-3xl"><FormMessage tone="error">{error === "invalid" ? ((field && listingFieldMessage[field]) || "შეამოწმე სავალდებულო ველები.") : error === "blocked" ? "ეს განცხადება ვერ შეინახა: ავტომობილები, უძრავი ქონება და აკრძალული ნივთები ამ საიტზე არ გამოიქვეყნება." : error === "locked" ? "დაჯავშნილი, დასრულებული ან წაშლილი განცხადების რედაქტირება შეუძლებელია." : "ცვლილებები ვერ შეინახა. სცადე თავიდან."}</FormMessage></div>}
       <div className="mt-7 max-w-3xl"><ListingImageManager listingId={listing.id} check={process.env.GEMINI_API_KEY ? { type: listing.type, title: listing.title, description: listing.description ?? "" } : undefined} /></div>
       {locked ? (
-        <div className="mt-7 max-w-3xl rounded-2xl p-5 ring-1 ring-line">
+        <div className="mt-7 max-w-3xl rounded-[28px] p-5 surface">
           <p className="text-sm text-slate">ამ განცხადების რედაქტირება ახლა შეუძლებელია ({statusLabel(listing.status ?? "active", listing.type)}).</p>
           <div className="mt-3"><ListingStatusControls listingId={listing.id} type={listing.type} status={listing.status ?? "active"} removedByAdmin={listing.removedByAdmin} returnTo={`/listing/${listing.id}/edit`} /></div>
         </div>
@@ -60,7 +60,7 @@ async function EditListingContent({ params, searchParams }: {
         <ListingForm action={updateListing} settings={settings} listing={listing} submitLabel="ცვლილებების შენახვა" />
       )}
       {!locked && isOwner && (
-        <div className="mt-6 max-w-3xl rounded-2xl p-5 ring-1 ring-line">
+        <div className="mt-6 max-w-3xl rounded-[28px] p-5 surface">
           <h2 className="text-[15px] font-semibold text-ink">განცხადების სტატუსი</h2>
           <div className="mt-3"><ListingStatusControls listingId={listing.id} type={listing.type} status={listing.status ?? "active"} returnTo={routes.account} /></div>
         </div>

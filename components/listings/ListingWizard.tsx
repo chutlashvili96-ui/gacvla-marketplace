@@ -281,7 +281,7 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos, aiEnabled,
             {photos.length > 0 && (
               <ul className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {photos.map((p, i) => (
-                  <li key={p.key} className={clsx("relative aspect-[4/3] overflow-hidden rounded-[var(--radius-media)] bg-mist", blockedKeys.includes(p.key) ? "ring-4 ring-danger" : "ring-1 ring-line")}>
+                  <li key={p.key} className={clsx("relative aspect-[4/3] overflow-hidden rounded-[22px] bg-mist", blockedKeys.includes(p.key) && "ring-4 ring-danger")}>
                     {blockedKeys.includes(p.key) && <span className="absolute inset-x-2 top-1/2 -translate-y-1/2 rounded-lg bg-danger px-2 py-1.5 text-center text-xs font-semibold text-white">{check?.verdict?.blockKind === "mismatch" ? "ფოტო არ ემთხვევა აღწერას" : "გამოქვეყნება დაუშვებელია"}</span>}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.url} alt={`არჩეული ფოტო ${i + 1}`} className="size-full object-cover" />
@@ -308,7 +308,7 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos, aiEnabled,
                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={busy || picking} onChange={(e) => { void pick(e.currentTarget.files); e.currentTarget.value = ""; }} />
               </label>
             )}
-            {photoNote && <p className="mt-3 rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft" role="status">{photoNote}</p>}
+            {photoNote && <p className="mt-3 rounded-[20px] surface-tint px-4 py-3 text-sm text-ink-soft" role="status">{photoNote}</p>}
             {aiEnabled && photos.length > 0 && check && (
               <div className="mt-3" role="status" aria-live="polite">
                 {check.state === "running" && <p className="inline-flex items-center gap-2 text-sm text-slate"><LoaderCircle className="size-4 animate-spin" aria-hidden="true" />AI ამოწმებს ფოტოებს…</p>}

@@ -105,10 +105,10 @@ export function AiAssistPanel({ photos, categoryNames, onApplied }: Props) {
         </label>
       )}
 
-      {error && <p className="mt-3 rounded-xl bg-paper px-4 py-3 text-sm text-ink-soft ring-1 ring-line" role="alert">{error}</p>}
+      {error && <p className="mt-3 rounded-[28px] px-4 py-3 text-sm text-ink-soft surface" role="alert">{error}</p>}
 
       {draft && !draft.recognized && (
-        <div className="mt-4 rounded-xl bg-paper p-4 text-sm text-ink-soft ring-1 ring-line" role="status">
+        <div className="mt-4 rounded-[28px] p-4 text-sm text-ink-soft surface" role="status">
           <p className="font-semibold text-ink">ფოტოდან ვერ გავარკვიე, რა ნივთია.</p>
           {draft.questions.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5">{draft.questions.map((q) => <li key={q}>{q}</li>)}</ul>}
           <p className="mt-2">დაწერე ეს ზემოთ შენიშვნაში და სცადე თავიდან, ან შეავსე ხელით.</p>
@@ -116,7 +116,7 @@ export function AiAssistPanel({ photos, categoryNames, onApplied }: Props) {
       )}
 
       {draft?.recognized && (
-        <div className="mt-4 rounded-xl bg-paper p-4 ring-1 ring-line" role="status">
+        <div className="mt-4 rounded-[28px] p-4 surface" role="status">
           <dl className="grid gap-3 text-sm">
             {draft.category && <div><dt className="text-[12px] font-medium text-muted">კატეგორია</dt><dd className="font-semibold text-ink">{categoryNames[draft.category] ?? draft.category}</dd></div>}
             <div><dt className="text-[12px] font-medium text-muted">სათაური</dt><dd className="font-semibold text-ink">{draft.title}</dd></div>

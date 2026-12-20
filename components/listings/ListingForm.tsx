@@ -45,7 +45,7 @@ export function ListingForm({ action, settings, submitLabel, listing, createWith
         <legend className={labelClass}>რა გინდა?</legend>
         <div className={`grid gap-3 ${types.length > 2 ? "sm:grid-cols-4" : "sm:grid-cols-2"}`}>
           {types.map((type) => (
-            <label key={type} className="relative flex cursor-pointer flex-col gap-1 rounded-[var(--radius-media)] bg-paper p-4 ring-1 ring-line transition hover:ring-line-strong has-[:checked]:bg-saperavi-tint has-[:checked]:ring-2 has-[:checked]:ring-saperavi has-[:focus-visible]:outline has-[:focus-visible]:outline-2">
+            <label key={type} className="relative flex cursor-pointer flex-col gap-1 rounded-[28px] p-4 surface transition hover:ring-line-strong has-[:checked]:bg-saperavi-tint has-[:checked]:ring-2 has-[:checked]:ring-saperavi has-[:focus-visible]:outline has-[:focus-visible]:outline-2">
               <input type="radio" name="type" value={type} defaultChecked={type === currentType} required className="sr-only" />
               <span className="text-[15px] font-semibold text-ink">{typeOptions[type].label}</span>
               <span className="text-[12.5px] leading-snug text-slate">{typeOptions[type].hint}</span>
@@ -130,7 +130,7 @@ export function ListingForm({ action, settings, submitLabel, listing, createWith
   );
 
   return (
-    <form action={action} className="group/form mt-8 grid max-w-3xl rounded-[var(--radius-card)] bg-paper p-5 ring-1 ring-line sm:p-8">
+    <form action={action} className="group/form mt-8 grid max-w-3xl rounded-[28px] p-5 surface sm:p-8">
       {listing && <input type="hidden" name="listingId" value={listing.id} />}
       <ListingWizard
         submitLabel={submitLabel}

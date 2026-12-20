@@ -29,7 +29,7 @@ export function ReportButton({ listingId, userId, returnTo, status }: { listingI
         <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 font-semibold text-slate hover:text-ink">
           <Flag className="size-4" aria-hidden="true" /> შეატყობინე
         </summary>
-        <form action={reportContent} className="mt-3 grid gap-3 rounded-xl bg-paper p-4 ring-1 ring-line">
+        <form action={reportContent} className="mt-3 grid gap-3 rounded-[28px] p-4 surface">
           {listingId && <input type="hidden" name="listingId" value={listingId} />}
           {userId && <input type="hidden" name="userId" value={userId} />}
           <input type="hidden" name="returnTo" value={returnTo} />
