@@ -157,8 +157,8 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                     <input type="hidden" name="reportId" value={r.id} />
                     <input name="note" maxLength={500} placeholder="შენიშვნა (არასავალდებულო)" className={`${inputClass} flex-1`} />
                     <button name="action" value="dismiss" className={buttonClasses({ variant: "secondary", size: "sm" })} type="submit">უარყოფა</button>
-                    {r.listing_id && <button name="action" value="remove_listing" className={buttonClasses({ variant: "secondary", size: "sm" })} type="submit">განცხადების წაშლა</button>}
-                    <button name="action" value="suspend_user" className={buttonClasses({ variant: "secondary", size: "sm" })} type="submit">მომხმარებლის შეჩერება</button>
+                    {r.listing_id && <button name="action" value="remove_listing" className={`${buttonClasses({ variant: "secondary", size: "sm" })} glass-btn-red`} type="submit">განცხადების წაშლა</button>}
+                    <button name="action" value="suspend_user" className={`${buttonClasses({ variant: "secondary", size: "sm" })} glass-btn-red`} type="submit">მომხმარებლის შეჩერება</button>
                   </form>
                 </li>
               ))}

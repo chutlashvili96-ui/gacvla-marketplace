@@ -6,7 +6,7 @@ export function ShareButtons({ title, path }: { title: string; path: string }) {
   const url = `${siteUrl()}${path}`;
   const text = encodeURIComponent(`${title} — გაცვლა-გამოცვლა`);
   const u = encodeURIComponent(url);
-  const link = "rounded-full px-3 py-1.5 text-[13px] font-semibold text-ink ring-1 ring-line-strong hover:bg-mist";
+  const link = "rounded-full px-3 py-1.5 text-[13px] font-semibold glass-btn glass-btn-white";
   return (
     <div className="mt-5 flex flex-wrap items-center gap-2" aria-label="გაზიარება">
       <span className="text-[13px] font-semibold text-slate">გაზიარება:</span>

@@ -51,7 +51,7 @@ export function DeleteSelectedButton() {
     <button
       type="submit"
       disabled={!numbers.length || pending}
-      className={`${buttonClasses({ variant: "secondary", size: "sm" })} text-danger disabled:opacity-40`}
+      className={`${buttonClasses({ variant: "secondary", size: "sm" })} glass-btn-red disabled:opacity-40`}
       onClick={(event) => {
         const list = numbers.slice(0, 10).join(", ") + (numbers.length > 10 ? " …" : "");
         const message = `სამუდამოდ წაიშლება ${numbers.length} განცხადება (№ ${list}).\n\nმასთან ერთად წაიშლება ფოტოები, მიმოწერა, გაცვლები, შეფასებები და საჩივრები. აღდგენა შეუძლებელია.\n\nგავაგრძელო?`;

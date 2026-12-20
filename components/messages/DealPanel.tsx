@@ -66,7 +66,7 @@ export function DealPanel({ conversationId, returnTo, role, listing, deal, offer
           {role === "giver" && (
             <form action={completeDeal}><Hidden id={conversationId} back={returnTo} /><button type="submit" className={buttonClasses({ variant: "primary" })}>{isFree ? "გადავეცი ნივთი" : "გაცვლა შედგა"}</button></form>
           )}
-          <form action={cancelDeal}><Hidden id={conversationId} back={returnTo} /><ConfirmButton confirmMessage="გავაუქმოთ შეთანხმება? ნივთი ისევ გახდება ხელმისაწვდომი." className={buttonClasses({ variant: "secondary" })}>გაუქმება</ConfirmButton></form>
+          <form action={cancelDeal}><Hidden id={conversationId} back={returnTo} /><ConfirmButton confirmMessage="გავაუქმოთ შეთანხმება? ნივთი ისევ გახდება ხელმისაწვდომი." className={`${buttonClasses({ variant: "secondary" })} glass-btn-red`}>გაუქმება</ConfirmButton></form>
         </div>
       </div>
     );
@@ -81,13 +81,13 @@ export function DealPanel({ conversationId, returnTo, role, listing, deal, offer
             {deal?.offeredListing && <p className="mt-1 text-sm text-slate">შემოთავაზებულია: <Link className="font-semibold text-ink underline underline-offset-4" href={routes.listing(deal.offeredListing.id)}>{deal.offeredListing.title}</Link></p>}
             <div className="mt-3 flex flex-wrap gap-2">
               <form action={acceptDeal}><Hidden id={conversationId} back={returnTo} /><button type="submit" className={buttonClasses({ variant: "primary" })}>{isFree ? "დავუჯავშნო ამ მომხმარებელს" : "მივიღო და დავჯავშნო"}</button></form>
-              <form action={cancelDeal}><Hidden id={conversationId} back={returnTo} /><button type="submit" className={buttonClasses({ variant: "secondary" })}>უარყოფა</button></form>
+              <form action={cancelDeal}><Hidden id={conversationId} back={returnTo} /><button type="submit" className={`${buttonClasses({ variant: "secondary" })} glass-btn-red`}>უარყოფა</button></form>
             </div>
           </>
         ) : (
           <>
             <p className="text-sm font-semibold text-ink">მოთხოვნა გაგზავნილია. ველოდებით გამცემის პასუხს.</p>
-            <form action={cancelDeal} className="mt-3"><Hidden id={conversationId} back={returnTo} /><button type="submit" className={buttonClasses({ variant: "secondary" })}>მოთხოვნის გაუქმება</button></form>
+            <form action={cancelDeal} className="mt-3"><Hidden id={conversationId} back={returnTo} /><button type="submit" className={`${buttonClasses({ variant: "secondary" })} glass-btn-red`}>მოთხოვნის გაუქმება</button></form>
           </>
         )}
       </div>
