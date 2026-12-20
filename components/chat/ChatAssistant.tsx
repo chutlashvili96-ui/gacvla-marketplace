@@ -73,7 +73,7 @@ export function ChatAssistant({ enabled, firstName = "", signedIn = false }: { e
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="glass-btn fixed right-4 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] z-40 inline-flex h-12 items-center gap-2 rounded-full px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saperavi lg:bottom-6 lg:right-6"
+          className="glass-btn fixed right-4 top-[92px] z-40 inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saperavi lg:right-6"
         >
           <MessageCircle className="size-5" aria-hidden="true" />
           დახმარება
@@ -84,7 +84,7 @@ export function ChatAssistant({ enabled, firstName = "", signedIn = false }: { e
         <div
           role="dialog"
           aria-label="გაცვლა-ასისტენტი"
-          className="fixed inset-0 z-[60] flex flex-col bg-paper pt-[env(safe-area-inset-top)] sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[34rem] sm:max-h-[calc(100dvh-3rem)] sm:w-[24rem] sm:rounded-[var(--radius-card)] sm:pt-0 sm:shadow-2xl sm:ring-1 sm:ring-line"
+          className="fixed inset-0 z-[60] flex flex-col bg-paper pt-[env(safe-area-inset-top)] sm:inset-auto sm:right-6 sm:top-[92px] sm:h-[34rem] sm:max-h-[calc(100dvh-7rem)] sm:w-[24rem] sm:rounded-[var(--radius-card)] sm:pt-0 sm:shadow-2xl sm:ring-1 sm:ring-line"
         >
           <div className="flex items-center gap-3 border-b border-line px-4 py-3">
             <span className="grid size-9 place-items-center rounded-full bg-saperavi text-white"><Sparkles className="size-[18px]" aria-hidden="true" /></span>
