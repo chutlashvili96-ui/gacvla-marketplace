@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { NearMe } from "@/components/map/NearMe";
 import { BackButton } from "@/components/ui/BackButton";
 import { Container } from "@/components/ui/Container";
 import { SearchResults, parseSearchQuery } from "@/components/search/SearchResults";
@@ -43,6 +44,11 @@ async function CategoryContent({ params, searchParams }: { params: PageProps<"/c
   return (
     <>
       <h1 className="type-display mt-5 text-3xl text-ink sm:text-4xl">{t.categories[slug]}</h1>
+      <section aria-labelledby="near-title" className="mt-6 rounded-[28px] bg-paper p-4 shadow-soft ring-1 ring-line sm:p-5">
+        <h2 id="near-title" className="type-heading text-[1.15rem] text-ink">{t.sections.nearby}</h2>
+        <p className="mb-4 mt-1 text-[14px] text-slate">{t.sections.nearbyLead}</p>
+        <NearMe compact category={slug} />
+      </section>
       <div className="mt-6">
         <SearchResults t={t} params={await parseSearchQuery(query, slug)} basePath={routes.category(slug)} lockedCategory />
       </div>

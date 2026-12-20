@@ -29,7 +29,7 @@ export function ReportButton({ listingId, userId, returnTo, status }: { listingI
         <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 font-semibold text-slate hover:text-ink">
           <Flag className="size-4" aria-hidden="true" /> შეატყობინე
         </summary>
-        <form action={reportContent} className="mt-3 grid gap-3 rounded-xl bg-paper p-4 ring-1 ring-line">
+        <form action={reportContent} className="mt-3 grid gap-3 rounded-[28px] p-4 surface">
           {listingId && <input type="hidden" name="listingId" value={listingId} />}
           {userId && <input type="hidden" name="userId" value={userId} />}
           <input type="hidden" name="returnTo" value={returnTo} />
@@ -42,7 +42,7 @@ export function ReportButton({ listingId, userId, returnTo, status }: { listingI
           <label className="grid gap-1.5"><span className="text-[13px] font-semibold text-ink-soft">დეტალები (არასავალდებულო)</span>
             <textarea name="details" maxLength={1000} className="h-20 rounded-[var(--radius-control)] bg-paper p-2 text-sm ring-1 ring-line-strong" />
           </label>
-          <button type="submit" className="h-10 rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-colors hover:bg-graphite">გაგზავნა</button>
+          <button type="submit" className="glass-btn h-10 rounded-full px-5 text-sm font-semibold">გაგზავნა</button>
         </form>
       </details>
     </div>

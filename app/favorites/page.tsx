@@ -34,7 +34,7 @@ async function FavoritesContent() {
       <BackButton fallbackHref={routes.home} />
       <h1 className="type-display mt-5 text-3xl text-ink sm:text-4xl">რჩეულები</h1>
       {listings.length === 0 ? (
-        <div className="mt-8 grid place-items-center rounded-2xl p-10 text-center ring-1 ring-line">
+        <div className="mt-8 grid place-items-center rounded-[28px] p-10 text-center surface">
           <Heart className="size-10 text-muted" aria-hidden="true" />
           <h2 className="mt-4 text-lg font-semibold text-ink">რჩეულებში ჯერ არაფერია</h2>
           <p className="mt-2 max-w-md text-sm text-slate">დააჭირე გულს ნებისმიერ განცხადებაზე და აქ შეინახება.</p>

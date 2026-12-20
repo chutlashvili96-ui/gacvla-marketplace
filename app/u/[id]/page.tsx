@@ -51,7 +51,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/u/[id]">[
           <h2 id="reviews-title" className="type-heading text-xl text-ink">შეფასებები</h2>
           <ul className="mt-3 grid max-w-2xl gap-3">
             {reviews.map((r, i) => (
-              <li key={i} className="rounded-xl p-4 ring-1 ring-line">
+              <li key={i} className="rounded-[28px] p-4 surface">
                 <p className="text-sm font-semibold text-ink"><span className="text-saperavi" aria-label={`${r.stars} ვარსკვლავი`}>{"★".repeat(r.stars)}{"☆".repeat(5 - r.stars)}</span> · {r.raterName}</p>
                 {r.comment && <p className="mt-1 whitespace-pre-wrap break-words text-sm text-ink-soft">{r.comment}</p>}
               </li>

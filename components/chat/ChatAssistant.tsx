@@ -73,7 +73,7 @@ export function ChatAssistant({ enabled, firstName = "", signedIn = false }: { e
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed right-4 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] z-40 inline-flex h-12 items-center gap-2 rounded-full bg-saperavi px-4 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-saperavi-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saperavi lg:bottom-6 lg:right-6"
+          className="glass-btn fixed right-4 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] z-40 inline-flex h-12 items-center gap-2 rounded-full px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saperavi lg:bottom-6 lg:right-6"
         >
           <MessageCircle className="size-5" aria-hidden="true" />
           დახმარება
@@ -153,7 +153,7 @@ export function ChatAssistant({ enabled, firstName = "", signedIn = false }: { e
                 aria-label="შეკითხვა"
                 className="h-11 min-w-0 flex-1 rounded-full bg-paper px-4 text-[15px] text-ink outline-none ring-1 ring-line hover:ring-line-strong focus:ring-2 focus:ring-saperavi"
               />
-              <button type="submit" disabled={busy || !text.trim()} aria-label="გაგზავნა" className="grid size-11 shrink-0 place-items-center rounded-full bg-saperavi text-white transition-colors hover:bg-saperavi-deep disabled:opacity-50">
+              <button type="submit" disabled={busy || !text.trim()} aria-label="გაგზავნა" className="glass-btn grid size-11 shrink-0 place-items-center rounded-full disabled:opacity-50">
                 <SendHorizontal className="size-5" aria-hidden="true" />
               </button>
             </div>

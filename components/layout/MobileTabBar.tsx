@@ -23,7 +23,7 @@ export function MobileTabBar({ t }: { t: Dictionary }) {
           {t.mobileNav.search}
         </Link>
         <Link href={routes.newListing} className={`${item} text-saperavi`} aria-label={t.header.postAd}>
-          <span className="-mt-5 grid size-12 place-items-center rounded-full bg-saperavi text-white shadow-[0_8px_20px_-6px_rgb(142_31_63/0.55)] ring-4 ring-paper">
+          <span className="glass-btn -mt-5 grid size-12 place-items-center rounded-full shadow-[0_8px_20px_-6px_rgb(142_31_63/0.55)] ring-4 ring-paper">
             <Plus className="size-6" strokeWidth={2.4} aria-hidden="true" />
           </span>
           {t.mobileNav.post}

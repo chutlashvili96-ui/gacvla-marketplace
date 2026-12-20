@@ -134,7 +134,7 @@ export async function SearchResults({ t, params, basePath, lockedCategory, saved
             {sinces.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
           </FilterSelect>
           {settings.paymentsEnabled && (
-            <div className="flex items-center gap-2 rounded-2xl bg-mist px-4 py-2 ring-1 ring-transparent">
+            <div className="flex items-center gap-2 rounded-[20px] surface-tint px-4 py-2">
               <span className="text-[11px] font-medium text-muted">ფასი ₾</span>
               <input className="w-16 bg-transparent text-[14px] font-medium text-ink outline-none placeholder:text-muted" type="number" name="min" min={0} inputMode="numeric" defaultValue={params.minPrice} placeholder="მინ" aria-label="მინიმალური ფასი" />
               <span className="text-muted" aria-hidden="true">–</span>
@@ -168,7 +168,7 @@ export async function SearchResults({ t, params, basePath, lockedCategory, saved
           {result.items.map((listing) => <ListingCard key={listing.id} listing={listing} t={t} now={now} />)}
         </ListingGrid>
       ) : (
-        <div className="mt-8 grid place-items-center rounded-2xl p-10 text-center ring-1 ring-line">
+        <div className="mt-8 grid place-items-center rounded-[28px] p-10 text-center surface">
           <SearchX className="size-10 text-muted" aria-hidden="true" />
           <h2 className="mt-4 text-lg font-semibold text-ink">განცხადება ვერ მოიძებნა</h2>
           <p className="mt-2 max-w-md text-sm text-slate">სცადე სხვა სიტყვა, მოხსენი ფილტრები ან არჩიე „მთელი საქართველო“. შეგიძლია თვითონაც დაამატო განცხადება.</p>

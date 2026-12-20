@@ -1,7 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <rect width="40" height="40" rx="11" fill="#087f5b"/>
-  <path d="M11.5 17.5a9 9 0 0 1 15.6-4.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-  <path d="M28.9 8.6l-.6 6.6-6.4-1.6z" fill="#fff"/>
-  <path d="M28.5 22.5a9 9 0 0 1-15.6 4.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".78"/>
-  <path d="M11.1 31.4l.6-6.6 6.4 1.6z" fill="#fff" opacity=".78"/>
+  <defs>
+    <linearGradient id="gv-bg" x1="4" y1="2" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#12b886"/>
+      <stop offset="0.55" stop-color="#17b8c9"/>
+      <stop offset="1" stop-color="#7c5cf0"/>
+    </linearGradient>
+    <radialGradient id="gv-gloss" cx="0.3" cy="0.1" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="40" height="40" rx="11" fill="url(#gv-bg)"/>
+  <rect width="40" height="40" rx="11" fill="url(#gv-gloss)"/>
+  <path d="M11.5 17.5a9 9 0 0 1 15.6-4.4" fill="none" stroke="#ffd93d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M28.9 8.6l-.6 6.6-6.4-1.6z" fill="#ffd93d"/>
+  <path d="M28.5 22.5a9 9 0 0 1-15.6 4.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M11.1 31.4l.6-6.6 6.4 1.6z" fill="#fff"/>
 </svg>

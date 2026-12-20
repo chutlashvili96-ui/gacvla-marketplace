@@ -41,7 +41,7 @@ export function AvatarForm({ name, url }: { name: string; url: string | null }) 
   }
 
   return (
-    <div className="mt-6 flex max-w-xl flex-wrap items-center gap-4 rounded-2xl p-5 ring-1 ring-line sm:p-7">
+    <div className="mt-6 flex max-w-xl flex-wrap items-center gap-4 rounded-[28px] p-5 surface sm:p-7">
       <Avatar name={name} url={url} className="size-20 text-3xl" />
       <div className="grid min-w-0 flex-1 gap-2">
         <input ref={inputRef} id="avatar-file" type="file" accept="image/*" className="sr-only"

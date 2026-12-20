@@ -15,9 +15,9 @@ export function StaticPage({ title, lead, sections, children }: { title: string;
           <h1 className="type-display text-[2.4rem] text-ink sm:text-[3.4rem]">{title}</h1>
           {lead && <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed text-slate sm:text-[19px]">{lead}</p>}
         </header>
-        <div className="mt-12 border-t border-line">
+        <div className="mt-10 grid gap-4">
           {sections.map((s) => (
-            <section key={s.heading} className="grid gap-3 border-b border-line py-8 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:gap-12 md:py-10">
+            <section key={s.heading} className="surface grid gap-3 rounded-[28px] p-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:gap-12 md:p-8">
               <h2 className="type-heading text-[1.15rem] text-ink">{s.heading}</h2>
               <div className="max-w-[62ch] space-y-3 text-[15.5px] leading-relaxed text-ink-soft">{s.body}</div>
             </section>

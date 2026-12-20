@@ -63,13 +63,13 @@ async function Inbox() {
       <BackButton fallbackHref={routes.account} />
       <h1 className="type-display mt-5 text-3xl text-ink sm:text-4xl">მიმოწერები</h1>
       {threads.length === 0 ? (
-        <div className="mt-8 grid place-items-center rounded-2xl p-10 text-center ring-1 ring-line">
+        <div className="mt-8 grid place-items-center rounded-[28px] p-10 text-center surface">
           <MessageCircle className="size-10 text-muted" aria-hidden="true" />
           <h2 className="mt-4 text-lg font-semibold text-ink">მიმოწერა ჯერ არ გაქვს</h2>
           <p className="mt-2 max-w-md text-sm text-slate">გახსენი განცხადება და დააჭირე „დაუკავშირდი“, რომ პირველი შეტყობინება გაგზავნო.</p>
         </div>
       ) : (
-        <ul className="mt-6 divide-y divide-line overflow-hidden rounded-2xl ring-1 ring-line">
+        <ul className="mt-6 divide-y divide-line overflow-hidden rounded-[28px] surface">
           {threads.map((t) => (
             <li key={t.id}>
               <Link href={`/messages/${t.id}`} className="flex items-center gap-3 p-4 hover:bg-mist">

@@ -33,7 +33,7 @@ const groups: Group[] = [
 function Row({ listing, showPrice }: { listing: MyListing; showPrice: boolean }) {
   const editable = ["draft", "active", "expired"].includes(listing.status) && !listing.removed_by_admin;
   return (
-    <li className="rounded-xl bg-paper p-4 ring-1 ring-line">
+    <li className="rounded-[28px] p-4 surface">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <Link href={routes.listing(listing.id)} className="break-words font-semibold text-ink hover:underline">{listing.title}</Link>

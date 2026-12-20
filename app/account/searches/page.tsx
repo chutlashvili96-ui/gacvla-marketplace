@@ -66,7 +66,7 @@ async function Content() {
       <section className="mt-6" aria-labelledby="new-title">
         <h2 id="new-title" className="type-heading text-xl text-ink">ახალი შესაბამისი განცხადებები{fresh ? ` (${fresh})` : ""}</h2>
         {noteRows.length ? (
-          <ul className="mt-3 divide-y divide-line rounded-2xl ring-1 ring-line">
+          <ul className="mt-3 divide-y divide-line rounded-[28px] surface">
             {noteRows.map((n) => {
               const title = Array.isArray(n.listings) ? n.listings[0]?.title : n.listings?.title;
               return (
@@ -83,7 +83,7 @@ async function Content() {
       <section className="mt-10" aria-labelledby="saved-title">
         <h2 id="saved-title" className="type-heading text-xl text-ink">შენი ძიებები</h2>
         {searches?.length ? (
-          <ul className="mt-3 divide-y divide-line rounded-2xl ring-1 ring-line">
+          <ul className="mt-3 divide-y divide-line rounded-[28px] surface">
             {(searches as SearchRow[]).map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
                 <Link href={href(s)} className="font-semibold text-ink underline underline-offset-4">{label(s) || "ძიება"}</Link>
@@ -92,7 +92,7 @@ async function Content() {
             ))}
           </ul>
         ) : (
-          <div className="mt-3 rounded-2xl bg-mist p-5 text-sm text-slate">
+          <div className="mt-3 rounded-[28px] surface-tint p-5 text-sm text-slate">
             ძიება ჯერ არ გაქვს შენახული. გახსენი ძიება, მიუთითე სიტყვა ან ფილტრი და დააჭირე „შეინახე ძიება“.
             <div className="mt-3"><Link href={routes.search} className={buttonClasses({ variant: "primary" })}>ძიებაზე გადასვლა</Link></div>
           </div>

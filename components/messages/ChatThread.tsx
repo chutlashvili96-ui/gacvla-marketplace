@@ -41,7 +41,7 @@ export function ChatThread({ conversationId, listingId, returnTo, messages, heig
       <ol className="flex-1 space-y-2 overflow-y-auto bg-mist p-4" aria-label="მიმოწერა" aria-live="polite">
         {messages.map((m) => (
           <li key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[82%] rounded-2xl px-3.5 py-2 ${m.mine ? "rounded-br-md bg-saperavi text-white" : "rounded-bl-md bg-paper text-ink ring-1 ring-line"}`}>
+            <div className={`max-w-[82%] rounded-[22px] px-3.5 py-2 ${m.mine ? "rounded-br-md bg-saperavi text-white" : "rounded-bl-md text-ink surface"}`}>
               <p className="whitespace-pre-wrap break-words text-[14.5px] leading-snug">{m.body}</p>
               <p className={`mt-1 text-right text-[10.5px] ${m.mine ? "text-white/75" : "text-muted"}`}>{m.time}{m.mine && (m.read ? " · ნანახია" : "")}</p>
             </div>
@@ -65,7 +65,7 @@ export function ChatThread({ conversationId, listingId, returnTo, messages, heig
           placeholder="დაწერე შეტყობინება…"
           className="max-h-32 min-h-11 flex-1 resize-none rounded-xl bg-mist px-3 py-2.5 text-sm text-ink outline-none ring-1 ring-line focus:ring-2 focus:ring-saperavi"
         />
-        <button type="submit" aria-label="გაგზავნა" className="grid size-11 shrink-0 place-items-center rounded-xl bg-saperavi text-white hover:bg-saperavi-deep">
+        <button type="submit" aria-label="გაგზავნა" className="glass-btn grid size-11 shrink-0 place-items-center rounded-xl">
           <Send className="size-5" aria-hidden="true" />
         </button>
       </form>

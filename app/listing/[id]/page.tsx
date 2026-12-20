@@ -79,10 +79,10 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
       <BackButton fallbackHref={routes.home} />
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
         {isLiveListing && !isOwner && <ViewCounter listingId={listing.id} />}
-        <article className="rounded-2xl p-6 ring-1 ring-line sm:p-8">
-          {(isOwner || user?.role === "admin") && hiddenByLaunchMode && <p className="mb-5 rounded-xl bg-mist p-4 text-sm text-slate">ეს განცხადება დროებით დამალულია — ფასიანი გაყიდვა მალე დაემატება.</p>}
+        <article className="rounded-[28px] p-6 surface sm:p-8">
+          {(isOwner || user?.role === "admin") && hiddenByLaunchMode && <p className="mb-5 rounded-[20px] surface-tint p-4 text-sm text-slate">ეს განცხადება დროებით დამალულია — ფასიანი გაყიდვა მალე დაემატება.</p>}
           {user?.role === "admin" && typeof query.pin === "string" && pinNotices[query.pin] && <p className="mb-5 rounded-xl bg-saperavi-tint p-4 text-sm font-semibold text-saperavi">{pinNotices[query.pin]}</p>}
-          {status !== "active" && <p className="mb-5 rounded-xl bg-mist p-4 text-sm font-semibold text-ink">{statusLabel(status, listing.type)}</p>}
+          {status !== "active" && <p className="mb-5 rounded-[20px] surface-tint p-4 text-sm font-semibold text-ink">{statusLabel(status, listing.type)}</p>}
           {listing.images.length ? <ListingGallery images={listing.images} title={listing.title} /> : <ListingMedia listing={listing} alt={listing.title} className="mb-6 rounded-xl" sizes="(min-width: 1024px) 60vw, 100vw" />}
           <p className="text-sm font-semibold text-saperavi">{t.listingTypes[listing.type]} · {t.categories[listing.category]}</p>
           {listing.number != null && <p className="mt-1 text-xs text-muted">განცხადება № {listing.number}</p>}
@@ -96,7 +96,7 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
             {listing.lat != null && listing.lng != null && !listing.coordsEstimated && <div className="mt-6"><h2 className="type-heading mb-3 text-lg text-ink">დაახლოებითი ადგილმდებარეობა</h2><ListingMap lat={listing.lat} lng={listing.lng} /></div>}
           </div>
         </article>
-        <aside id="contact" className="h-fit scroll-mt-24 rounded-2xl bg-mist p-6 sm:p-7">
+        <aside id="contact" className="h-fit scroll-mt-24 rounded-[28px] surface-tint p-6 sm:p-7">
           <p className="text-sm font-semibold text-ink">{listing.type === "free" ? t.listing.free : listing.type === "exchange" && !canSeePrice ? (listing.exchangeFor ? `${t.listing.exchange}: ${listing.exchangeFor}` : t.listing.exchange) : !canSeePrice ? t.listingTypes[listing.type] : listing.price == null ? t.listing.priceOnRequest : formatGel(listing.price)}</p>
           {canSeePrice && listing.negotiable && <p className="mt-1 text-xs text-slate">{t.listing.negotiable}</p>}
           {!isLiveListing ? <p className="mt-5 rounded-xl bg-paper p-4 text-sm leading-relaxed text-slate ring-1 ring-line">ეს სანიმუშო განცხადებაა. რეალური ყიდვა და მიმოწერა გამოჩნდება ბაზაში შენახულ განცხადებებზე.</p> : !user ? <Link href={routes.loginThen(`/listing/${listing.id}`)} className={`${buttonClasses({ variant: "primary" })} mt-5 w-full`}>შედი და დაუკავშირდი</Link> : isOwner || user.role === "admin" ? <div className="mt-5 space-y-3"><p className="text-sm text-slate">{isOwner ? "ეს შენი განცხადებაა." : "ადმინისტრატორის ხედი."}</p><Link href={routes.editListing(listing.id)} className={`${buttonClasses({ variant: "primary" })} w-full`}><Pencil className="size-4" aria-hidden="true" /> განცხადების რედაქტირება</Link>{isOwner && <Link href="/messages" className={`${buttonClasses({ variant: "secondary" })} w-full`}>მიმოწერები და მოთხოვნები</Link>}{isOwner && <ListingStatusControls listingId={listing.id} type={listing.type} status={status} removedByAdmin={listing.removedByAdmin} returnTo={`/listing/${listing.id}`} />}{!isOwner && <ListingStatusControls listingId={listing.id} type={listing.type} status={status} returnTo={`/listing/${listing.id}`} asAdmin />}{user?.role === "admin" && isLiveListing && status === "active" && !listing.removedByAdmin && <ListingPinControls listingId={listing.id} pinnedUntil={listing.pinnedUntil} />}</div> : (

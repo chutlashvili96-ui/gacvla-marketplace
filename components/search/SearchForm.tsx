@@ -111,10 +111,10 @@ export function SearchForm({
       <button
         type="submit"
         className={clsx(
-          "inline-flex shrink-0 items-center justify-center gap-2 bg-ink font-semibold text-white transition-colors hover:bg-ink-soft",
+          "glass-btn inline-flex shrink-0 items-center justify-center gap-2 font-semibold",
           hero
-            ? "h-14 rounded-[12px] px-8 text-[15px]"
-            : "m-1 rounded-[7px] px-3 text-[13px]",
+            ? "h-14 rounded-full px-8 text-[15px]"
+            : "m-1 rounded-full px-3 text-[13px]",
         )}
       >
         {hero ? t.search.submit : <Search className="size-4" aria-label={t.search.submit} />}
