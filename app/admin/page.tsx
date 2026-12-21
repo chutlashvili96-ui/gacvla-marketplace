@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AdminTiles } from "@/components/admin/AdminTiles";
 import { ArrowLeft, LayoutList, Flag, Mail, ReceiptText, ScrollText, Search, ShieldCheck, SlidersHorizontal, UserRound, UserRoundCheck, UserRoundX, Users } from "lucide-react";
 import { markContactHandled, resolveReport, resolveOrderReview, setUserSuspension } from "@/app/admin/actions";
 import { AdminSection } from "@/components/admin/AdminSection";
@@ -133,6 +134,18 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
 
       
 
+      <AdminTiles
+        initial={settingsNotice ? "settings" : filtering || Boolean(queryError) || params.updated === "1" ? "users" : reports.length > 0 ? "reports" : contactMessages.length > 0 ? "contact" : reviewOrders.length > 0 ? "orders" : "users"}
+        tiles={[
+          { id: "reports", label: "საჩივრები", value: reports.length, icon: <Flag className="size-5" />, rgb: "255 205 220", attention: reports.length > 0 },
+          { id: "contact", label: "შეტყობინებები", value: contactMessages.length, icon: <Mail className="size-5" />, rgb: "243 213 78", attention: contactMessages.length > 0 },
+          ...(reviewOrders.length > 0 ? [{ id: "orders", label: "შეკვეთები გადასახედად", value: reviewOrders.length, icon: <ReceiptText className="size-5" />, rgb: "255 190 150", attention: true }] : []),
+          { id: "users", label: t.adminPage.users, value: allProfiles.length, icon: <Users className="size-5" />, rgb: "154 233 228" },
+          { id: "settings", label: "პარამეტრები", value: "⚙", icon: <SlidersHorizontal className="size-5" />, rgb: "200 230 255" },
+          { id: "audit", label: "ქმედებების ჟურნალი", value: auditRows.length, icon: <ScrollText className="size-5" />, rgb: "217 210 255" },
+        ]}
+      />
+
       <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="სტატისტიკა">
         {stats.filter(([label]) => label !== "მომხმარებელი სულ").map(([label, value]) => (
           <div key={label} className="surface rounded-[22px] p-4">
@@ -142,7 +155,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
         ))}
       </section>
 
-      <div className="mt-8 space-y-4">
+      <div className="mt-6 space-y-4">
         <AdminSection id="reports" rgb="255 205 220" title="საჩივრები" icon={<Flag className="size-5" />} count={reports.length} attention={reports.length > 0} defaultOpen={reports.length > 0}>
           {reports.length === 0 ? (
             <p className="text-sm text-slate">ახალი საჩივარი არ არის.</p>
