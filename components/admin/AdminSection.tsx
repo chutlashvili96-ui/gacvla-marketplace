@@ -10,15 +10,17 @@ interface Props {
   /** The badge turns red: something is waiting for the admin. */
   attention?: boolean;
   defaultOpen?: boolean;
+  /** "r g b" colour of the icon chip. */
+  rgb?: string;
   children: ReactNode;
 }
 
 /** A section that folds open when its header is clicked (native <details>: works without JavaScript). */
-export function AdminSection({ id, title, icon, count, attention, defaultOpen, children }: Props) {
+export function AdminSection({ id, title, icon, count, attention, defaultOpen, rgb = "154 233 228", children }: Props) {
   return (
     <details id={id} open={defaultOpen} className="surface group scroll-mt-28 rounded-[28px]">
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-[28px] px-5 py-4 transition-colors hover:bg-white/50 group-open:rounded-b-none [&::-webkit-details-marker]:hidden">
-        <span className="grid size-9 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,#9ae9e4,#d9d2ff)] text-ink" aria-hidden="true">{icon}</span>
+        <span className="grid size-9 shrink-0 place-items-center rounded-2xl text-ink shadow-soft" style={{ background: `linear-gradient(135deg, rgb(${rgb}), rgb(${rgb} / 0.55))` }} aria-hidden="true">{icon}</span>
         <h2 className="min-w-0 flex-1 truncate font-bold text-ink">{title}</h2>
         {count !== undefined && (
           <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${attention ? "bg-danger-tint text-danger" : "bg-cloud text-slate"}`}>{count}</span>
