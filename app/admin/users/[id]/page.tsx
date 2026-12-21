@@ -77,7 +77,7 @@ async function AdminUserContent({
       </Link>
       <header className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="grid size-12 place-items-center rounded-2xl bg-saperavi-tint text-saperavi">
+          <span className="grid size-12 place-items-center rounded-3xl bg-white/70 text-ink shadow-soft">
             <UserRound className="size-6" aria-hidden="true" />
           </span>
           <div>
@@ -103,7 +103,7 @@ async function AdminUserContent({
 
       {profile && (
         <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
-          <section className="rounded-2xl p-5 ring-1 ring-line sm:p-6" aria-labelledby="profile-edit-title">
+          <section className="surface rounded-[28px] p-5 sm:p-6" aria-labelledby="profile-edit-title">
             <h2 id="profile-edit-title" className="type-heading text-xl text-ink">{t.adminPage.editProfile}</h2>
             <p className="mt-1 text-sm text-slate">{t.adminPage.emailReadOnly}</p>
             <dl className="mt-5 grid gap-3 border-b border-line pb-5 text-sm sm:grid-cols-2">
@@ -128,7 +128,7 @@ async function AdminUserContent({
           </section>
 
           <div className="space-y-6">
-            <section className="rounded-2xl p-5 ring-1 ring-line sm:p-6" aria-labelledby="contact-title">
+            <section className="surface rounded-[28px] p-5 sm:p-6" aria-labelledby="contact-title">
               <h2 id="contact-title" className="type-heading text-xl text-ink">{t.adminPage.contactDetails}</h2>
               <dl className="mt-4 space-y-3 text-sm">
                 <div><dt className="text-slate">{t.adminPage.user}</dt><dd className="mt-1 font-medium text-ink">{profile.full_name}</dd></div>
@@ -139,7 +139,7 @@ async function AdminUserContent({
               </dl>
             </section>
 
-            <section className="rounded-2xl bg-mist p-5 sm:p-6" aria-labelledby="password-reset-title">
+            <section className="surface-tint rounded-[28px] p-5 sm:p-6" aria-labelledby="password-reset-title">
               <h2 id="password-reset-title" className="type-heading flex items-center gap-2 text-xl text-ink"><KeyRound className="size-5" aria-hidden="true" />{t.adminPage.passwordReset}</h2>
               <p className="mt-2 text-sm text-slate">{t.adminPage.passwordNote}</p>
               <form action={sendManagedPasswordReset} className="mt-4">

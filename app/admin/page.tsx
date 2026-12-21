@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft, Flag, Mail, ReceiptText, ScrollText, Search, ShieldCheck, SlidersHorizontal, UserRound, UserRoundCheck, UserRoundX, Users } from "lucide-react";
+import { AdminTiles } from "@/components/admin/AdminTiles";
+import { ArrowLeft, LayoutList, Flag, Mail, ReceiptText, ScrollText, Search, ShieldCheck, SlidersHorizontal, UserRound, UserRoundCheck, UserRoundX, Users } from "lucide-react";
 import { markContactHandled, resolveReport, resolveOrderReview, setUserSuspension } from "@/app/admin/actions";
 import { AdminSection } from "@/components/admin/AdminSection";
 import { PlatformSettingsForm } from "@/components/admin/PlatformSettingsForm";
@@ -46,7 +47,7 @@ const auditLabels: Record<string, string> = {
 };
 
 const USERS_PER_PAGE = 25;
-const inputClass = "h-10 min-w-0 rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink ring-1 ring-line-strong outline-none focus:ring-2 focus:ring-saperavi";
+const inputClass = "h-10 min-w-0 rounded-full bg-white/80 px-4 text-sm text-ink ring-1 ring-white outline-none focus:ring-2 focus:ring-saperavi";
 const text = (v: string | string[] | undefined, max = 80) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export default function AdminPage({ searchParams }: PageProps<"/admin">) {
@@ -113,9 +114,9 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
       <Link href={routes.account} className="inline-flex items-center gap-2 text-sm font-semibold text-slate hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden="true" /> {t.adminPage.back}
       </Link>
-      <header className="mt-6 flex flex-wrap items-center justify-between gap-4">
+      <header className="surface mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[32px] bg-[linear-gradient(135deg,rgb(154_233_228/0.45),rgb(217_210_255/0.45))] p-5 sm:p-7">
         <div className="flex items-center gap-3">
-          <span className="grid size-12 place-items-center rounded-2xl bg-saperavi-tint text-saperavi">
+          <span className="grid size-14 place-items-center rounded-3xl bg-white/70 text-ink shadow-soft">
             <ShieldCheck className="size-6" aria-hidden="true" />
           </span>
           <div>
@@ -131,9 +132,17 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
       {settingsNotice === "saved" && <div className="mt-6"><FormMessage tone="success">პარამეტრები შენახულია.</FormMessage></div>}
       {settingsNotice && settingsNotice !== "saved" && <div className="mt-6"><FormMessage tone="error">{settingsNotice === "setup" ? "ჯერ გაუშვი supabase/migrations/0007_launch_mode.sql Supabase-ში." : settingsNotice === "invalid" ? "მონიშნე მინიმუმ ერთი ტიპი; გადახდებისთვის „იყიდება“ აუცილებელია." : "პარამეტრები ვერ შეინახა."}</FormMessage></div>}
 
-      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6" aria-label="სტატისტიკა">
+      <AdminTiles tiles={[
+        { id: "reports", label: "საჩივრები", value: reports.length, icon: <Flag className="size-5" />, rgb: "255 205 220", attention: reports.length > 0 },
+        { id: "contact", label: "შეტყობინებები", value: contactMessages.length, icon: <Mail className="size-5" />, rgb: "243 213 78", attention: contactMessages.length > 0 },
+        { id: "users", label: t.adminPage.users, value: allProfiles.length, icon: <Users className="size-5" />, rgb: "154 233 228" },
+        { id: "listings", label: "განცხადებების ცხრილი", value: "↗", icon: <LayoutList className="size-5" />, rgb: "217 210 255", href: routes.adminListings },
+        { id: "settings", label: "პარამეტრები", value: "⚙", icon: <SlidersHorizontal className="size-5" />, rgb: "200 230 255" },
+      ]} />
+
+      <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="სტატისტიკა">
         {stats.map(([label, value]) => (
-          <div key={label} className="rounded-2xl p-4 ring-1 ring-line">
+          <div key={label} className="surface rounded-[22px] p-4">
             <p className="text-2xl font-bold text-ink">{value ?? "—"}</p>
             <p className="mt-1 text-xs text-slate">{label}</p>
           </div>
@@ -220,9 +229,9 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
           ) : shownProfiles.length === 0 ? (
             <p className="mt-5 text-sm text-slate">{filtering ? "ასეთი მომხმარებელი ვერ მოიძებნა." : t.adminPage.empty}</p>
           ) : (
-            <div className="mt-5 overflow-x-auto rounded-xl ring-1 ring-line">
+            <div className="mt-5 overflow-x-auto rounded-[22px] bg-white/60 ring-1 ring-white/80">
               <table className="w-full min-w-[860px] text-left text-sm">
-                <thead className="bg-mist text-xs uppercase tracking-wide text-slate">
+                <thead className="bg-white/60 text-xs uppercase tracking-wide text-slate">
                   <tr>
                     <th scope="col" className="px-4 py-3">{t.adminPage.user}</th>
                     <th scope="col" className="px-4 py-3">{t.adminPage.phone}</th>
@@ -233,9 +242,9 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                     <th scope="col" className="px-4 py-3">{t.adminPage.action}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
+                <tbody className="divide-y divide-white/70">
                   {shownProfiles.map((profile) => (
-                    <tr key={profile.id} className="bg-paper align-middle">
+                    <tr key={profile.id} className="align-middle transition-colors hover:bg-white/60">
                       <td className="px-4 py-3">
                         <Link href={routes.adminUser(profile.id)} className="font-semibold text-ink hover:text-saperavi hover:underline">{profile.full_name}</Link>
                         <p className="mt-0.5 text-xs text-slate">{profile.email ?? "—"}</p>
