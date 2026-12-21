@@ -124,7 +124,6 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
             <p className="text-sm text-slate">{waiting ? `დამუშავებას ელოდება: ${waiting}` : "დასამუშავებელი არაფერია"}</p>
           </div>
         </div>
-        <Link href={routes.adminListings} target="_blank" className={buttonClasses({ variant: "primary" })}>განცხადებების ცხრილი ↗</Link>
       </header>
 
       {params.updated === "1" && <div className="mt-6"><FormMessage tone="success">{t.adminPage.updated}</FormMessage></div>}
@@ -141,7 +140,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
       ]} />
 
       <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="სტატისტიკა">
-        {stats.map(([label, value]) => (
+        {stats.filter(([label]) => label !== "მომხმარებელი სულ").map(([label, value]) => (
           <div key={label} className="surface rounded-[22px] p-4">
             <p className="text-2xl font-bold text-ink">{value ?? "—"}</p>
             <p className="mt-1 text-xs text-slate">{label}</p>
