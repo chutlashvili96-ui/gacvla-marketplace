@@ -24,7 +24,7 @@ export function ListingPinControls({ listingId, pinnedUntil }: { listingId: stri
           {pinnedUntil ? "ვადის განახლება" : "აპინვა"}
         </button>
         {pinnedUntil && (
-          <button type="submit" name="unpin" value="1" className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-sell ring-1 ring-sell/40 hover:bg-sell-tint">
+          <button type="submit" name="unpin" value="1" className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-[13px] font-semibold glass-btn glass-btn-red">
             <PinOff className="size-3.5" aria-hidden="true" />
             მოხსნა
           </button>

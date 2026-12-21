@@ -35,10 +35,10 @@ function StatusButton({ listingId, status, returnTo, asAdmin, label, tone, confi
   tone: "primary" | "neutral" | "danger"; confirm?: string;
 }) {
   const toneClass = tone === "primary"
-    ? "bg-ink text-white hover:bg-ink-soft"
+    ? "glass-btn"
     : tone === "danger"
-      ? "text-sell ring-1 ring-sell/40 hover:bg-sell-tint"
-      : "bg-paper text-ink ring-1 ring-line-strong hover:bg-mist";
+      ? "glass-btn glass-btn-red"
+      : "glass-btn glass-btn-white";
   return (
     <form action={changeListingStatus}>
       <input type="hidden" name="listingId" value={listingId} />

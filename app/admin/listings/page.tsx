@@ -21,10 +21,10 @@ export const metadata: Metadata = { title: "განცხადებები
 
 const dateFmt = new Intl.DateTimeFormat("ka-GE", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Tbilisi" });
 
-const controlClass = "h-7 w-full min-w-20 border border-line-strong bg-paper px-1.5 text-xs font-normal normal-case text-ink outline-none focus:border-saperavi";
-const headClass = "border-b border-r border-line-strong bg-mist px-2 py-1.5 text-left font-bold text-ink";
-const filterClass = "border-b border-r border-line-strong bg-mist p-1 align-top";
-const cellClass = "border-b border-r border-line px-2 py-1 whitespace-nowrap";
+const controlClass = "h-8 w-full min-w-20 rounded-full bg-white/85 px-2.5 text-xs font-normal normal-case text-ink outline-none ring-1 ring-white focus:ring-2 focus:ring-saperavi";
+const headClass = "border-b border-white/80 bg-[#e9f6f3]/90 px-3 py-2.5 text-left font-bold text-ink backdrop-blur";
+const filterClass = "border-b border-white/80 bg-[#f1eefc]/90 p-1.5 align-top backdrop-blur";
+const cellClass = "border-b border-white/70 px-3 py-2 whitespace-nowrap";
 
 const headings = ["№", "განცხადება", "კატეგორია", "მომხმარებელი", "ელ-ფოსტა", "ტელეფონი", "ტიპი", "სტატუსი", "ქალაქი", "უბანი", "მდგომარეობა", "ფასი", "ფოტო", "ნახვა", "დაემატა"];
 
@@ -43,7 +43,7 @@ function Input({ name, label, value, type = "text", placeholder }: { name: strin
 
 /** A full-window sheet, opened in its own tab from the admin panel: it covers the site header and footer. */
 function Sheet({ children }: { children: React.ReactNode }) {
-  return <div className="fixed inset-0 z-[1500] flex flex-col bg-paper text-xs text-ink">{children}</div>;
+  return <div className="fixed inset-0 z-[1500] flex flex-col bg-[linear-gradient(135deg,#e3f7f4,#f5f3ff_50%,#fff6dc)] p-2 text-[13px] text-ink sm:p-3">{children}</div>;
 }
 
 export default function AdminListingsPage({ searchParams }: PageProps<"/admin/listings">) {
@@ -78,7 +78,7 @@ async function Register({ searchParams }: { searchParams: PageProps<"/admin/list
 
   return (
     <Sheet>
-      <div className="flex flex-wrap items-center gap-3 border-b border-line px-3 py-1.5">
+      <div className="flex flex-wrap items-center gap-3 px-3 py-1.5 empty:hidden">
         <form id={DELETE_FORM_ID} action={deleteListings}>
           <input type="hidden" name="returnQuery" value={registerQuery(filters, page)} />
           <DeleteSelectedButton key={rows.map((r) => r.id).join()} />
@@ -89,10 +89,10 @@ async function Register({ searchParams }: { searchParams: PageProps<"/admin/list
         {params.failed === "1" && <p className="text-danger" role="alert">წაშლა ვერ შესრულდა. გადაამოწმე, გაშვებულია თუ არა 0030 მიგრაცია.</p>}
       </div>
       {/* A plain GET form: every filtered view has its own address. The key resets the fields when the address changes. */}
-      <form key={registerQuery(filters, 1)} action={routes.adminListings} className="flex min-h-0 flex-1 flex-col">
+      <form key={registerQuery(filters, 1)} action={routes.adminListings} className="surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px]">
         {filters.owner_id && <input type="hidden" name="owner_id" value={filters.owner_id} />}
-        <header className="flex flex-wrap items-center gap-2 border-b border-line-strong px-3 py-2">
-          <h1 className="mr-auto text-sm font-bold">განცხადებები{ownerName ? `: ${ownerName}` : ""} <span className="font-normal text-slate">(სულ: {total})</span></h1>
+        <header className="flex flex-wrap items-center gap-2 border-b border-white/80 px-4 py-3">
+          <h1 className="mr-auto text-base font-bold">განცხადებები{ownerName ? `: ${ownerName}` : ""} <span className="font-normal text-slate">(სულ: {total})</span></h1>
           <div className="w-36"><Choice name="flag" label="მოდერაცია" value={filters.flag} all="მოდერაცია: ყველა" options={[["removed_by_admin", "ადმინის წაშლილი"], ["owner_suspended", "შეჩერებული მომხმარებლის"]]} /></div>
           <div className="w-32"><Choice name="sort" label="დალაგება" value={filters.sort} options={Object.entries(sortLabels)} all={null} /></div>
           <Button type="submit" size="sm">გაფილტვრა</Button>
@@ -134,7 +134,7 @@ async function Register({ searchParams }: { searchParams: PageProps<"/admin/list
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="even:bg-mist/50 hover:bg-saperavi-tint has-[input:checked]:bg-saperavi-tint">
+                <tr key={r.id} className="transition-colors hover:bg-white/70 has-[input:checked]:bg-[#9ae9e4]/40">
                   <td className={`${cellClass} text-center`}><SelectRow id={r.id} number={r.listing_no} /></td>
                   <td className={`${cellClass} text-right font-bold`}>{r.listing_no}</td>
                   <td className={cellClass}>
@@ -170,7 +170,7 @@ async function Register({ searchParams }: { searchParams: PageProps<"/admin/list
       </form>
 
       {pages > 1 && rows.length > 0 && (
-        <nav className="flex items-center justify-center gap-3 border-t border-line-strong bg-mist px-3 py-1.5" aria-label="გვერდები">
+        <nav className="flex items-center justify-center gap-3 border-t border-white/80 bg-white/50 px-3 py-2" aria-label="გვერდები">
           {page > 1 ? <Link href={pageHref(page - 1)} className={buttonClasses({ variant: "secondary", size: "sm" })}>წინა</Link> : null}
           <span className="text-slate">{page} / {pages}</span>
           {page < pages ? <Link href={pageHref(page + 1)} className={buttonClasses({ variant: "secondary", size: "sm" })}>შემდეგი</Link> : null}

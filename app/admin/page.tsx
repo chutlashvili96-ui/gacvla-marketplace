@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft, Flag, Mail, ReceiptText, ScrollText, Search, ShieldCheck, SlidersHorizontal, UserRound, UserRoundCheck, UserRoundX, Users } from "lucide-react";
+import { AdminTiles } from "@/components/admin/AdminTiles";
+import { ArrowLeft, LayoutList, Flag, Mail, ReceiptText, ScrollText, Search, ShieldCheck, SlidersHorizontal, UserRound, UserRoundCheck, UserRoundX, Users } from "lucide-react";
 import { markContactHandled, resolveReport, resolveOrderReview, setUserSuspension } from "@/app/admin/actions";
 import { AdminSection } from "@/components/admin/AdminSection";
 import { PlatformSettingsForm } from "@/components/admin/PlatformSettingsForm";
@@ -46,7 +47,7 @@ const auditLabels: Record<string, string> = {
 };
 
 const USERS_PER_PAGE = 25;
-const inputClass = "h-10 min-w-0 rounded-[var(--radius-control)] bg-paper px-3 text-sm text-ink ring-1 ring-line-strong outline-none focus:ring-2 focus:ring-saperavi";
+const inputClass = "h-10 min-w-0 rounded-full bg-white/80 px-4 text-sm text-ink ring-1 ring-white outline-none focus:ring-2 focus:ring-saperavi";
 const text = (v: string | string[] | undefined, max = 80) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export default function AdminPage({ searchParams }: PageProps<"/admin">) {
@@ -113,9 +114,9 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
       <Link href={routes.account} className="inline-flex items-center gap-2 text-sm font-semibold text-slate hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden="true" /> {t.adminPage.back}
       </Link>
-      <header className="mt-6 flex flex-wrap items-center justify-between gap-4">
+      <header className="surface mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[32px] bg-[linear-gradient(135deg,rgb(154_233_228/0.45),rgb(217_210_255/0.45))] p-5 sm:p-7">
         <div className="flex items-center gap-3">
-          <span className="grid size-12 place-items-center rounded-2xl bg-saperavi-tint text-saperavi">
+          <span className="grid size-14 place-items-center rounded-3xl bg-white/70 text-ink shadow-soft">
             <ShieldCheck className="size-6" aria-hidden="true" />
           </span>
           <div>
@@ -123,7 +124,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
             <p className="text-sm text-slate">{waiting ? `დამუშავებას ელოდება: ${waiting}` : "დასამუშავებელი არაფერია"}</p>
           </div>
         </div>
-        <Link href={routes.adminListings} target="_blank" className={buttonClasses({ variant: "primary" })}>განცხადებების ცხრილი ↗</Link>
+        <Link href={routes.adminListings} target="_blank" className={`${buttonClasses({ variant: "primary" })} gap-2`}><LayoutList className="size-4" aria-hidden="true" /> განცხადებების ცხრილი ↗</Link>
       </header>
 
       {params.updated === "1" && <div className="mt-6"><FormMessage tone="success">{t.adminPage.updated}</FormMessage></div>}
@@ -131,17 +132,31 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
       {settingsNotice === "saved" && <div className="mt-6"><FormMessage tone="success">პარამეტრები შენახულია.</FormMessage></div>}
       {settingsNotice && settingsNotice !== "saved" && <div className="mt-6"><FormMessage tone="error">{settingsNotice === "setup" ? "ჯერ გაუშვი supabase/migrations/0007_launch_mode.sql Supabase-ში." : settingsNotice === "invalid" ? "მონიშნე მინიმუმ ერთი ტიპი; გადახდებისთვის „იყიდება“ აუცილებელია." : "პარამეტრები ვერ შეინახა."}</FormMessage></div>}
 
-      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6" aria-label="სტატისტიკა">
-        {stats.map(([label, value]) => (
-          <div key={label} className="rounded-2xl p-4 ring-1 ring-line">
+      
+
+      <AdminTiles
+        initial={settingsNotice ? "settings" : filtering || Boolean(queryError) || params.updated === "1" ? "users" : reports.length > 0 ? "reports" : contactMessages.length > 0 ? "contact" : reviewOrders.length > 0 ? "orders" : "users"}
+        tiles={[
+          { id: "reports", label: "საჩივრები", value: reports.length, icon: <Flag className="size-5" />, rgb: "255 205 220", attention: reports.length > 0 },
+          { id: "contact", label: "შეტყობინებები", value: contactMessages.length, icon: <Mail className="size-5" />, rgb: "243 213 78", attention: contactMessages.length > 0 },
+          ...(reviewOrders.length > 0 ? [{ id: "orders", label: "შეკვეთები გადასახედად", value: reviewOrders.length, icon: <ReceiptText className="size-5" />, rgb: "255 190 150", attention: true }] : []),
+          { id: "users", label: t.adminPage.users, value: allProfiles.length, icon: <Users className="size-5" />, rgb: "154 233 228" },
+          { id: "settings", label: "პარამეტრები", value: "⚙", icon: <SlidersHorizontal className="size-5" />, rgb: "200 230 255" },
+          { id: "audit", label: "ქმედებების ჟურნალი", value: auditRows.length, icon: <ScrollText className="size-5" />, rgb: "217 210 255" },
+        ]}
+      />
+
+      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="სტატისტიკა">
+        {stats.filter(([label]) => label !== "მომხმარებელი სულ").map(([label, value]) => (
+          <div key={label} className="surface rounded-[22px] p-4">
             <p className="text-2xl font-bold text-ink">{value ?? "—"}</p>
             <p className="mt-1 text-xs text-slate">{label}</p>
           </div>
         ))}
       </section>
 
-      <div className="mt-8 space-y-4">
-        <AdminSection id="reports" title="საჩივრები" icon={<Flag className="size-5" />} count={reports.length} attention={reports.length > 0} defaultOpen={reports.length > 0}>
+      <div className="mt-6 space-y-4">
+        <AdminSection id="reports" rgb="255 205 220" title="საჩივრები" icon={<Flag className="size-5" />} count={reports.length} attention={reports.length > 0} defaultOpen={reports.length > 0}>
           {reports.length === 0 ? (
             <p className="text-sm text-slate">ახალი საჩივარი არ არის.</p>
           ) : (
@@ -157,8 +172,8 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                     <input type="hidden" name="reportId" value={r.id} />
                     <input name="note" maxLength={500} placeholder="შენიშვნა (არასავალდებულო)" className={`${inputClass} flex-1`} />
                     <button name="action" value="dismiss" className={buttonClasses({ variant: "secondary", size: "sm" })} type="submit">უარყოფა</button>
-                    {r.listing_id && <button name="action" value="remove_listing" className={buttonClasses({ variant: "secondary", size: "sm" })} type="submit">განცხადების წაშლა</button>}
-                    <button name="action" value="suspend_user" className={buttonClasses({ variant: "secondary", size: "sm" })} type="submit">მომხმარებლის შეჩერება</button>
+                    {r.listing_id && <button name="action" value="remove_listing" className={`${buttonClasses({ variant: "secondary", size: "sm" })} glass-btn-red`} type="submit">განცხადების წაშლა</button>}
+                    <button name="action" value="suspend_user" className={`${buttonClasses({ variant: "secondary", size: "sm" })} glass-btn-red`} type="submit">მომხმარებლის შეჩერება</button>
                   </form>
                 </li>
               ))}
@@ -166,7 +181,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
           )}
         </AdminSection>
 
-        <AdminSection id="contact" title="შეტყობინებები საკონტაქტო ფორმიდან" icon={<Mail className="size-5" />} count={contactMessages.length} attention={contactMessages.length > 0} defaultOpen={contactMessages.length > 0}>
+        <AdminSection id="contact" rgb="243 213 78" title="შეტყობინებები საკონტაქტო ფორმიდან" icon={<Mail className="size-5" />} count={contactMessages.length} attention={contactMessages.length > 0} defaultOpen={contactMessages.length > 0}>
           {contactMessages.length === 0 ? (
             <p className="text-sm text-slate">ახალი შეტყობინება არ არის.</p>
           ) : (
@@ -186,7 +201,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
         </AdminSection>
 
         {reviewOrders.length > 0 && (
-          <AdminSection id="orders" title="შეკვეთები ხელით გადასახედად" icon={<ReceiptText className="size-5" />} count={reviewOrders.length} attention defaultOpen>
+          <AdminSection id="orders" rgb="243 213 78" title="შეკვეთები ხელით გადასახედად" icon={<ReceiptText className="size-5" />} count={reviewOrders.length} attention defaultOpen>
             <p className="text-sm text-slate">მაგ.: დაგვიანებული გადახდა უკვე სხვაზე გაცემულ ნივთზე, ან ნაწილობრივი დაბრუნება გადარიცხვის შემდეგ.</p>
             <ul className="mt-3 divide-y divide-line text-sm">
               {reviewOrders.map((order) => (
@@ -199,7 +214,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
           </AdminSection>
         )}
 
-        <AdminSection id="users" title={t.adminPage.users} icon={<Users className="size-5" />} count={filtering ? `${profiles.length} / ${allProfiles.length}` : allProfiles.length} defaultOpen={filtering || Boolean(queryError) || params.updated === "1"}>
+        <AdminSection id="users" rgb="154 233 228" title={t.adminPage.users} icon={<Users className="size-5" />} count={filtering ? `${profiles.length} / ${allProfiles.length}` : allProfiles.length} defaultOpen={filtering || Boolean(queryError) || params.updated === "1"}>
           <form action={routes.admin} className="flex flex-wrap items-end gap-3">
             <label className="min-w-48 flex-1 text-xs font-semibold text-slate">
               <span className="mb-1 block">ძებნა (სახელი, ელ-ფოსტა, ტელეფონი)</span>
@@ -220,9 +235,9 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
           ) : shownProfiles.length === 0 ? (
             <p className="mt-5 text-sm text-slate">{filtering ? "ასეთი მომხმარებელი ვერ მოიძებნა." : t.adminPage.empty}</p>
           ) : (
-            <div className="mt-5 overflow-x-auto rounded-xl ring-1 ring-line">
+            <div className="mt-5 overflow-x-auto rounded-[22px] bg-white/60 ring-1 ring-white/80">
               <table className="w-full min-w-[860px] text-left text-sm">
-                <thead className="bg-mist text-xs uppercase tracking-wide text-slate">
+                <thead className="bg-white/60 text-xs uppercase tracking-wide text-slate">
                   <tr>
                     <th scope="col" className="px-4 py-3">{t.adminPage.user}</th>
                     <th scope="col" className="px-4 py-3">{t.adminPage.phone}</th>
@@ -233,9 +248,9 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                     <th scope="col" className="px-4 py-3">{t.adminPage.action}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
+                <tbody className="divide-y divide-white/70">
                   {shownProfiles.map((profile) => (
-                    <tr key={profile.id} className="bg-paper align-middle">
+                    <tr key={profile.id} className="align-middle transition-colors hover:bg-white/60">
                       <td className="px-4 py-3">
                         <Link href={routes.adminUser(profile.id)} className="font-semibold text-ink hover:text-saperavi hover:underline">{profile.full_name}</Link>
                         <p className="mt-0.5 text-xs text-slate">{profile.email ?? "—"}</p>
@@ -280,11 +295,11 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
           )}
         </AdminSection>
 
-        <AdminSection id="settings" title="პლატფორმის პარამეტრები" icon={<SlidersHorizontal className="size-5" />} defaultOpen={Boolean(settingsNotice)}>
+        <AdminSection id="settings" rgb="200 230 255" title="პლატფორმის პარამეტრები" icon={<SlidersHorizontal className="size-5" />} defaultOpen={Boolean(settingsNotice)}>
           <PlatformSettingsForm settings={settings} />
         </AdminSection>
 
-        <AdminSection id="audit" title="ადმინისტრატორების ქმედებების ჟურნალი" icon={<ScrollText className="size-5" />} count={auditRows.length}>
+        <AdminSection id="audit" rgb="217 210 255" title="ადმინისტრატორების ქმედებების ჟურნალი" icon={<ScrollText className="size-5" />} count={auditRows.length}>
           {auditRows.length === 0 ? (
             <p className="text-sm text-slate">ჩანაწერი ჯერ არ არის.</p>
           ) : (
