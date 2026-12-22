@@ -1,5 +1,6 @@
 import { ChatThread, type ChatMessage } from "@/components/messages/ChatThread";
 import { DealPanel, type DealStatus } from "@/components/messages/DealPanel";
+import { ChatModal } from "@/components/messages/ChatModal";
 import { FormMessage } from "@/components/auth/fields";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -12,7 +13,7 @@ interface ListingChatProps {
 }
 
 /**
- * Chat with the owner shown right on the listing page: existing conversation (if any),
+ * Chat with the owner, opened in a pop-up from a button on the listing page: existing conversation (if any),
  * the exchange / giveaway steps, and a box that starts the conversation with the first message.
  */
 export async function ListingChat({ listing, userId, notice }: ListingChatProps) {
@@ -50,10 +51,12 @@ export async function ListingChat({ listing, userId, notice }: ListingChatProps)
 
   const returnTo = `/listing/${listing.id}`;
   return (
-    <div className="mt-5">
-      {notice && <div className="mb-3"><FormMessage tone="error">{notice}</FormMessage></div>}
-      {conversation && <DealPanel conversationId={conversation.id} returnTo={returnTo} role="taker" listing={listing} deal={deal} offerable={offerable} />}
-      <ChatThread conversationId={conversation?.id} listingId={listing.id} returnTo={returnTo} messages={rows} heightClass="h-[420px]" />
-    </div>
+    <ChatModal label={conversation ? "ჩატის გახსნა" : "მიწერე მფლობელს"} title={listing.title} hasNotice={Boolean(notice)}>
+      <div className="mt-4">
+        {notice && <div className="mb-3"><FormMessage tone="error">{notice}</FormMessage></div>}
+        {conversation && <DealPanel conversationId={conversation.id} returnTo={returnTo} role="taker" listing={listing} deal={deal} offerable={offerable} />}
+        <ChatThread conversationId={conversation?.id} listingId={listing.id} returnTo={returnTo} messages={rows} heightClass="h-[min(420px,55dvh)]" />
+      </div>
+    </ChatModal>
   );
 }
