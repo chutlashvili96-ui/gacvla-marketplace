@@ -396,3 +396,33 @@ body::before {
   border: 1px solid rgb(255 255 255 / 0.7);
   box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.8);
 }
+
+/*
+ * Phones and tablets: lighter rendering. backdrop-filter, big blurred blobs, filter:blur keyframes and
+ * infinite animations are what makes pages janky on mobile GPUs, so glass becomes a plain translucent
+ * layer (same look, no live blur) and decorative motion stops. Desktop keeps the full effect.
+ */
+@media (max-width: 1023px), (pointer: coarse) {
+  .surface, .surface-tint, .glass-card, .glass-btn, .glass-panel, .nav-glass, .glass-orb,
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .surface { background: rgb(255 255 255 / 0.9); }
+  .surface-tint { background: linear-gradient(160deg, rgb(214 246 243), rgb(236 233 255)); }
+  .glass-card { background: rgb(255 255 255 / 0.92); }
+  .glass-panel { background: rgb(var(--glass, 255 255 255) / 0.94); animation: none; }
+  /* Decorative motion off: static colour instead of morphing blurred blobs. */
+  .liquid-blob, .glass-orb { display: none; }
+  .hero-wash, .hero-float { animation: none; }
+  .glass-btn, .glass-btn:hover { transition: none; transform: none; filter: none; }
+  .glass-item { transition: none; }
+  /* Scroll-driven tile and reveal effects without blur or 3D tilt. */
+  @keyframes tile-focus {
+    0%, 100% { transform: scale(0.94); opacity: 0.75; }
+    50% { transform: scale(1); opacity: 1; }
+  }
+  .reveal { animation: none !important; opacity: 1 !important; transform: none !important; }
+  /* No page cross-fade on phones. */
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
