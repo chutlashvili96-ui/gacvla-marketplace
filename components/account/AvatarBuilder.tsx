@@ -8,14 +8,28 @@ import { AVATAR_KEYS, AVATAR_PARTS, defaultAvatar, encodeAvatar, parseAvatar, pa
 /** Cartoon avatar maker: pick each part, see the animated preview, save. */
 export function AvatarBuilder({ current }: { current: string | null }) {
   const [cfg, setCfg] = useState<AvatarConfig>(() => parseAvatar(current) ?? defaultAvatar);
+  const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const set = (k: AvatarKey, v: number) => setCfg((c) => ({ ...c, [k]: v }));
   const random = () => setCfg(Object.fromEntries(AVATAR_KEYS.map((k) => [k, Math.floor(Math.random() * partSize(k))])) as AvatarConfig);
 
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="glass-btn glass-btn-white mt-4 inline-flex h-11 items-center rounded-full px-5 text-[14px] font-semibold">
+        შექმენი შენი ავატარი
+      </button>
+    );
+  }
+
   return (
-    <div className="mt-6 max-w-xl rounded-[28px] p-5 surface sm:p-7">
-      <h2 className="type-heading text-lg text-ink">შექმენი შენი ავატარი</h2>
-      <p className="mt-1 text-[13px] text-muted">ანიმაციური პერსონაჟი ფოტოს ნაცვლად — აირჩიე ნაწილები და შეინახე.</p>
+    <div className="mt-4 max-w-xl rounded-[28px] p-5 surface sm:p-7">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="type-heading text-lg text-ink">შექმენი შენი ავატარი</h2>
+          <p className="mt-1 text-[13px] text-muted">ანიმაციური პერსონაჟი ფოტოს ნაცვლად — აირჩიე ნაწილები და შეინახე.</p>
+        </div>
+        <button type="button" onClick={() => setOpen(false)} className="text-sm font-semibold text-slate underline underline-offset-4">დახურვა</button>
+      </div>
       <div className="mt-4 flex flex-wrap items-start gap-5">
         <AvatarArt config={cfg} className="size-28" />
         <div className="grid min-w-0 flex-1 gap-3">
