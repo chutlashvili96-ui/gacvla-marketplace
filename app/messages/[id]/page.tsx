@@ -31,7 +31,7 @@ async function MessageThreadContent({ params, searchParams }: PageProps<"/messag
   if (!supabase) redirect(routes.account);
   const [{ data: conversation }, { data: messages }] = await Promise.all([
     supabase.from("conversations").select("id,listing_id,buyer_id,seller_id").eq("id", id).maybeSingle(),
-    supabase.from("messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id", id).order("created_at", { ascending: true }).limit(300),
+    supabase.from("messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id", id).order("created_at", { ascending: false }).limit(300),
   ]);
   if (!conversation || (conversation.buyer_id !== user.id && conversation.seller_id !== user.id)) notFound();
   const otherId = conversation.buyer_id === user.id ? conversation.seller_id : conversation.buyer_id;
@@ -58,7 +58,7 @@ async function MessageThreadContent({ params, searchParams }: PageProps<"/messag
   await supabase.from("messages").update({ read_at: new Date().toISOString() })
     .eq("conversation_id", id).neq("sender_id", user.id).is("read_at", null);
 
-  const rows = ((messages ?? []) as MessageRow[]).map<ChatMessage>((m) => ({
+  const rows = ((messages ?? []) as MessageRow[]).toReversed().map<ChatMessage>((m) => ({
     id: m.id, mine: m.sender_id === user.id, body: m.body, time: timeFmt.format(new Date(m.created_at)), read: Boolean(m.read_at),
   }));
   const error = typeof query.error === "string" ? (query.error === "limit" ? "ძალიან ბევრ შეტყობინებას აგზავნი. ცოტა ხანში სცადე." : query.error === "blocked" ? "ამ მომხმარებელთან მიმოწერა შეუძლებელია." : "შეტყობინების გაგზავნა ვერ მოხერხდა. სცადე თავიდან.") : "";

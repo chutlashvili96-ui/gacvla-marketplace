@@ -13,6 +13,7 @@ import { NavigationTracker } from "@/components/layout/NavigationTracker";
 import { defaultLocale } from "@/lib/i18n";
 import { getSiteDictionary } from "@/lib/i18n/site";
 import { getPlatformSettings } from "@/lib/platform-settings";
+import { indexingAllowed } from "@/lib/site-url";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gacvla-marketplace.vercel.app";
 
@@ -26,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: t.footer.blurb,
     applicationName: t.brand.name,
+    ...(indexingAllowed() ? {} : { robots: { index: false, follow: false } }),
     openGraph: { siteName: t.brand.name, locale: "ka_GE", type: "website" },
     icons: { apple: "/icons/icon-180.png" },
     appleWebApp: { capable: true, title: t.brand.name, statusBarStyle: "default" },
