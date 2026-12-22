@@ -1,5 +1,5 @@
 import "server-only";
-import { ApiError, GoogleGenAI, type Part, type Schema } from "@google/genai";
+import { ApiError, GoogleGenAI, type Part, type Schema, type ThinkingLevel } from "@google/genai";
 
 /**
  * The only place that talks to Google Gemini. Runs on the server; the key comes from
@@ -15,6 +15,9 @@ const TOTAL_TIMEOUT_MS = 22_000;
 const RETRY_DELAYS_MS = [700, 1500];
 /** One try of the main model may take at most this long; after that the fallback model gets the remaining time. */
 const ATTEMPT_TIMEOUT_MS = 10_000;
+
+/** Models that answered 400 to a thinking setting: they are called without it from then on (until the server restarts). */
+const noThinkingConfig = new Set<string>();
 
 export type AiErrorCode = "not_configured" | "quota" | "timeout" | "failed";
 
@@ -73,10 +76,13 @@ export async function generateJson(opts: { system: string; parts: Part[]; schema
   const signal = AbortSignal.timeout(TOTAL_TIMEOUT_MS);
 
   const call = async (model: string, capped: boolean): Promise<string> => {
-    const response = await ai.models.generateContent({
+    // Short chat answers do not need long "thinking": minimal thinking makes them much faster.
+    const useThinking = Boolean(opts.fast) && !noThinkingConfig.has(model);
+    const request = (withThinking: boolean) => ai.models.generateContent({
       model,
       contents: [{ role: "user", parts: opts.parts }],
       config: {
+        ...(withThinking ? { thinkingConfig: { thinkingLevel: "MINIMAL" as ThinkingLevel } } : {}),
         systemInstruction: opts.system,
         responseMimeType: "application/json",
         responseSchema: opts.schema as Schema,
@@ -86,6 +92,18 @@ export async function generateJson(opts: { system: string; parts: Part[]; schema
         abortSignal: capped ? AbortSignal.any([signal, AbortSignal.timeout(ATTEMPT_TIMEOUT_MS)]) : signal,
       },
     });
+    let response;
+    try {
+      response = await request(useThinking);
+    } catch (error) {
+      // This model does not accept the thinking setting: remember it and ask again without it.
+      if (useThinking && error instanceof ApiError && error.status === 400 && /think/i.test(error.message)) {
+        noThinkingConfig.add(model);
+        response = await request(false);
+      } else {
+        throw error;
+      }
+    }
     const text = response.text;
     if (!text) throw new AiError("failed", `empty_${response.candidates?.[0]?.finishReason ?? "none"}`);
     // Georgian text uses many tokens: a cut-off answer is not valid JSON, so say so clearly.
