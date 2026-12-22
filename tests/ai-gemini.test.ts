@@ -81,6 +81,12 @@ describe("generateJson retries", () => {
     expect(await run(true)).toEqual({ ok: '{"a":1}' });
     expect(models()).toEqual([GEMINI_FALLBACK_MODEL, GEMINI_FALLBACK_MODEL, GEMINI_FALLBACK_MODEL, GEMINI_MODEL]);
   });
+  it("fast mode asks for minimal thinking and drops it when the model rejects the setting", async () => {
+    generateContent.mockRejectedValueOnce(new ApiError({ status: 400, message: "Thinking level is not supported for this model" })).mockResolvedValueOnce(ok);
+    expect(await run(true)).toEqual({ ok: '{"a":1}' });
+    expect(generateContent.mock.calls[0][0].config.thinkingConfig).toEqual({ thinkingLevel: "MINIMAL" });
+    expect(generateContent.mock.calls[1][0].config.thinkingConfig).toBeUndefined();
+  });
   it("never logs the key or the prompt", async () => {
     const spy = vi.spyOn(console, "error");
     generateContent.mockRejectedValue(new ApiError({ status: 503, message: "key AIzaSyA1234567890abcdefghijklmnop invalid" }));
