@@ -31,7 +31,7 @@ export function ListingGallery({ images, title }: { images: string[]; title: str
   return (
     <div className="mb-6" role="group" aria-label="ფოტოები">
       <button type="button" onClick={() => setOpen(true)} aria-label="ფოტოს გადიდება" className="group relative block aspect-[4/3] w-full max-w-[280px] cursor-zoom-in overflow-hidden rounded-[22px] bg-mist">
-        <Image src={images[index]} alt={`${title} — ფოტო ${index + 1}`} fill sizes="280px" className="object-cover" priority={index === 0} />
+        <Image src={images[index]} alt={`${title} — ფოტო ${index + 1}`} fill sizes="280px" className="object-contain" priority={index === 0} />
         <span className="absolute bottom-2 right-2 grid size-8 place-items-center rounded-full bg-black/55 text-white"><ZoomIn className="size-4" aria-hidden="true" /></span>
       </button>
       {count > 1 && (
