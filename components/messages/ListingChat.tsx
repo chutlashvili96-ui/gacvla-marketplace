@@ -27,12 +27,12 @@ export async function ListingChat({ listing, userId, notice }: ListingChatProps)
 
   if (conversation) {
     const [{ data: messages }, { data: dealRow }] = await Promise.all([
-      supabase.from("messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id", conversation.id).order("created_at", { ascending: true }).limit(300),
+      supabase.from("messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id", conversation.id).order("created_at", { ascending: false }).limit(300),
       supabase.from("deals").select("id,status,offered_listing_id").eq("conversation_id", conversation.id).maybeSingle(),
     ]);
     await supabase.from("messages").update({ read_at: new Date().toISOString() })
       .eq("conversation_id", conversation.id).neq("sender_id", userId).is("read_at", null);
-    rows = (messages ?? []).map((m) => ({ id: m.id, mine: m.sender_id === userId, body: m.body, time: timeFmt.format(new Date(m.created_at)), read: Boolean(m.read_at) }));
+    rows = (messages ?? []).toReversed().map((m) => ({ id: m.id, mine: m.sender_id === userId, body: m.body, time: timeFmt.format(new Date(m.created_at)), read: Boolean(m.read_at) }));
     if (dealRow) {
       let offeredListing: { id: string; title: string } | null = null;
       if (dealRow.offered_listing_id) {
