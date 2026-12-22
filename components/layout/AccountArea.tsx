@@ -25,6 +25,7 @@ export async function AccountArea({ t }: { t: Dictionary }) {
   return (
     <UserMenu
       name={user.fullName}
+      avatarUrl={user.avatarUrl}
       email={user.email}
       unread={unread}
       alerts={alerts}

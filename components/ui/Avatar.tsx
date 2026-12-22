@@ -1,8 +1,12 @@
 import { initialOf } from "@/lib/initial";
+import { parseAvatar } from "@/lib/avatar-art";
+import { AvatarArt } from "@/components/ui/AvatarArt";
 
-/** Profile picture, or the first letter of the name when there is none. */
+/** Profile picture: built-in cartoon avatar, uploaded photo, or the first letter of the name. */
 export function Avatar({ name, url, className = "size-16 text-[1.6rem]" }: { name: string; url?: string | null; className?: string }) {
-  if (url) {
+  const art = parseAvatar(url);
+  if (art) return <AvatarArt config={art} className={className} />;
+  if (url && /^https?:\/\//.test(url)) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={url} alt="" className={`${className} shrink-0 rounded-full bg-mist object-cover`} loading="lazy" />;
   }

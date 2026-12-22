@@ -429,3 +429,10 @@ body::before {
   /* No page cross-fade on phones. */
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
+
+/* Animated cartoon avatars (lib/avatar-art.ts) */
+@keyframes avatar-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
+@keyframes avatar-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+.avatar-bob { animation: avatar-bob 3.2s ease-in-out infinite; }
+.avatar-blink { transform-box: fill-box; transform-origin: center; animation: avatar-blink 4.5s infinite; }
+@media (prefers-reduced-motion: reduce) { .avatar-bob, .avatar-blink { animation: none; } }
