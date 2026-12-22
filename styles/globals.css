@@ -408,6 +408,9 @@ body::before {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
+  /* Without live blur, translucent layers would show the content scrolling behind them: make them solid. */
+  .site-header-bg { background: #fff !important; }
+  .glass-btn, .glass-panel, .surface-tint { background-color: #fff; }
   .surface { background: rgb(255 255 255 / 0.9); }
   .surface-tint { background: linear-gradient(160deg, rgb(214 246 243), rgb(236 233 255)); }
   .glass-card { background: rgb(255 255 255 / 0.92); }
