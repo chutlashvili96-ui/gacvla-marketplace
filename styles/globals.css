@@ -414,7 +414,7 @@ body::before {
   .surface { background: rgb(255 255 255 / 0.9); }
   .surface-tint { background: linear-gradient(160deg, rgb(214 246 243), rgb(236 233 255)); }
   .glass-card { background: rgb(255 255 255 / 0.92); }
-  .glass-panel { background: rgb(var(--glass, 255 255 255) / 0.94); animation: none; }
+  .glass-panel { background: rgb(var(--glass, 255 255 255)); animation: none; }
   /* Decorative motion off: static colour instead of morphing blurred blobs. */
   .liquid-blob, .glass-orb { display: none; }
   .hero-wash, .hero-float { animation: none; }
@@ -436,3 +436,9 @@ body::before {
 .avatar-bob { animation: avatar-bob 3.2s ease-in-out infinite; }
 .avatar-blink { transform-box: fill-box; transform-origin: center; animation: avatar-blink 4.5s infinite; }
 @media (prefers-reduced-motion: reduce) { .avatar-bob, .avatar-blink { animation: none; } }
+
+/* Never let the page scroll sideways (iOS Safari lets overflowing children widen the layout). */
+html { overflow-x: hidden; }
+@supports (overflow: clip) {
+  html, body { overflow-x: clip; }
+}

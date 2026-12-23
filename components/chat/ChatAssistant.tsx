@@ -73,7 +73,7 @@ export function ChatAssistant({ enabled, firstName = "", signedIn = false }: { e
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="glass-btn !fixed right-4 top-[92px] z-40 inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saperavi lg:right-6"
+          className="glass-btn !fixed right-4 top-[92px] z-20 inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saperavi lg:right-6"
         >
           <MessageCircle className="size-5" aria-hidden="true" />
           დახმარება
