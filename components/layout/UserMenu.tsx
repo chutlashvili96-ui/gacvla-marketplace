@@ -5,10 +5,11 @@ import { BellRing, ChevronDown, Heart, LogOut, MessageCircle, ShieldCheck, UserR
 import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "@/app/auth/actions";
 import { routes } from "@/lib/routes";
-import { initialOf } from "@/lib/initial";
+import { Avatar } from "@/components/ui/Avatar";
 
 interface UserMenuProps {
   name: string;
+  avatarUrl?: string | null;
   email: string;
   isAdmin: boolean;
   unread?: number;
@@ -17,11 +18,10 @@ interface UserMenuProps {
   labels: { account: string; favorites: string; logout: string; admin: string };
 }
 
-export function UserMenu({ name, email, isAdmin, unread = 0, alerts = 0, adminLabel, labels }: UserMenuProps) {
+export function UserMenu({ name, avatarUrl, email, isAdmin, unread = 0, alerts = 0, adminLabel, labels }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-  const initial = initialOf(name || email);
 
   useEffect(() => {
     if (!open) return;
@@ -50,8 +50,8 @@ export function UserMenu({ name, email, isAdmin, unread = 0, alerts = 0, adminLa
         onClick={() => setOpen((v) => !v)}
         className="flex h-10 items-center gap-2 rounded-full pl-1 pr-1 transition-colors hover:bg-mist sm:pr-2.5"
       >
-        <span className="relative grid size-8 place-items-center rounded-full bg-saperavi-tint text-[14px] font-bold text-saperavi">
-          {initial}
+        <span className="relative grid size-8 place-items-center rounded-full">
+          <Avatar name={name || email} url={avatarUrl} className="size-8 text-[14px]" />
           {unread + alerts > 0 && <span className="absolute -right-0.5 -top-0.5 size-3 rounded-full bg-sell ring-2 ring-paper" aria-label={`${unread + alerts} ახალი`} />}
         </span>
         <span className="hidden max-w-[9rem] truncate text-[14px] font-semibold text-ink sm:block">{name}</span>

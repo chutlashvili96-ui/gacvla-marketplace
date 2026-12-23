@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { createBogSplitOrder, getBogAccessToken } from "@/lib/payments/bog";
 import { normalizePhone } from "@/lib/contact-links";
 import { cities } from "@/lib/data/locations";
+import { parseAvatar } from "@/lib/avatar-art";
 import { routes } from "@/lib/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -192,6 +193,23 @@ export async function updateAvatar(formData: FormData) {
   const { error } = await supabase.from("profiles").update({ avatar_url: data.publicUrl }).eq("id", user.id);
   if (error) {
     console.error("Avatar save failed:", error.code, error.message);
+    redirect(`/account/edit?error=avatar&code=${encodeURIComponent(error.code ?? "")}`);
+  }
+  revalidatePath(routes.account);
+  revalidatePath(`/u/${user.id}`);
+  redirect("/account/edit?avatar=saved");
+}
+
+/** Saves a built-in cartoon avatar (validated code) instead of a photo. */
+export async function saveAvatarArt(code: string) {
+  const user = await getCurrentUser();
+  if (!user) redirect(routes.loginThen("/account/edit"));
+  if (!parseAvatar(code)) redirect("/account/edit?error=avatar");
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/account/edit?error=avatar");
+  const { error } = await supabase.from("profiles").update({ avatar_url: code }).eq("id", user.id);
+  if (error) {
+    console.error("Avatar art save failed:", error.code, error.message);
     redirect(`/account/edit?error=avatar&code=${encodeURIComponent(error.code ?? "")}`);
   }
   revalidatePath(routes.account);

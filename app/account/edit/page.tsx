@@ -8,6 +8,7 @@ import { Container } from "@/components/ui/Container";
 import { getCurrentUser } from "@/lib/auth/session";
 import { cities } from "@/lib/data/locations";
 import { routes } from "@/lib/routes";
+import { AvatarBuilder } from "@/components/account/AvatarBuilder";
 import { AvatarForm } from "@/components/account/AvatarForm";
 import { updateProfile } from "../actions";
 import { Select } from "@/components/ui/Select";
@@ -48,6 +49,7 @@ async function EditProfile({ searchParams }: { searchParams: PageProps<"/account
       {error && <div className="mt-5 max-w-xl"><FormMessage tone="error">{error}</FormMessage></div>}
       {query.avatar === "saved" && <div className="mt-5 max-w-xl"><FormMessage tone="success">სურათი განახლდა.</FormMessage></div>}
       <AvatarForm name={user.fullName || user.email} url={user.avatarUrl} />
+      <AvatarBuilder current={user.avatarUrl} />
       <form action={updateProfile} className="mt-6 grid max-w-xl gap-5 rounded-[28px] p-5 surface sm:p-7">
         <label><span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">სახელი და გვარი</span>
           <input className={inputClass} name="fullName" required minLength={2} maxLength={100} defaultValue={user.fullName} />
