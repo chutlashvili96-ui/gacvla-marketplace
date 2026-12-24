@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminTiles } from "@/components/admin/AdminTiles";
-import { ArrowLeft, LayoutList, Flag, Mail, ReceiptText, ScrollText, Search, ShieldCheck, SlidersHorizontal, UserRound, UserRoundCheck, UserRoundX, Users } from "lucide-react";
+import { ArrowLeft, LayoutList, Flag, Pin, PinOff, Mail, ReceiptText, ScrollText, Search, ShieldCheck, SlidersHorizontal, UserRound, UserRoundCheck, UserRoundX, Users } from "lucide-react";
+import { setListingPin } from "@/app/admin/listings/actions";
 import { markContactHandled, resolveReport, resolveOrderReview, setUserSuspension } from "@/app/admin/actions";
 import { AdminSection } from "@/components/admin/AdminSection";
 import { PlatformSettingsForm } from "@/components/admin/PlatformSettingsForm";
@@ -68,7 +69,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect(routes.account);
 
-  const [profilesResult, settings, reviewResult, contactResult, reportResult, stats, auditResult] = await Promise.all([
+  const [profilesResult, settings, reviewResult, contactResult, reportResult, stats, auditResult, pinsResult] = await Promise.all([
     supabase.rpc("admin_list_profiles"),
     getPlatformSettings(),
     supabase.rpc("admin_list_orders_needing_review"),
@@ -76,7 +77,10 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
     supabase.rpc("admin_list_reports", { p_status: "open" }),
     getAdminStats(supabase),
     supabase.from("admin_audit_log").select("id,action,target_type,target_id,note,created_at").order("created_at", { ascending: false }).limit(30),
+    supabase.from("listings").select("id,listing_no,title,type,pinned_until").gt("pinned_until", new Date().toISOString()).order("pinned_until", { ascending: false }).limit(100),
   ]);
+  const pinned = (pinsResult.data ?? []) as Array<{ id: string; listing_no: number; title: string; type: string; pinned_until: string }>;
+  const pinNotice = typeof params.pin === "string" ? params.pin : "";
   if (profilesResult.error) logError("Admin profile list failed", profilesResult.error);
   const reviewOrders = (Array.isArray(reviewResult.data) ? reviewResult.data : []) as Array<{ id: string; listing_id: string; listing_title: string; status: string; amount_gel: number; refunded_gel: number; created_at: string }>;
   const contactMessages = (contactResult.data ?? []) as Array<{ id: string; name: string; email: string; message: string; created_at: string }>;
@@ -135,11 +139,12 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
       
 
       <AdminTiles
-        initial={settingsNotice ? "settings" : filtering || Boolean(queryError) || params.updated === "1" ? "users" : reports.length > 0 ? "reports" : contactMessages.length > 0 ? "contact" : reviewOrders.length > 0 ? "orders" : "users"}
+        initial={settingsNotice ? "settings" : pinNotice ? "pins" : filtering || Boolean(queryError) || params.updated === "1" ? "users" : reports.length > 0 ? "reports" : contactMessages.length > 0 ? "contact" : reviewOrders.length > 0 ? "orders" : "users"}
         tiles={[
           { id: "reports", label: "საჩივრები", value: reports.length, icon: <Flag className="size-5" />, rgb: "255 205 220", attention: reports.length > 0 },
           { id: "contact", label: "შეტყობინებები", value: contactMessages.length, icon: <Mail className="size-5" />, rgb: "243 213 78", attention: contactMessages.length > 0 },
           ...(reviewOrders.length > 0 ? [{ id: "orders", label: "შეკვეთები გადასახედად", value: reviewOrders.length, icon: <ReceiptText className="size-5" />, rgb: "255 190 150", attention: true }] : []),
+          { id: "pins", label: "აპინული განცხადებები", value: pinned.length, icon: <Pin className="size-5" />, rgb: "217 210 255" },
           { id: "users", label: t.adminPage.users, value: allProfiles.length, icon: <Users className="size-5" />, rgb: "154 233 228" },
           { id: "settings", label: "პარამეტრები", value: "⚙", icon: <SlidersHorizontal className="size-5" />, rgb: "200 230 255" },
           { id: "audit", label: "ქმედებების ჟურნალი", value: auditRows.length, icon: <ScrollText className="size-5" />, rgb: "217 210 255" },
@@ -213,6 +218,49 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
             </ul>
           </AdminSection>
         )}
+
+        <AdminSection id="pins" rgb="217 210 255" title="აპინული (გამორჩეული) განცხადებები" icon={<Pin className="size-5" />} count={pinned.length} defaultOpen={Boolean(pinNotice)}>
+          {pinNotice && (
+            <div className="mb-4">
+              <FormMessage tone={pinNotice === "pinned" || pinNotice === "removed" ? "success" : "error"}>
+                {pinNotice === "pinned" ? "განცხადება აპინულია." : pinNotice === "removed" ? "აპინვა მოიხსნა." : pinNotice === "notfound" ? "ასეთი ნომრის განცხადება ვერ მოიძებნა." : pinNotice === "inactive" ? "აპინვა მხოლოდ აქტიურ განცხადებაზეა შესაძლებელი." : "ვერ შესრულდა."}
+              </FormMessage>
+            </div>
+          )}
+          <form action={setListingPin} className="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="returnTo" value="/admin?x=1" />
+            <label className="sr-only" htmlFor="pin-no">განცხადების ნომერი</label>
+            <input id="pin-no" name="listingNo" inputMode="numeric" pattern="\d{1,12}" required placeholder="განცხადების № (მაგ. 1016)" className={`${inputClass} w-56`} />
+            <label className="sr-only" htmlFor="pin-new-days">ვადა</label>
+            <select id="pin-new-days" name="days" defaultValue="7" className={inputClass}>
+              <option value="7">7 დღე</option><option value="14">14 დღე</option><option value="30">30 დღე</option><option value="60">60 დღე</option>
+            </select>
+            <button type="submit" className="glass-btn inline-flex h-10 items-center gap-1 rounded-full px-4 text-sm font-semibold"><Pin className="size-4" aria-hidden="true" />აპინვა ნომრით</button>
+          </form>
+          {pinned.length === 0 ? (
+            <p className="mt-4 text-sm text-slate">ამჟამად აპინული განცხადება არ არის.</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-white/70">
+              {pinned.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center gap-3 py-3">
+                  <div className="min-w-0 flex-1">
+                    <Link href={routes.listing(p.id)} target="_blank" className="block truncate font-semibold text-ink hover:underline">№ {p.listing_no} · {p.title}</Link>
+                    <p className="text-xs text-slate">აპინულია {dateTimeFmt.format(new Date(p.pinned_until))}-მდე</p>
+                  </div>
+                  <form action={setListingPin} className="flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="listingId" value={p.id} />
+                    <input type="hidden" name="returnTo" value="/admin?x=1" />
+                    <select name="days" defaultValue="7" aria-label="ვადა" className={inputClass}>
+                      <option value="7">7 დღე</option><option value="14">14 დღე</option><option value="30">30 დღე</option><option value="60">60 დღე</option>
+                    </select>
+                    <button type="submit" className="glass-btn inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold">ვადის განახლება</button>
+                    <button type="submit" name="unpin" value="1" className="glass-btn glass-btn-red inline-flex h-10 items-center gap-1 rounded-full px-4 text-sm font-semibold"><PinOff className="size-4" aria-hidden="true" />მოხსნა</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+        </AdminSection>
 
         <AdminSection id="users" rgb="154 233 228" title={t.adminPage.users} icon={<Users className="size-5" />} count={filtering ? `${profiles.length} / ${allProfiles.length}` : allProfiles.length} defaultOpen={filtering || Boolean(queryError) || params.updated === "1"}>
           <form action={routes.admin} className="flex flex-wrap items-end gap-3">

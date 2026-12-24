@@ -442,3 +442,7 @@ html { overflow-x: hidden; }
 @supports (overflow: clip) {
   html, body { overflow-x: clip; }
 }
+
+/* Admin-only controls stay hidden until <AdminFlag/> marks the page. */
+.admin-only { display: none; }
+html[data-admin="1"] .admin-only { display: flex; }

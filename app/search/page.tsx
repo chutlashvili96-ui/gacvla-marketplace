@@ -3,6 +3,9 @@ import { Suspense } from "react";
 import { BackButton } from "@/components/ui/BackButton";
 import { Container } from "@/components/ui/Container";
 import { SearchResults, parseSearchQuery } from "@/components/search/SearchResults";
+import { FeaturedRow } from "@/components/home/FeaturedRow";
+import { getPinnedListings } from "@/lib/data/listings";
+import { listingNow } from "@/lib/data/sample-listings";
 import { getSiteDictionary } from "@/lib/i18n/site";
 import { getPlatformSettings } from "@/lib/platform-settings";
 import { routes } from "@/lib/routes";
@@ -26,5 +29,13 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 async function Results({ searchParams }: { searchParams: PageProps<"/search">["searchParams"] }) {
   const [settings, query] = await Promise.all([getPlatformSettings(), searchParams]);
   const t = getSiteDictionary(settings);
-  return <SearchResults t={t} params={await parseSearchQuery(query)} basePath={routes.search} savedStatus={typeof query.saved === "string" ? query.saved : undefined} />;
+  const params = await parseSearchQuery(query);
+  // On the exchange page the pinned listings also show as a rotating row above the results.
+  const pinned = params.type === "exchange" && (params.page ?? 1) <= 1 ? (await getPinnedListings(10)).filter((l) => l.type === "exchange") : [];
+  return (
+    <>
+      <FeaturedRow listings={pinned} t={t} now={listingNow()} framed={false} />
+      <SearchResults t={t} params={params} basePath={routes.search} savedStatus={typeof query.saved === "string" ? query.saved : undefined} />
+    </>
+  );
 }

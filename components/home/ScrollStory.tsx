@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeftRight, Camera, Check, MessageCircle, Star } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import { Container } from "@/components/ui/Container";
+import { ListingMedia } from "@/components/listings/ListingMedia";
+import { routes } from "@/lib/routes";
+import type { Listing } from "@/lib/types";
 
 interface Step {
   key: string;
@@ -12,7 +17,25 @@ interface Step {
   body: string;
   /** Panel background; the pill and text stay the same on all of them. */
   bg: string;
-  visual: ReactNode;
+  /** Illustration; shows real pinned listings in the first two steps when there are any. */
+  visual: (pinned: Listing[], tick: number) => ReactNode;
+}
+
+/** A pinned listing shown inside a story panel; links to the listing. The whole photo is visible (no cropping). */
+function PinnedCard({ listing, compact = false }: { listing: Listing; compact?: boolean }) {
+  const cover = listing.images[0];
+  return (
+    <Link href={routes.listing(listing.id)} className={`block glass-card rounded-3xl p-3 transition-transform hover:-translate-y-0.5 ${compact ? "min-w-0 flex-1" : "w-full max-w-[300px]"}`}>
+      {cover ? (
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white">
+          <Image src={cover} alt={listing.title} fill sizes="300px" className="object-contain" />
+        </div>
+      ) : (
+        <ListingMedia listing={listing} alt={listing.title} className="rounded-2xl" sizes="300px" />
+      )}
+      <p className={`mt-2 line-clamp-1 px-1 font-semibold text-ink ${compact ? "text-[12.5px]" : "text-[14.5px]"}`}>{listing.title}</p>
+    </Link>
+  );
 }
 
 const steps: Step[] = [
@@ -23,7 +46,7 @@ const steps: Step[] = [
     title: "დადე განცხადება ერთ წუთში",
     body: "ატვირთე ფოტო, დაწერე რა გაქვს და რა გინდა სანაცვლოდ. ან აჩუქე, თუ ახალი პატრონი გჭირდება.",
     bg: "#f3d54e",
-    visual: (
+    visual: (pinned, tick) => pinned.length > 0 ? <PinnedCard key={tick} listing={pinned[tick % pinned.length]} /> : (
       <div className="w-full max-w-sm glass-card rounded-3xl p-4">
         <div className="grid h-36 place-items-center rounded-2xl bg-mist text-slate">
           <Camera className="size-8" aria-hidden="true" />
@@ -44,7 +67,15 @@ const steps: Step[] = [
     title: "შესთავაზე შენი ნივთი სანაცვლოდ",
     body: "აირჩიე განცხადება, მიუთითე რას სთავაზობ და მიწერე მფლობელს. კონტაქტი იმალება, სანამ თავად არ ჩართავ.",
     bg: "#9ae9e4",
-    visual: (
+    visual: (pinned, tick) => pinned.length > 0 ? (
+      <div key={tick} className="flex w-full max-w-md items-center gap-3">
+        <PinnedCard compact listing={pinned[(2 * tick) % pinned.length]} />
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-graphite text-white">
+          <ArrowLeftRight className="size-5" aria-hidden="true" />
+        </span>
+        <PinnedCard compact listing={pinned[(2 * tick + 1) % pinned.length]} />
+      </div>
+    ) : (
       <div className="flex w-full max-w-sm items-center gap-3">
         <div className="flex-1 glass-card rounded-3xl p-3">
           <div className="h-20 rounded-2xl bg-saperavi-tint" />
@@ -67,7 +98,7 @@ const steps: Step[] = [
     title: "შეთანხმდით და შეაფასეთ ერთმანეთი",
     body: "გარიგებას ორივე მხარე ადასტურებს. შემდეგ შეფასება პროფილზე ჩანს და შემდეგ მომხმარებელს ენდობა.",
     bg: "#d9d2ff",
-    visual: (
+    visual: () => (
       <div className="w-full max-w-sm space-y-3">
         <div className="flex items-center gap-3 glass-card rounded-3xl p-4">
           <span className="grid size-9 place-items-center rounded-full bg-saperavi text-white"><MessageCircle className="size-4" aria-hidden="true" /></span>
@@ -96,11 +127,18 @@ const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
  * dark pill shows progress. On small screens (and with reduced motion) the same
  * three steps are plain stacked cards.
  */
-export function ScrollStory() {
+export function ScrollStory({ pinned = [] }: { pinned?: Listing[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
   const [grow, setGrow] = useState(1);
   const [enhanced, setEnhanced] = useState(false);
+  // Pinned listings in the visuals rotate every 4 seconds (not with reduced motion).
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (pinned.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => { if (!document.hidden) setTick((n) => n + 1); }, 4000);
+    return () => window.clearInterval(id);
+  }, [pinned.length]);
   const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [pillBox, setPillBox] = useState({ left: 0, width: 0 });
 
@@ -177,7 +215,7 @@ export function ScrollStory() {
                   <h3 className="type-display mt-3 max-w-[16ch] text-[3.2rem] text-ink">{s.title}</h3>
                   <p className="mt-5 max-w-[40ch] text-[17px] leading-relaxed text-ink/75">{s.body}</p>
                 </div>
-                <div className="flex justify-center">{s.visual}</div>
+                <div className="flex justify-center">{s.visual(pinned, tick)}</div>
               </div>
             ))}
             <nav
@@ -219,7 +257,7 @@ export function ScrollStory() {
                 <p className="text-[13px] font-semibold uppercase tracking-wide text-ink/60">{s.kicker}</p>
                 <h3 className="type-heading mt-2 text-[1.5rem] text-ink">{s.title}</h3>
                 <p className="mt-2 max-w-[48ch] text-[15px] leading-relaxed text-ink/75">{s.body}</p>
-                <div className="mt-6 flex justify-center">{s.visual}</div>
+                <div className="mt-6 flex justify-center">{s.visual(pinned, tick)}</div>
               </li>
             ))}
           </ol>

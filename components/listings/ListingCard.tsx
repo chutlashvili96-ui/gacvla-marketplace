@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { ArrowRight, Camera, MapPin, Pin } from "lucide-react";
+import { CardPinControls } from "./CardPinControls";
 import { FavoriteButton } from "./FavoriteButton";
 import { ListingMedia } from "./ListingMedia";
 import { ListingTypeBadge, listingTypeStyles } from "./ListingTypeBadge";
@@ -89,6 +90,8 @@ export function ListingCard({ listing, t, now, className }: ListingCardProps) {
           </div>
         </div>
       </Link>
+
+      {/^[0-9a-f-]{36}$/i.test(listing.id) && <CardPinControls listingId={listing.id} pinned={Boolean(listing.pinnedUntil)} />}
 
       <FavoriteButton
         listingId={listing.id}

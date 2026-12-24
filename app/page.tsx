@@ -5,7 +5,7 @@ import { PostAdBanner } from "@/components/home/PostAdBanner";
 import { ScrollStory } from "@/components/home/ScrollStory";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ListingRail } from "@/components/listings/ListingRail";
-import { getFreeListings, getPopularListings } from "@/lib/data/listings";
+import { getFreeListings, getPinnedListings, getPopularListings } from "@/lib/data/listings";
 import { SAMPLE_NOW, sampleListings } from "@/lib/data/sample-listings";
 import { getSiteDictionary } from "@/lib/i18n/site";
 import { getPlatformSettings, visibleCategories } from "@/lib/platform-settings";
@@ -25,7 +25,7 @@ async function HomeContent() {
   const t = getSiteDictionary(settings);
   const now = SAMPLE_NOW;
 
-  const [popular, free] = await Promise.all([getPopularListings(10), getFreeListings(8)]);
+  const [popular, free, pinned] = await Promise.all([getPopularListings(10), getFreeListings(8), getPinnedListings(10)]);
   // Purely illustrative cards for the hero swap visual (never linked to real data).
   const sampleGive = sampleListings.find((l) => l.id === "l-1003") ?? sampleListings[0];
   const swapGive: Listing = { ...sampleGive, type: "exchange", price: null, createdAt: SAMPLE_NOW.toISOString() };
@@ -49,7 +49,7 @@ async function HomeContent() {
     <>
       <Hero t={t} swap={[swapGive, swapGet]} categories={visibleCategories(settings).map((c) => c.slug)} />
 
-      <ScrollStory />
+      <ScrollStory pinned={pinned} />
 
       <section aria-labelledby="popular-title" className="px-3 py-6 sm:px-4">
         <div className="reveal mx-auto max-w-[1400px] rounded-[40px] bg-[#f3d54e] py-10 sm:py-14">
