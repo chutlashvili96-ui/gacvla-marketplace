@@ -6,6 +6,7 @@ import "@/styles/globals.css";
 
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { NavProgress } from "@/components/layout/NavProgress";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { FavoritesProvider } from "@/components/listings/FavoritesProvider";
 import { ChatLoader } from "@/components/chat/ChatLoader";
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}><ChatLoader /></Suspense>
         </FavoritesProvider>
         <Suspense fallback={null}><NavigationTracker /></Suspense>
+        <Suspense fallback={null}><NavProgress /></Suspense>
       </body>
     </html>
   );
