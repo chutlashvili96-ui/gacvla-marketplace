@@ -50,7 +50,7 @@ export async function deleteListings(formData: FormData) {
 
 /** Pins a listing for 7, 14, 30 or 60 days, or removes the pin. admin_pin_listing() itself refuses non-admins. */
 export async function setListingPin(formData: FormData) {
-  const listingId = String(formData.get("listingId") ?? "");
+  let listingId = String(formData.get("listingId") ?? "");
   // Cards in lists send the page they were on; only same-site paths are accepted.
   const back = String(formData.get("returnTo") ?? "");
   const safeBack = back.startsWith("/") && !back.startsWith("//") && !back.includes("\\") && !/[\u0000-\u001f]/.test(back) ? back : "";
@@ -59,6 +59,14 @@ export async function setListingPin(formData: FormData) {
   const user = await getCurrentUser();
   if (!user) redirect(routes.loginThen(returnTo));
   if (user.role !== "admin") redirect(routes.account);
+  // The admin panel can name a listing by its public number instead of its id.
+  const listingNo = String(formData.get("listingNo") ?? "").trim();
+  if (!uuidPattern.test(listingId) && /^\d{1,12}$/.test(listingNo)) {
+    const lookup = await createSupabaseServerClient();
+    const { data: found } = lookup ? await lookup.from("listings").select("id").eq("listing_no", Number(listingNo)).maybeSingle() : { data: null };
+    if (!found) redirect(withPin("notfound"));
+    listingId = String((found as { id: string }).id);
+  }
   if (!uuidPattern.test(listingId)) redirect(routes.adminListings);
 
   const unpin = formData.get("unpin") === "1";
