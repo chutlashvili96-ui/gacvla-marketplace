@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeftRight, Camera, Check, MessageCircle, Star } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { ListingMedia } from "@/components/listings/ListingMedia";
@@ -20,12 +21,19 @@ interface Step {
   visual: (pinned: Listing[], tick: number) => ReactNode;
 }
 
-/** A pinned listing shown inside a story panel; links to the listing. */
+/** A pinned listing shown inside a story panel; links to the listing. The whole photo is visible (no cropping). */
 function PinnedCard({ listing, compact = false }: { listing: Listing; compact?: boolean }) {
+  const cover = listing.images[0];
   return (
-    <Link href={routes.listing(listing.id)} className={`block glass-card rounded-3xl p-3 transition-transform hover:-translate-y-0.5 ${compact ? "min-w-0 flex-1" : "w-full max-w-sm p-4"}`}>
-      <ListingMedia listing={listing} alt={listing.title} className="rounded-2xl" sizes="320px" />
-      <p className={`mt-2 line-clamp-2 font-semibold text-ink ${compact ? "text-[12.5px]" : "text-[15px]"}`}>{listing.title}</p>
+    <Link href={routes.listing(listing.id)} className={`block glass-card rounded-3xl p-3 transition-transform hover:-translate-y-0.5 ${compact ? "min-w-0 flex-1" : "w-full max-w-[300px]"}`}>
+      {cover ? (
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white">
+          <Image src={cover} alt={listing.title} fill sizes="300px" className="object-contain" />
+        </div>
+      ) : (
+        <ListingMedia listing={listing} alt={listing.title} className="rounded-2xl" sizes="300px" />
+      )}
+      <p className={`mt-2 line-clamp-1 px-1 font-semibold text-ink ${compact ? "text-[12.5px]" : "text-[14.5px]"}`}>{listing.title}</p>
     </Link>
   );
 }
