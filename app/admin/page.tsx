@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminTiles } from "@/components/admin/AdminTiles";
-import { ArrowLeft, LayoutList, Flag, Pin, PinOff, Mail, ReceiptText, ScrollText, Search, ShieldCheck, SlidersHorizontal, UserRound, UserRoundCheck, UserRoundX, Users } from "lucide-react";
+import { ArrowLeft, Bot, LayoutList, Flag, Pin, PinOff, Mail, ReceiptText, ScrollText, Search, ShieldCheck, SlidersHorizontal, UserRound, UserRoundCheck, UserRoundX, Users } from "lucide-react";
+import { deleteAiKnowledge, ignoreAiQuestion, saveAiKnowledge } from "@/app/admin/ai-actions";
 import { setListingPin } from "@/app/admin/listings/actions";
 import { markContactHandled, resolveReport, resolveOrderReview, setUserSuspension } from "@/app/admin/actions";
 import { AdminSection } from "@/components/admin/AdminSection";
@@ -69,7 +70,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect(routes.account);
 
-  const [profilesResult, settings, reviewResult, contactResult, reportResult, stats, auditResult, pinsResult] = await Promise.all([
+  const [profilesResult, settings, reviewResult, contactResult, reportResult, stats, auditResult, pinsResult, aiQuestionsResult, aiKnowledgeResult] = await Promise.all([
     supabase.rpc("admin_list_profiles"),
     getPlatformSettings(),
     supabase.rpc("admin_list_orders_needing_review"),
@@ -78,7 +79,12 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
     getAdminStats(supabase),
     supabase.from("admin_audit_log").select("id,action,target_type,target_id,note,created_at").order("created_at", { ascending: false }).limit(30),
     supabase.from("listings").select("id,listing_no,title,type,pinned_until").gt("pinned_until", new Date().toISOString()).order("pinned_until", { ascending: false }).limit(100),
+    supabase.rpc("admin_list_ai_questions", { p_limit: 30 }),
+    supabase.rpc("admin_list_ai_knowledge"),
   ]);
+  const aiQuestions = (Array.isArray(aiQuestionsResult.data) ? aiQuestionsResult.data : []) as Array<{ id: string; question: string; times: number; last_seen: string }>;
+  const aiKnowledge = (Array.isArray(aiKnowledgeResult.data) ? aiKnowledgeResult.data : []) as Array<{ id: string; question: string; answer: string; active: boolean; updated_at: string }>;
+  const aiNotice = typeof params.ai === "string" ? params.ai : "";
   const pinned = (pinsResult.data ?? []) as Array<{ id: string; listing_no: number; title: string; type: string; pinned_until: string }>;
   const pinNotice = typeof params.pin === "string" ? params.pin : "";
   if (profilesResult.error) logError("Admin profile list failed", profilesResult.error);
@@ -139,12 +145,13 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
       
 
       <AdminTiles
-        initial={settingsNotice ? "settings" : pinNotice ? "pins" : filtering || Boolean(queryError) || params.updated === "1" ? "users" : reports.length > 0 ? "reports" : contactMessages.length > 0 ? "contact" : reviewOrders.length > 0 ? "orders" : "users"}
+        initial={settingsNotice ? "settings" : pinNotice ? "pins" : aiNotice ? "ai" : filtering || Boolean(queryError) || params.updated === "1" ? "users" : reports.length > 0 ? "reports" : contactMessages.length > 0 ? "contact" : reviewOrders.length > 0 ? "orders" : "users"}
         tiles={[
           { id: "reports", label: "საჩივრები", value: reports.length, icon: <Flag className="size-5" />, rgb: "255 205 220", attention: reports.length > 0 },
           { id: "contact", label: "შეტყობინებები", value: contactMessages.length, icon: <Mail className="size-5" />, rgb: "243 213 78", attention: contactMessages.length > 0 },
           ...(reviewOrders.length > 0 ? [{ id: "orders", label: "შეკვეთები გადასახედად", value: reviewOrders.length, icon: <ReceiptText className="size-5" />, rgb: "255 190 150", attention: true }] : []),
           { id: "pins", label: "აპინული განცხადებები", value: pinned.length, icon: <Pin className="size-5" />, rgb: "217 210 255" },
+          { id: "ai", label: "AI ჩათის ცოდნა", value: aiQuestions.length, icon: <Bot className="size-5" />, rgb: "255 225 170", attention: aiQuestions.length > 0 },
           { id: "users", label: t.adminPage.users, value: allProfiles.length, icon: <Users className="size-5" />, rgb: "154 233 228" },
           { id: "settings", label: "პარამეტრები", value: "⚙", icon: <SlidersHorizontal className="size-5" />, rgb: "200 230 255" },
           { id: "audit", label: "ქმედებების ჟურნალი", value: auditRows.length, icon: <ScrollText className="size-5" />, rgb: "217 210 255" },
@@ -255,6 +262,74 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                     </select>
                     <button type="submit" className="glass-btn inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold">ვადის განახლება</button>
                     <button type="submit" name="unpin" value="1" className="glass-btn glass-btn-red inline-flex h-10 items-center gap-1 rounded-full px-4 text-sm font-semibold"><PinOff className="size-4" aria-hidden="true" />მოხსნა</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+        </AdminSection>
+
+        <AdminSection id="ai" rgb="255 225 170" title="AI ჩათის ცოდნა" icon={<Bot className="size-5" />} count={aiQuestions.length} defaultOpen={Boolean(aiNotice)}>
+          {aiNotice && (
+            <div className="mb-4">
+              <FormMessage tone={["saved", "deleted", "ignored"].includes(aiNotice) ? "success" : "error"}>
+                {aiNotice === "saved" ? "პასუხი შენახულია. ჩათი მას მომდევნო კითხვებზე გამოიყენებს." : aiNotice === "deleted" ? "ჩანაწერი წაიშალა." : aiNotice === "ignored" ? "კითხვა გამოტოვებულია." : aiNotice === "invalid" ? "შეავსე კითხვაც და პასუხიც (მინიმუმ 3 სიმბოლო)." : "ვერ შესრულდა. გადაამოწმე, გაშვებულია თუ არა მიგრაცია 0034."}
+              </FormMessage>
+            </div>
+          )}
+          <p className="text-sm text-slate">ჩათი თავისით არაფერს ისწავლის: მხოლოდ ის პასუხები გამოიყენება, რომლებიც აქ შეინახე. კითხვები ინახება ანონიმურად (ელ-ფოსტა, ტელეფონი, ბმულები და გრძელი ციფრები ამოღებულია) და 90 დღეში იშლება.</p>
+
+          <h3 className="mt-5 text-[15px] font-bold text-ink">ხშირი კითხვები, რომლებსაც ჯერ პასუხი არ აქვს</h3>
+          {aiQuestions.length === 0 ? (
+            <p className="mt-2 text-sm text-slate">ახალი კითხვა ჯერ არ არის.</p>
+          ) : (
+            <ul className="mt-2 space-y-3">
+              {aiQuestions.map((q) => (
+                <li key={q.id} className="rounded-2xl bg-white/60 p-3">
+                  <p className="text-sm font-semibold text-ink">{q.question} <span className="ml-1 rounded-full bg-white px-2 py-0.5 text-xs font-bold text-slate">{q.times}×</span></p>
+                  <form action={saveAiKnowledge} className="mt-2 grid gap-2">
+                    <input type="hidden" name="fromQuestion" value={q.id} />
+                    <input type="hidden" name="question" value={q.question} />
+                    <label className="sr-only" htmlFor={`ai-a-${q.id}`}>პასუხი</label>
+                    <textarea id={`ai-a-${q.id}`} name="answer" required minLength={3} maxLength={1200} rows={2} placeholder="დაწერე პასუხი ჩათისთვის…" className="rounded-2xl bg-white/80 px-4 py-2 text-sm text-ink ring-1 ring-white outline-none focus:ring-2 focus:ring-saperavi" />
+                    <div className="flex flex-wrap gap-2">
+                      <button type="submit" className="glass-btn inline-flex h-9 items-center rounded-full px-4 text-sm font-semibold">შენახვა</button>
+                      <button type="submit" formAction={ignoreAiQuestion} formNoValidate name="id" value={q.id} className="glass-btn glass-btn-white inline-flex h-9 items-center rounded-full px-4 text-sm font-semibold">გამოტოვება</button>
+                    </div>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <h3 className="mt-6 text-[15px] font-bold text-ink">ახალი პასუხის დამატება</h3>
+          <form action={saveAiKnowledge} className="mt-2 grid gap-2">
+            <label className="sr-only" htmlFor="ai-new-q">კითხვა</label>
+            <input id="ai-new-q" name="question" required minLength={3} maxLength={300} placeholder="კითხვა (მაგ.: რამდენი ხანი რჩება განცხადება საიტზე?)" className={inputClass} />
+            <label className="sr-only" htmlFor="ai-new-a">პასუხი</label>
+            <textarea id="ai-new-a" name="answer" required minLength={3} maxLength={1200} rows={3} placeholder="პასუხი" className="rounded-2xl bg-white/80 px-4 py-2 text-sm text-ink ring-1 ring-white outline-none focus:ring-2 focus:ring-saperavi" />
+            <div><button type="submit" className="glass-btn inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold">დამატება</button></div>
+          </form>
+
+          <h3 className="mt-6 text-[15px] font-bold text-ink">შენახული პასუხები ({aiKnowledge.length})</h3>
+          {aiKnowledge.length === 0 ? (
+            <p className="mt-2 text-sm text-slate">ჯერ არ არის.</p>
+          ) : (
+            <ul className="mt-2 space-y-3">
+              {aiKnowledge.map((k) => (
+                <li key={k.id} className="rounded-2xl bg-white/60 p-3">
+                  <form action={saveAiKnowledge} className="grid gap-2">
+                    <input type="hidden" name="id" value={k.id} />
+                    <input type="hidden" name="activeSent" value="1" />
+                    <label className="sr-only" htmlFor={`ai-q-${k.id}`}>კითხვა</label>
+                    <input id={`ai-q-${k.id}`} name="question" defaultValue={k.question} required minLength={3} maxLength={300} className={inputClass} />
+                    <label className="sr-only" htmlFor={`ai-ans-${k.id}`}>პასუხი</label>
+                    <textarea id={`ai-ans-${k.id}`} name="answer" defaultValue={k.answer} required minLength={3} maxLength={1200} rows={3} className="rounded-2xl bg-white/80 px-4 py-2 text-sm text-ink ring-1 ring-white outline-none focus:ring-2 focus:ring-saperavi" />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" name="active" value="on" defaultChecked={k.active} className="size-4" />ჩართულია</label>
+                      <button type="submit" className="glass-btn inline-flex h-9 items-center rounded-full px-4 text-sm font-semibold">შენახვა</button>
+                      <button type="submit" formAction={deleteAiKnowledge} formNoValidate className="glass-btn glass-btn-red inline-flex h-9 items-center rounded-full px-4 text-sm font-semibold">წაშლა</button>
+                    </div>
                   </form>
                 </li>
               ))}
