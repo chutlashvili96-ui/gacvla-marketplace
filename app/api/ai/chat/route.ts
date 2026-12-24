@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { AiError, generateJson } from "@/lib/ai/gemini";
+import { anonymizeQuestion, KNOWLEDGE_MAX_ENTRIES, questionKey, type KnowledgeEntry } from "@/lib/ai/knowledge";
 import { CHAT_LISTING_COUNT, chatSchema, chatSearchHref, chatSystemInstruction, parseChatAnswer, sanitizeChat, type ChatListing, type ChatSearch } from "@/lib/ai/chat";
 import { getCurrentUser } from "@/lib/auth/session";
 import { searchListings } from "@/lib/data/listings";
@@ -45,6 +46,28 @@ async function findListings(search: ChatSearch, settings: Awaited<ReturnType<typ
   }
 }
 
+type AdminClient = NonNullable<ReturnType<typeof createSupabaseAdminClient>>;
+
+/** Answers an administrator wrote or approved. Empty on any problem (e.g. before migration 0034): the chat still works. */
+async function loadKnowledge(supabase: AdminClient): Promise<KnowledgeEntry[]> {
+  try {
+    const { data, error } = await supabase.from("ai_knowledge").select("question,answer").eq("active", true).order("updated_at", { ascending: false }).limit(KNOWLEDGE_MAX_ENTRIES);
+    return error ? [] : ((data ?? []) as KnowledgeEntry[]);
+  } catch {
+    return [];
+  }
+}
+
+/** Saves the question without personal details (see anonymizeQuestion); failures are ignored. */
+async function logQuestion(supabase: AdminClient, text: string): Promise<void> {
+  try {
+    const question = anonymizeQuestion(text);
+    if (question) await supabase.rpc("ai_log_question", { p_key: questionKey(question), p_question: question });
+  } catch {
+    /* statistics are optional */
+  }
+}
+
 /** Answers one chat message. Works for signed-out visitors too (the bot helps with registration). */
 export async function POST(request: Request) {
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return fail("bad_input", 413);
@@ -73,8 +96,9 @@ export async function POST(request: Request) {
 
   try {
     const settings = await getPlatformSettings();
+    const knowledge = await loadKnowledge(supabase);
     const text = await generateJson({
-      system: chatSystemInstruction(settings.paymentsEnabled, Boolean(user)),
+      system: chatSystemInstruction(settings.paymentsEnabled, Boolean(user), knowledge),
       schema: chatSchema,
       maxOutputTokens: 3072,
       // The light, fast model answers first (the stronger one is the fallback): the stronger model first made the chat feel slow.
@@ -93,6 +117,8 @@ export async function POST(request: Request) {
       if (listings.length === 0) reply = `${reply}\n\nამ მომენტში შესაბამისი განცხადება ვერ ვიპოვე. სცადე სხვა სიტყვებით ან ნახე ძებნის გვერდი.`;
     }
     const links = searchLink ? [searchLink, ...answer.links.filter((l) => l.href !== "/search")].slice(0, 3) : answer.links;
+    // Remember the (anonymised) question so an administrator can answer the common ones. Never blocks or fails the reply.
+    await logQuestion(supabase, messages[messages.length - 1].text);
     return NextResponse.json({ reply, links, listings }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     await supabase.rpc("ai_chat_refund_quota", { p_visitor: visitor });
