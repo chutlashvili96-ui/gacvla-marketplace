@@ -2,7 +2,6 @@ import { Container } from "@/components/ui/Container";
 import { Hero } from "@/components/home/Hero";
 import { SectionHeader } from "@/components/home/SectionHeader";
 import { PostAdBanner } from "@/components/home/PostAdBanner";
-import { FeaturedRow } from "@/components/home/FeaturedRow";
 import { ScrollStory } from "@/components/home/ScrollStory";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { ListingRail } from "@/components/listings/ListingRail";
@@ -50,9 +49,7 @@ async function HomeContent() {
     <>
       <Hero t={t} swap={[swapGive, swapGet]} categories={visibleCategories(settings).map((c) => c.slug)} />
 
-      <FeaturedRow listings={pinned} t={t} now={now} />
-
-      <ScrollStory />
+      <ScrollStory pinned={pinned} />
 
       <section aria-labelledby="popular-title" className="px-3 py-6 sm:px-4">
         <div className="reveal mx-auto max-w-[1400px] rounded-[40px] bg-[#f3d54e] py-10 sm:py-14">

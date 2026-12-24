@@ -51,7 +51,11 @@ export async function deleteListings(formData: FormData) {
 /** Pins a listing for 7, 14, 30 or 60 days, or removes the pin. admin_pin_listing() itself refuses non-admins. */
 export async function setListingPin(formData: FormData) {
   const listingId = String(formData.get("listingId") ?? "");
-  const returnTo = routes.listing(uuidPattern.test(listingId) ? listingId : "");
+  // Cards in lists send the page they were on; only same-site paths are accepted.
+  const back = String(formData.get("returnTo") ?? "");
+  const safeBack = back.startsWith("/") && !back.startsWith("//") && !back.includes("\\") && !/[\u0000-\u001f]/.test(back) ? back : "";
+  const returnTo = safeBack || routes.listing(uuidPattern.test(listingId) ? listingId : "");
+  const withPin = (value: string) => `${returnTo}${returnTo.includes("?") ? "&" : "?"}pin=${value}`;
   const user = await getCurrentUser();
   if (!user) redirect(routes.loginThen(returnTo));
   if (user.role !== "admin") redirect(routes.account);
@@ -59,18 +63,18 @@ export async function setListingPin(formData: FormData) {
 
   const unpin = formData.get("unpin") === "1";
   const days = Number(formData.get("days"));
-  if (!unpin && ![7, 14, 30, 60].includes(days)) redirect(`${returnTo}?pin=invalid`);
+  if (!unpin && ![7, 14, 30, 60].includes(days)) redirect(withPin("invalid"));
   const supabase = await createSupabaseServerClient();
-  if (!supabase) redirect(`${returnTo}?pin=error`);
+  if (!supabase) redirect(withPin("error"));
 
   const { error } = unpin
     ? await supabase.rpc("admin_unpin_listing", { p_listing_id: listingId })
     : await supabase.rpc("admin_pin_listing", { p_listing_id: listingId, p_days: days });
   if (error) {
     logError("Listing pin change failed", error, { listingId });
-    redirect(`${returnTo}?pin=${error.code === "22023" ? "inactive" : "error"}`);
+    redirect(withPin(error.code === "22023" ? "inactive" : "error"));
   }
 
   revalidatePath("/", "layout");
-  redirect(`${returnTo}?pin=${unpin ? "removed" : "pinned"}`);
+  redirect(withPin(unpin ? "removed" : "pinned"));
 }

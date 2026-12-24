@@ -52,7 +52,6 @@ export function ListingRail({ children, prevLabel, nextLabel, labelledBy, autoAd
     }, autoAdvanceMs);
     return () => window.clearInterval(id);
   }, [autoAdvanceMs]);
-  const pause = (v: boolean) => () => { paused.current = v; };
 
   const scrollBy = (dir: 1 | -1) => {
     const el = ref.current;
@@ -61,7 +60,7 @@ export function ListingRail({ children, prevLabel, nextLabel, labelledBy, autoAd
   };
 
   return (
-    <div className="relative" onMouseEnter={pause(true)} onMouseLeave={pause(false)} onFocus={pause(true)} onBlur={pause(false)} onTouchStart={pause(true)} onTouchEnd={() => window.setTimeout(pause(false), 6000)}>
+    <div className="relative" onMouseEnter={() => { paused.current = true; }} onMouseLeave={() => { paused.current = false; }} onFocus={() => { paused.current = true; }} onBlur={() => { paused.current = false; }} onTouchStart={() => { paused.current = true; }} onTouchEnd={() => { window.setTimeout(() => { paused.current = false; }, 6000); }}>
       <div
         ref={ref}
         onScroll={update}

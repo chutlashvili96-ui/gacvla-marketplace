@@ -1,3 +1,4 @@
+import { AdminFlag } from "@/components/layout/AdminFlag";
 import Link from "next/link";
 import { UserRound } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -23,6 +24,8 @@ export async function AccountArea({ t }: { t: Dictionary }) {
   }
 
   return (
+    <>
+    {user.role === "admin" && <AdminFlag />}
     <UserMenu
       name={user.fullName}
       avatarUrl={user.avatarUrl}
@@ -33,6 +36,7 @@ export async function AccountArea({ t }: { t: Dictionary }) {
       adminLabel={t.accountPage.adminRole}
       labels={{ account: t.auth.account, favorites: t.header.favorites, logout: t.auth.logout, admin: t.adminPage.title }}
     />
+    </>
   );
 }
 
