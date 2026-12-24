@@ -8,6 +8,8 @@ interface ListingRailProps {
   prevLabel: string;
   nextLabel: string;
   labelledBy?: string;
+  /** Moves to the next page every N ms (wraps around); pauses while hovered, focused or touched. */
+  autoAdvanceMs?: number;
 }
 
 /**
@@ -15,7 +17,7 @@ interface ListingRailProps {
  * devices; arrow buttons appear on desktop. Cards are server-rendered and
  * passed in as children.
  */
-export function ListingRail({ children, prevLabel, nextLabel, labelledBy }: ListingRailProps) {
+export function ListingRail({ children, prevLabel, nextLabel, labelledBy, autoAdvanceMs }: ListingRailProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -37,6 +39,21 @@ export function ListingRail({ children, prevLabel, nextLabel, labelledBy }: List
     return () => ro.disconnect();
   }, [update]);
 
+  const paused = useRef(false);
+  useEffect(() => {
+    if (!autoAdvanceMs) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => {
+      const el = ref.current;
+      if (!el || paused.current || document.hidden) return;
+      if (el.scrollWidth <= el.clientWidth + 4) return;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+      el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + el.clientWidth * 0.85, behavior: "smooth" });
+    }, autoAdvanceMs);
+    return () => window.clearInterval(id);
+  }, [autoAdvanceMs]);
+  const pause = (v: boolean) => () => { paused.current = v; };
+
   const scrollBy = (dir: 1 | -1) => {
     const el = ref.current;
     if (!el) return;
@@ -44,7 +61,7 @@ export function ListingRail({ children, prevLabel, nextLabel, labelledBy }: List
   };
 
   return (
-    <div className="relative">
+    <div className="relative" onMouseEnter={pause(true)} onMouseLeave={pause(false)} onFocus={pause(true)} onBlur={pause(false)} onTouchStart={pause(true)} onTouchEnd={() => window.setTimeout(pause(false), 6000)}>
       <div
         ref={ref}
         onScroll={update}
