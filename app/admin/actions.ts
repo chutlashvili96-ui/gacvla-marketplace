@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { siteUrl } from "@/lib/site-url";
 import { categories } from "@/lib/data/categories";
 import { PLATFORM_SETTINGS_TAG } from "@/lib/platform-settings";
 import { logError } from "@/lib/log";
@@ -89,7 +90,7 @@ export async function sendManagedPasswordReset(formData: FormData) {
     redirect(`${routes.adminUser(userId)}?error=lookup`);
   }
 
-  const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://gacvla-marketplace.vercel.app";
+  const origin = siteUrl();
   const { error } = await supabase.auth.resetPasswordForEmail(target.email, {
     redirectTo: `${origin}/auth/confirm?next=/auth/update-password`,
   });

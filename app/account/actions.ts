@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { siteUrl } from "@/lib/site-url";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -83,7 +84,7 @@ export async function checkoutListing(formData: FormData) {
         listingId,
         title: listingResult.data.title,
         sellerIban: payoutResult.data.iban,
-        origin: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://gacvla-marketplace.vercel.app",
+        origin: siteUrl(),
       });
       existingCheckoutUrl = redirectUrl;
     } catch (error) {
@@ -96,7 +97,7 @@ export async function checkoutListing(formData: FormData) {
   let checkoutUrl: string;
   try {
     const accessToken = await getBogAccessToken();
-    const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://gacvla-marketplace.vercel.app";
+    const origin = siteUrl();
     const checkout = await createBogSplitOrder({
       accessToken,
       orderId: String(orderId),
