@@ -30,9 +30,9 @@ Supabase-ის გარეშეც იმუშავებს: საიტ�
 4. **BOG Merchant.** რეალურ გადახდამდე საქართველოს ბანკში გააქტიურე e-commerce და Split ფუნქცია. თითოეულ გამყიდველს კაბინეტში უნდა ჰქონდეს მოქმედი GEL IBAN.
    გადახდის ფორმა Split-ისთვის ბარათის მეთოდს იყენებს.
 5. **ბმულები.** Authentication → URL Configuration:
-   - Site URL: `https://gacvla-marketplace.vercel.app`
-   - Redirect URLs: `https://gacvla-marketplace.vercel.app/**` და `http://localhost:3000/**`
-   - ძველი საიტის დომენი დატოვე allow list-ში, თუ კვლავ იყენებ.
+   - Site URL: `https://gacvla.xyz`
+   - Redirect URLs: `https://gacvla.xyz/**` და `http://localhost:3000/**`
+   - ძველი `gacvla-marketplace.vercel.app` დატოვე Redirect URLs-ში გარდამავალ პერიოდში (ძველი ბმულებისთვის).
 6. **ადმინი.** დანიშნე საწყისი ადმინი:
    ```sql
    UPDATE public.profiles SET role = 'admin'

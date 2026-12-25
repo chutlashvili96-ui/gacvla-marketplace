@@ -14,14 +14,12 @@ import { NavigationTracker } from "@/components/layout/NavigationTracker";
 import { defaultLocale } from "@/lib/i18n";
 import { getSiteDictionary } from "@/lib/i18n/site";
 import { getPlatformSettings } from "@/lib/platform-settings";
-import { indexingAllowed } from "@/lib/site-url";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gacvla-marketplace.vercel.app";
+import { indexingAllowed, siteUrl } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = getSiteDictionary(await getPlatformSettings());
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(siteUrl()),
     title: {
       default: `${t.brand.name} — ${t.brand.tagline.join(", ")}`,
       template: `%s — ${t.brand.name}`,
