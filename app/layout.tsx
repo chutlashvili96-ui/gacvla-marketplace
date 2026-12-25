@@ -10,6 +10,7 @@ import { NavProgress } from "@/components/layout/NavProgress";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { FavoritesProvider } from "@/components/listings/FavoritesProvider";
 import { ChatLoader } from "@/components/chat/ChatLoader";
+import { Analytics } from "@/components/analytics/Analytics";
 import { NavigationTracker } from "@/components/layout/NavigationTracker";
 import { defaultLocale } from "@/lib/i18n";
 import { getSiteDictionary } from "@/lib/i18n/site";
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </FavoritesProvider>
         <Suspense fallback={null}><NavigationTracker /></Suspense>
         <Suspense fallback={null}><NavProgress /></Suspense>
+        <Suspense fallback={null}><Analytics labels={t.analytics} /></Suspense>
       </body>
     </html>
   );

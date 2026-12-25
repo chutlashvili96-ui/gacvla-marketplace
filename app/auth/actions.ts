@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { AuthError } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/auth/redirects";
+import { flashAnalyticsEvent } from "@/lib/analytics/flash";
 import { cities } from "@/lib/data/locations";
 import { defaultLocale, getDictionary } from "@/lib/i18n";
 
@@ -95,6 +96,7 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
     return { status: "error", message: e.suspended, values };
   }
 
+  await flashAnalyticsEvent("login");
   redirect(next);
 }
 
@@ -133,6 +135,10 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     },
   });
   if (error) return { status: "error", message: authErrorMessage(error), values };
+
+  // For an address that is already registered Supabase answers with a look-alike user
+  // that has no identities: no account was created, so nothing is counted.
+  if (data.user?.identities?.length) await flashAnalyticsEvent("sign_up");
 
   // Email confirmation turned off in Supabase → the user is signed in already.
   if (data.session) redirect("/account");

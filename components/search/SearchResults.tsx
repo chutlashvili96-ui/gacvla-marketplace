@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SearchTracked } from "@/components/analytics/SearchTracked";
 import { FilterSheet } from "@/components/search/FilterSheet";
 import { SaveSearch } from "@/components/search/SaveSearch";
 import Link from "next/link";
@@ -94,8 +95,13 @@ export async function SearchResults({ t, params, basePath, lockedCategory, saved
   const first = (result.page - 1) * SEARCH_PAGE_SIZE + 1;
   const activeFilters = [lockedCategory ? undefined : params.category, params.type, params.city, params.district, params.condition, params.since, params.minPrice, params.maxPrice].filter((v) => v !== undefined && v !== "").length;
 
+  // A search is typed words or a chosen filter; only browsing a category or paging is not one.
+  const isSearch = !result.failed && result.page === 1 && Boolean(params.q || activeFilters > 0);
+  const signature = JSON.stringify([params.q, params.category, params.type, params.city, params.district, params.condition, params.since, params.minPrice, params.maxPrice]);
+
   return (
     <div>
+      {isSearch && <SearchTracked signature={signature} hasQuery={Boolean(params.q)} resultsCount={result.total} type={params.type} category={params.category} city={params.city} />}
       <form action={basePath} method="get" className="space-y-4">
         <div className="flex items-center gap-2 rounded-full bg-paper p-1.5 pl-5 shadow-search ring-1 ring-line focus-within:ring-2 focus-within:ring-saperavi">
           <Search className="size-5 shrink-0 text-muted" aria-hidden="true" />

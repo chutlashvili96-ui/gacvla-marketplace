@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
 import { Container } from "@/components/ui/Container";
 import { cities } from "@/lib/data/locations";
 import { routes } from "@/lib/routes";
@@ -52,6 +53,7 @@ export function SiteFooter({ t }: { t: Dictionary }) {
                     </Link>
                   </li>
                 ))}
+                {col.title === t.footer.legal && <li><CookieSettingsButton label={t.analytics.settings} /></li>}
               </ul>
             </nav>
           ))}

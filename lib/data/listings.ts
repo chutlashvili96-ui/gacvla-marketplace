@@ -231,7 +231,7 @@ export const SEARCH_PAGE_SIZE = 20;
 const cleanQuery = (q: string) => q.replace(/[,()%*\\:"']/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 
 /** Public search / category browsing with paging. Settings (types, categories, prices) are applied. */
-export async function searchListings(params: SearchParams): Promise<{ items: Listing[]; total: number; page: number; pages: number }> {
+export async function searchListings(params: SearchParams): Promise<{ items: Listing[]; total: number; page: number; pages: number; failed?: boolean }> {
   const page = Math.max(1, Math.floor(params.page ?? 1));
   const q = cleanQuery(params.q ?? "");
   const settings = await getPlatformSettings();
@@ -283,7 +283,7 @@ export async function searchListings(params: SearchParams): Promise<{ items: Lis
     }
     if (error) {
       logError("Search query failed", error);
-      return { items: [], total: 0, page, pages: 1 };
+      return { items: [], total: 0, page, pages: 1, failed: true };
     }
     const items = await applySettings((data ?? []).map((row: unknown) => toListing(row as unknown as ListingRow)));
     const total = count ?? items.length;

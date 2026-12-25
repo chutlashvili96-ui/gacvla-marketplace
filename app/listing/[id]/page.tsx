@@ -11,6 +11,7 @@ import { MapPin, Pencil } from "lucide-react";
 import { checkoutListing } from "@/app/account/actions";
 import { ListingChat } from "@/components/messages/ListingChat";
 import { getCurrentUser } from "@/lib/auth/session";
+import { ListingViewed } from "@/components/analytics/ListingViewed";
 import { ViewCounter } from "@/components/listings/ViewCounter";
 import { Container } from "@/components/ui/Container";
 import { buttonClasses } from "@/components/ui/Button";
@@ -79,6 +80,7 @@ async function ListingContent({ params, searchParams }: { params: PageProps<"/li
       <BackButton fallbackHref={routes.home} />
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
         {isLiveListing && !isOwner && <ViewCounter listingId={listing.id} />}
+        {isLiveListing && !isOwner && user?.role !== "admin" && <ListingViewed listingId={listing.id} listingType={listing.type} category={listing.category} />}
         <article className="rounded-[28px] p-6 surface sm:p-8">
           {(isOwner || user?.role === "admin") && hiddenByLaunchMode && <p className="mb-5 rounded-[20px] surface-tint p-4 text-sm text-slate">ეს განცხადება დროებით დამალულია — ფასიანი გაყიდვა მალე დაემატება.</p>}
           {user?.role === "admin" && typeof query.pin === "string" && pinNotices[query.pin] && <p className="mb-5 rounded-xl bg-saperavi-tint p-4 text-sm font-semibold text-saperavi">{pinNotices[query.pin]}</p>}

@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { ArrowLeft, ArrowRight, Check, ImagePlus, LoaderCircle, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { trackEvent } from "@/lib/analytics/client";
 import { AiAssistPanel } from "@/components/listings/AiAssistPanel";
 import { toAiImages } from "@/lib/ai/client";
 import type { PhotoVerdict } from "@/lib/ai/photocheck";
@@ -190,7 +191,8 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos, aiEnabled,
       }
     }
     setProgress("განცხადება ქვეყნდება…");
-    const result = await createWithPhotos(new FormData(form));
+    const data = new FormData(form);
+    const result = await createWithPhotos(data);
     if (!result.ok) { setBusy(false); setProgress(""); setError(result.message); return; }
 
     let failed = false;
@@ -223,10 +225,12 @@ export function ListingWizard({ steps, submitLabel, createWithPhotos, aiEnabled,
           return;
         }
         // Could not undo: send the owner to the edit page, where the photos can be added again.
+        trackEvent("listing_created", { listing_type: String(data.get("type") ?? ""), category: String(data.get("category") ?? ""), photo_count: uploaded.length });
         router.push(`${routes.editListing(result.id)}?created=1&photos=failed`);
         return;
       }
     }
+    trackEvent("listing_created", { listing_type: String(data.get("type") ?? ""), category: String(data.get("category") ?? ""), photo_count: uploaded.length });
     if (verdict?.flag) {
       // Only a note for the moderators; the listing stays as it is.
       try { await createSupabaseBrowserClient()?.rpc("ai_flag_listing", { p_listing_id: result.id, p_reason: verdict.flag.reason, p_details: verdict.flag.details }); } catch { /* the listing is already published */ }

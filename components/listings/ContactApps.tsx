@@ -20,8 +20,8 @@ export async function ContactApps({ listingId, title }: { listingId: string; tit
     <div className="mt-4">
       <p className="mb-2 text-[13px] font-semibold text-slate">ან დაუკავშირდი პირდაპირ:</p>
       <div className="flex flex-wrap gap-2">
-        {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={btn}><MessageCircle className="size-4" aria-hidden="true" /> WhatsApp</a>}
-        {tg && <a href={tg} target="_blank" rel="noopener noreferrer" className={btn}><Send className="size-4" aria-hidden="true" /> Telegram</a>}
+        {wa && <a href={wa} data-ga-contact="whatsapp" data-ga-listing={listingId} target="_blank" rel="noopener noreferrer" className={btn}><MessageCircle className="size-4" aria-hidden="true" /> WhatsApp</a>}
+        {tg && <a href={tg} data-ga-contact="telegram" data-ga-listing={listingId} target="_blank" rel="noopener noreferrer" className={btn}><Send className="size-4" aria-hidden="true" /> Telegram</a>}
       </div>
     </div>
   );
