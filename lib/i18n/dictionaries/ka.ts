@@ -123,6 +123,9 @@ export const ka = {
     forgotLead: "შეიყვანე ელ-ფოსტა და გამოგიგზავნით ბმულს ახალი პაროლის დასაყენებლად.",
     updateTitle: "ახალი პაროლი",
     updateLead: "მოიფიქრე ახალი პაროლი, მინიმუმ 8 სიმბოლო.",
+    continueTitle: "დაადასტურე",
+    continueLead: "ბმული სწორია. გასაგრძელებლად დააჭირე ღილაკს.",
+    continueButton: "გაგრძელება",
     checkEmailTitle: "შეამოწმე ელ-ფოსტა",
     /** `{email}` is replaced with the address. */
     checkEmailBody:
