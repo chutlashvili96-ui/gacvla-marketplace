@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "**.supabase.co", pathname: "/storage/v1/object/public/avatars/**" },
     ],
   },
+  // Old Vercel address and www permanently redirect to the production domain (API routes are left alone
+  // so cron jobs and payment callbacks configured with the old host keep working).
+  async redirects() {
+    return ["gacvla-marketplace.vercel.app", "www.gacvla.xyz"].map((host) => ({
+      source: "/:path((?!api/).*)",
+      has: [{ type: "host" as const, value: host }],
+      destination: "https://gacvla.xyz/:path",
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       {
