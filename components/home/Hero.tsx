@@ -32,7 +32,10 @@ export function Hero({ t, categories }: HeroProps) {
           id="hero-title"
           className="type-display mt-6 max-w-[14ch] text-[3rem] text-ink sm:text-[4.6rem] lg:text-[6rem]"
         >
-          {t.hero.title}
+          {/* One sentence per line, so a late web-font swap cannot change the number of lines (layout shift). */}
+          {t.hero.title.split(/(?<=\.)\s+/).map((sentence) => (
+            <span key={sentence} className="block">{sentence}</span>
+          ))}
         </h1>
         <p className="mt-6 max-w-[52ch] text-[16px] leading-relaxed text-slate sm:text-[18px]">{t.hero.lead}</p>
 

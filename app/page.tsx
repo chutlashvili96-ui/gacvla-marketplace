@@ -14,18 +14,28 @@ import type { Listing } from "@/lib/types";
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<main aria-busy="true" className="min-h-[70vh] bg-mist" />}>
+    <Suspense fallback={<HomeFallback />}>
       <HomeContent />
     </Suspense>
   );
 }
 
+/**
+ * Placeholder while the page shell loads. It is taller than a phone screen, so the footer stays below the
+ * fold and does not jump when the real content replaces it (that jump was the page's layout shift).
+ */
+function HomeFallback() {
+  return <div aria-busy="true" className="min-h-[130svh] bg-mist" />;
+}
+
+/**
+ * The hero only needs the cached platform settings, so it is part of the instantly served shell
+ * (first paint and largest content). Everything that reads listings streams in behind it.
+ */
 async function HomeContent() {
   const settings = await getPlatformSettings();
   const t = getSiteDictionary(settings);
   const now = SAMPLE_NOW;
-
-  const [popular, free, pinned] = await Promise.all([getPopularListings(10), getFreeListings(8), getPinnedListings(10)]);
   // Purely illustrative cards for the hero swap visual (never linked to real data).
   const sampleGive = sampleListings.find((l) => l.id === "l-1003") ?? sampleListings[0];
   const swapGive: Listing = { ...sampleGive, type: "exchange", price: null, createdAt: SAMPLE_NOW.toISOString() };
@@ -44,11 +54,21 @@ async function HomeContent() {
     imageCount: 0,
   };
 
-
   return (
     <>
       <Hero t={t} swap={[swapGive, swapGet]} categories={visibleCategories(settings).map((c) => c.slug)} />
+      <Suspense fallback={<div aria-busy="true" className="min-h-[130svh]" />}>
+        <HomeListings t={t} now={now} />
+      </Suspense>
+    </>
+  );
+}
 
+async function HomeListings({ t, now }: { t: ReturnType<typeof getSiteDictionary>; now: Date }) {
+  const [popular, free, pinned] = await Promise.all([getPopularListings(10), getFreeListings(8), getPinnedListings(10)]);
+
+  return (
+    <>
       <ScrollStory pinned={pinned} />
 
       <section aria-labelledby="popular-title" className="px-3 py-6 sm:px-4">

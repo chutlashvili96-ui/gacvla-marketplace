@@ -38,7 +38,7 @@ export function ListingCard({ listing, t, now, className }: ListingCardProps) {
         <div className="relative m-2 overflow-hidden rounded-[22px]">
           <ListingMedia
             listing={listing}
-            alt={listing.title}
+            alt=""
             className="rounded-[22px] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
           <ListingTypeBadge

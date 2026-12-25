@@ -30,7 +30,7 @@ export default function CategoryPage({ params, searchParams }: PageProps<"/c/[sl
   return (
     <Container className="py-8 sm:py-10">
       <BackButton fallbackHref={routes.home} />
-      <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+      <Suspense fallback={<div className="min-h-[130svh]" aria-busy="true" />}>
         <CategoryContent params={params} searchParams={searchParams} />
       </Suspense>
     </Container>

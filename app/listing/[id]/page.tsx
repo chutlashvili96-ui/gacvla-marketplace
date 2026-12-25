@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: PageProps<"/listing/[id]">): 
 }
 
 export default function ListingPage({ params, searchParams }: PageProps<"/listing/[id]">) {
-  return <Suspense fallback={<div className="min-h-[60vh]" />}><ListingContent params={params} searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<div className="min-h-[130svh]" />}><ListingContent params={params} searchParams={searchParams} /></Suspense>;
 }
 
 async function ListingContent({ params, searchParams }: { params: PageProps<"/listing/[id]">["params"]; searchParams: PageProps<"/listing/[id]">["searchParams"] }) {
