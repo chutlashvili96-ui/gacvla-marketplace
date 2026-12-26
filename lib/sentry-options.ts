@@ -23,4 +23,7 @@ export const sentryOptions = {
   tracesSampleRate: 0,
   environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
   beforeSend: scrubEvent,
+  // Chromium skipped the page animation; the page itself still updates. React silences the bare
+  // message only, not this variant with a reason appended.
+  ignoreErrors: [/Transition was aborted because of invalid state\. Prepaint layout check failed/],
 };
