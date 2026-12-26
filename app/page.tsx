@@ -10,14 +10,32 @@ import { SAMPLE_NOW, sampleListings } from "@/lib/data/sample-listings";
 import { getSiteDictionary } from "@/lib/i18n/site";
 import { getPlatformSettings, visibleCategories } from "@/lib/platform-settings";
 import { routes } from "@/lib/routes";
+import { siteUrl } from "@/lib/site-url";
+import { getDictionary } from "@/lib/i18n";
 import type { Listing } from "@/lib/types";
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<HomeFallback />}>
-      <HomeContent />
-    </Suspense>
+    <>
+      <SiteNameData />
+      <Suspense fallback={<HomeFallback />}>
+        <HomeContent />
+      </Suspense>
+    </>
   );
+}
+
+/** Structured data that tells search engines both spellings of the site name. */
+function SiteNameData() {
+  const { brand } = getDictionary();
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: brand.name,
+    alternateName: [brand.latinName, new URL(siteUrl()).host],
+    url: `${siteUrl()}/`,
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
 /**
