@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
+import { flashAnalyticsEvent } from "@/lib/analytics/flash";
 import { getCurrentUser } from "@/lib/auth/session";
 import { safeReturnTo } from "@/lib/safe-return";
 import { routes } from "@/lib/routes";
@@ -28,6 +29,7 @@ export async function startConversation(formData: FormData) {
     console.error("Conversation start failed:", error?.code);
     redirect("/account?message=error");
   }
+  await flashAnalyticsEvent("contact_chat");
   revalidatePath("/account");
   redirect(`/messages/${data}`);
 }
@@ -76,6 +78,8 @@ export async function sendChatMessage(formData: FormData) {
       console.error("Conversation start failed:", error.code);
       redirect(`${returnTo}?chat=${chatErrorKind(error.message)}`);
     }
+    // First message to the owner; later messages in the same chat are not new contacts.
+    await flashAnalyticsEvent("contact_chat");
   }
   revalidatePath(returnTo);
   revalidatePath("/messages");

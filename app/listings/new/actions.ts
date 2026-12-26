@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { flashAnalyticsEvent } from "@/lib/analytics/flash";
 import { getCurrentUser } from "@/lib/auth/session";
 import { routes } from "@/lib/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -38,7 +39,10 @@ async function insertListing(formData: FormData): Promise<CreateResult> {
 /** Plain form post (works without JavaScript): create, then open the edit page to add photos. */
 export async function createListing(formData: FormData) {
   const result = await insertListing(formData);
-  if (result.ok) redirect(`${routes.editListing(result.id)}?created=1`);
+  if (result.ok) {
+    await flashAnalyticsEvent("listing_created");
+    redirect(`${routes.editListing(result.id)}?created=1`);
+  }
   if (result.error === "login") redirect(routes.loginThen(routes.newListing));
   redirect(`${routes.newListing}?error=${result.error}${result.field ? `&field=${result.field}` : ""}`);
 }
