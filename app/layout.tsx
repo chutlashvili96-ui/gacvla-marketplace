@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl()),
     title: {
-      default: `${t.brand.name} — ${t.brand.tagline.join(", ")}`,
+      default: `${t.brand.name} (${t.brand.latinName}) — ${t.brand.tagline.join(", ")}`,
       template: `%s — ${t.brand.name}`,
     },
     description: t.footer.blurb,

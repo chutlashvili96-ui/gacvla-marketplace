@@ -8,6 +8,8 @@ import type { CategorySlug, Condition, ListingType } from "@/lib/types";
 export const ka = {
   brand: {
     name: "გაცვლა-გამოცვლა",
+    /** Latin spelling (the domain), so the site is also found by people who type "gacvla". */
+    latinName: "Gacvla",
     tagline: ["იყიდე", "გაყიდე", "გაცვალე", "გააჩუქე"],
     homeLabel: "გაცვლა-გამოცვლა — მთავარი გვერდი",
   },
